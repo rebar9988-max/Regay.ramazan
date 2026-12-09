@@ -6,7 +6,10 @@ on:
     paths:
       - "src/**"
       - "wrangler.toml"
-      - "scripts/cf-preflight.mjs"
+      - "scripts/**"
+      - "tests/**"
+      - "package.json"
+      - "tailwind.config.cjs"
       - ".github/workflows/deploy.yml"
   pull_request:
     branches: [main]
@@ -34,7 +37,11 @@ jobs:
         with:
           node-version: 22
       - name: Syntax check
-        run: node --check src/worker.js && node --check scripts/cf-preflight.mjs
+        run: node --check scripts/cf-preflight.mjs && node --check scripts/build.mjs
+      - name: Build (static Tailwind CSS + page)
+        run: npm run build:css && npm run build && grep -q 'tailwind=static' <(node scripts/build.mjs)
+      - name: Tests
+        run: npm test
       - name: Wrangler dry-run build
         run: npx --yes wrangler@${WRANGLER_VERSION} deploy --dry-run --outdir dist
 
@@ -58,6 +65,8 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
         run: node scripts/cf-preflight.mjs
+      - name: Build for deploy (static Tailwind CSS + page)
+        run: npm run build:css && npm run build && grep -q 'tailwind=static' <(node scripts/build.mjs)
       - name: Deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
