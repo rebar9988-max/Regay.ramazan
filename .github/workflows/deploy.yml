@@ -141,8 +141,23 @@ jobs:
             done
           done
           if [ "$ok" != "1" ]; then echo "::error::Live verification failed: no production URL serves $GITHUB_SHA"; exit 1; fi
+          echo "LIVE_URL=$(echo $URLS | awk '{print $1}')" >> "$GITHUB_ENV"
           {
             echo "### Deployed regay-ramazn"
             echo "- Commit: \`$GITHUB_SHA\`"
             echo "- Verified URLs: $URLS"
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Install Playwright Chromium
+        run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Live mobile smoke test (read-only)
+        env:
+          BASE_URL: ${{ env.LIVE_URL }}
+          EXPECT_SHA: ${{ github.sha }}
+        run: node tests/e2e/smoke.mjs
+      - name: Report live results as annotations
+        if: always()
+        run: |
+          [ -f smoke-result.md ] || exit 0
+          grep '^| ' smoke-result.md | tail -n +3 | while IFS='|' read -r _ name res info _; do
+            if [[ "$res" == *"✅"* ]]; then echo "::notice title=LIVE PASS ${name}::${info}"; else echo "::error title=LIVE FAIL ${name}::${info}"; fi
+          done
