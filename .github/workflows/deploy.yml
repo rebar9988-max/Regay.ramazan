@@ -45,6 +45,55 @@ jobs:
       - name: Wrangler dry-run build
         run: npx --yes wrangler@${WRANGLER_VERSION} deploy --dry-run --outdir dist
 
+  preview:
+    name: Preview + mobile smoke test
+    needs: verify
+    # Same-repo PRs only. Uploads a NON-deployed version of regay-ramazn (production traffic is unchanged)
+    # and tests it on an emulated iPhone. /api/state writes are blocked by the test, so D1 is untouched.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Preflight (read-only, compare live bindings, keep live config)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/cf-preflight.mjs
+      - name: Build (static Tailwind CSS + page)
+        run: npm run build:css && npm run build
+      - name: Upload preview version (not deployed)
+        id: upload
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -o pipefail
+          npx --yes wrangler@${WRANGLER_VERSION} versions upload --var "BUILD_SHA:${SHA}" --preview-alias "pr-${{ github.event.pull_request.number }}" --message "PR #${{ github.event.pull_request.number }} ${SHA::7}" 2>&1 | tee upload.log
+          url=$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' upload.log | grep -v '^https://pr-' | head -1)
+          alias=$(grep -oE 'https://pr-[a-zA-Z0-9.-]+\.workers\.dev' upload.log | head -1)
+          [ -n "${url}${alias}" ] || { echo "::error title=preview::No preview URL (preview_urls may be disabled)"; exit 1; }
+          echo "url=${url:-$alias}" >> "$GITHUB_OUTPUT"
+          echo "::notice title=preview-url::${url:-$alias}"
+      - name: Install Playwright Chromium
+        run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Mobile smoke test on preview
+        env:
+          BASE_URL: ${{ steps.upload.outputs.url }}
+          EXPECT_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node tests/e2e/smoke.mjs
+      - name: Report results as annotations
+        if: always()
+        run: |
+          [ -f smoke-result.md ] || exit 0
+          grep '^| ' smoke-result.md | tail -n +3 | while IFS='|' read -r _ name res info _; do
+            if [[ "$res" == *"✅"* ]]; then echo "::notice title=PASS ${name}::${info}"; else echo "::error title=FAIL ${name}::${info}"; fi
+          done
+
   deploy:
     name: Deploy production
     needs: verify
@@ -92,8 +141,23 @@ jobs:
             done
           done
           if [ "$ok" != "1" ]; then echo "::error::Live verification failed: no production URL serves $GITHUB_SHA"; exit 1; fi
+          echo "LIVE_URL=$(echo $URLS | awk '{print $1}')" >> "$GITHUB_ENV"
           {
             echo "### Deployed regay-ramazn"
             echo "- Commit: \`$GITHUB_SHA\`"
             echo "- Verified URLs: $URLS"
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Install Playwright Chromium
+        run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Live mobile smoke test (read-only)
+        env:
+          BASE_URL: ${{ env.LIVE_URL }}
+          EXPECT_SHA: ${{ github.sha }}
+        run: node tests/e2e/smoke.mjs
+      - name: Report live results as annotations
+        if: always()
+        run: |
+          [ -f smoke-result.md ] || exit 0
+          grep '^| ' smoke-result.md | tail -n +3 | while IFS='|' read -r _ name res info _; do
+            if [[ "$res" == *"✅"* ]]; then echo "::notice title=LIVE PASS ${name}::${info}"; else echo "::error title=LIVE FAIL ${name}::${info}"; fi
+          done
