@@ -1,0 +1,23 @@
+# Cloudflare Worker: regay-ramazn (production)
+# Deployed by .github/workflows/deploy.yml. Before every deploy, the workflow
+# compares the bindings below with the live Worker and stops if they differ.
+# It also copies the live compatibility settings, observability and workers.dev
+# state into this file at deploy time, so production configuration is unchanged.
+name = "regay-ramazn"
+main = "src/worker.js"
+compatibility_date = "2026-12-07" # replaced in CI with the live Worker's value
+
+# Keep variables that were set in the Cloudflare dashboard. Secrets always stay.
+keep_vars = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "regay-ramazn-db"
+database_id = "b1fdfea6-002b-4b98-b14a-be1bd990da0b"
+
+[[r2_buckets]]
+binding = "ASSETS"
+bucket_name = "regay-ramazn-assets"
+
+[ai]
+binding = "AI"
