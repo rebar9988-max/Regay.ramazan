@@ -64,7 +64,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: node scripts/cf-preflight.mjs
       - name: Build (static Tailwind CSS + page)
-        run: npm run build:css && npm run build
+        run: npm run build:css && npm run build || { echo "::error title=build::preview build failed"; exit 1; }
       - name: Upload preview version (not deployed)
         id: upload
         env:
@@ -73,7 +73,9 @@ jobs:
           SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -o pipefail
-          npx --yes wrangler@${WRANGLER_VERSION} versions upload --var "BUILD_SHA:${SHA}" --preview-alias "pr-${{ github.event.pull_request.number }}" --message "PR #${{ github.event.pull_request.number }} ${SHA::7}" 2>&1 | tee upload.log
+          if ! npx --yes wrangler@${WRANGLER_VERSION} versions upload --var "BUILD_SHA:${SHA}" --preview-alias "pr-${{ github.event.pull_request.number }}" --message "PR #${{ github.event.pull_request.number }} ${SHA::7}" 2>&1 | tee upload.log; then
+            echo "::error title=wrangler versions upload failed::$(tail -n 15 upload.log | tr '\n' ' ' | cut -c1-900)"; exit 1
+          fi
           url=$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' upload.log | grep -v '^https://pr-' | head -1)
           alias=$(grep -oE 'https://pr-[a-zA-Z0-9.-]+\.workers\.dev' upload.log | head -1)
           [ -n "${url}${alias}" ] || { echo "::error title=preview::No preview URL (preview_urls may be disabled)"; exit 1; }
