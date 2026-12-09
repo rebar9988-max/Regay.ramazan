@@ -21,7 +21,7 @@ try {
   ok('tailwind static css loaded', await page.evaluate(() => !!document.getElementById('tw') && !document.querySelector('script[src*="cdn.tailwindcss.com"]') && getComputedStyle(document.getElementById('section-quran')).display === 'none'));
   ok('no horizontal overflow', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), await page.evaluate(() => document.documentElement.scrollWidth + '/' + innerWidth));
   // Prayer times: Erbil (default) must use Asia/Baghdad and match the offline engine within 2 minutes.
-  await page.waitForFunction(() => window.state?.times?.source === 'aladhan', null, { timeout: 15000 }).catch(() => {});
+  await page.waitForFunction(() => typeof state !== 'undefined' && state.times?.source === 'aladhan', null, { timeout: 15000 }).catch(() => {});
   const pt = await page.evaluate(() => { const t = state.times; const loc = RRPrayer.computeForZone(36.1911, 44.0092, t.day, 'Asia/Baghdad', state.method, state.asrSchool, false); const diff = Math.max(...['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].map(k => Math.abs(t.today[k] - loc[k]) / 60000)); return { src: t.source, zone: getActiveZone(), diff, list: getActiveTimes() }; });
   ok('erbil times (Aladhan vs engine ≤2 min, Asia/Baghdad)', pt.src === 'aladhan' && pt.zone === 'Asia/Baghdad' && pt.diff <= 2, JSON.stringify(pt));
   ok('zone note shown for remote city', await page.evaluate(() => !document.getElementById('zone-note').classList.contains('hidden')));
@@ -50,7 +50,7 @@ try {
   await ctx.setOffline(true);
   await page.reload({ waitUntil: 'load' }).catch(() => {});
   await page.waitForFunction(() => document.querySelector('#prayer-list-container > div'), null, { timeout: 15000 }).catch(() => {});
-  const off = await page.evaluate(() => ({ rows: document.querySelectorAll('#prayer-list-container > div').length, src: window.state?.times?.source })).catch(e => ({ err: e.message }));
+  const off = await page.evaluate(() => ({ rows: document.querySelectorAll('#prayer-list-container > div').length, src: typeof state !== 'undefined' ? state.times?.source : 'no-state' })).catch(e => ({ err: e.message }));
   ok('offline reload shows times (local engine)', off.rows === 6 && off.src === 'local', JSON.stringify(off));
   await ctx.setOffline(false);
   await page.screenshot({ path: 'smoke-mobile.png', fullPage: false });

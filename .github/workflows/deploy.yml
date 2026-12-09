@@ -90,9 +90,9 @@ jobs:
         if: always()
         run: |
           [ -f smoke-result.md ] || exit 0
-          grep '^| ' smoke-result.md | tail -n +3 | while IFS='|' read -r _ name res info _; do
-            if [[ "$res" == *"✅"* ]]; then echo "::notice title=PASS ${name}::${info}"; else echo "::error title=FAIL ${name}::${info}"; fi
-          done
+          passed=$(grep '^| ' smoke-result.md | tail -n +3 | grep '✅' | cut -d'|' -f2 | tr '\n' ';')
+          echo "::notice title=PASS ($(grep -c '✅' smoke-result.md))::${passed}"
+          grep '^| ' smoke-result.md | tail -n +3 | grep '❌' | while IFS='|' read -r _ name res info _; do echo "::error title=FAIL ${name}::${info}"; done || true
 
   deploy:
     name: Deploy production
@@ -158,6 +158,6 @@ jobs:
         if: always()
         run: |
           [ -f smoke-result.md ] || exit 0
-          grep '^| ' smoke-result.md | tail -n +3 | while IFS='|' read -r _ name res info _; do
-            if [[ "$res" == *"✅"* ]]; then echo "::notice title=LIVE PASS ${name}::${info}"; else echo "::error title=LIVE FAIL ${name}::${info}"; fi
-          done
+          passed=$(grep '^| ' smoke-result.md | tail -n +3 | grep '✅' | cut -d'|' -f2 | tr '\n' ';')
+          echo "::notice title=LIVE PASS ($(grep -c '✅' smoke-result.md))::${passed}"
+          grep '^| ' smoke-result.md | tail -n +3 | grep '❌' | while IFS='|' read -r _ name res info _; do echo "::error title=LIVE FAIL ${name}::${info}"; done || true
