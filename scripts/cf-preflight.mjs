@@ -57,14 +57,12 @@ console.log("Binding check passed.");
 
 const sub = await cf(`/accounts/${account}/workers/scripts/${SCRIPT}/subdomain`, true);
 const workersDev = sub ? !!sub.enabled : true;
-const previewUrls = sub && typeof sub.previews_enabled === "boolean" ? sub.previews_enabled : null;
 
 let toml = fs.readFileSync("wrangler.toml", "utf8");
 const top = [];
 if (settings.compatibility_date) toml = toml.replace(/^compatibility_date = .*$/m, `compatibility_date = "${settings.compatibility_date}"`);
 if (settings.compatibility_flags?.length) top.push(`compatibility_flags = ${JSON.stringify(settings.compatibility_flags)}`);
 top.push(`workers_dev = ${workersDev}`);
-if (previewUrls !== null) top.push(`preview_urls = ${previewUrls}`);
 toml = toml.replace(/^keep_vars = true$/m, m => m + "\n" + top.join("\n"));
 const o = settings.observability;
 if (o && typeof o.enabled === "boolean") {

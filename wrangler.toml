@@ -10,6 +10,10 @@ compatibility_date = "2026-12-07" # replaced in CI with the live Worker's value
 # Keep variables that were set in the Cloudflare dashboard. Secrets always stay.
 keep_vars = true
 
+# Explicitly enable public workers.dev Version URLs for PR preview smoke tests.
+# This does not route production traffic to an uploaded version.
+preview_urls = true
+
 [[d1_databases]]
 binding = "DB"
 database_name = "regay-ramazn-db"
