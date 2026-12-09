@@ -2135,6 +2135,15 @@ function switchTab(tabName) {
         // ---- Quran reader (text: api.alquran.cloud, Uthmani script; Kurdish: Tafsiri Asan by Burhan Muhammad-Amin) ----
         const QURAN_API = 'https://api.alquran.cloud/v1/';
         const BISMILLAH_UTHMANI = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
+        // The API prefixes ayah 1 of every surah (except 1 and 9) with the Basmala; it is shown once as a header.
+        // Compare letter skeletons (no diacritics/tatweel, alif forms unified) so small Unicode variants still match.
+        function stripLeadingBismillah(text) {
+            const words = String(text).trim().split(/\s+/);
+            const sk = w => w.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\uFEFF]/g, '').replace(/[ٱأإآ]/g, 'ا');
+            const target = ['بسم', 'الله', 'الرحمن', 'الرحيم'];
+            if (words.length > 4 && target.every((t, i) => sk(words[i]) === t)) return words.slice(4).join(' ');
+            return text;
+        }
         function loadQuranPrefs() { try { return { size: 28, translation: true, ...(JSON.parse(localStorage.getItem(STORAGE_KEYS.QURAN_PREFS) || '{}')) }; } catch (e) { return { size: 28, translation: true }; } }
         function saveQuranPrefs(p) { localStorage.setItem(STORAGE_KEYS.QURAN_PREFS, JSON.stringify({ size: p.size, translation: !!p.translation })); }
         function loadLastRead() { try { const v = JSON.parse(localStorage.getItem(STORAGE_KEYS.QURAN_LAST) || 'null'); return v && v.surah >= 1 && v.surah <= 114 ? v : null; } catch (e) { return null; } }
@@ -2179,7 +2188,8 @@ function switchTab(tabName) {
                         if (a.numberInSurah === 1 && sNum !== 1 && sNum !== 9) html += `<p class="rr-reader-bismillah arabic-text" lang="ar">${BISMILLAH_UTHMANI}</p>`;
                     }
                     let text = a.text;
-                    if (a.numberInSurah === 1 && sNum !== 1 && text.startsWith(BISMILLAH_UTHMANI)) text = text.slice(BISMILLAH_UTHMANI.length).trim();
+                    text = String(text).replace(/^\uFEFF/, '');
+                    if (a.numberInSurah === 1 && sNum !== 1 && sNum !== 9) text = stripLeadingBismillah(text);
                     const t = tMap.get(a.number);
                     html += `<div class="rr-ayah" id="ayah-${sNum}-${a.numberInSurah}" data-s="${sNum}" data-a="${a.numberInSurah}" data-j="${a.juz}">
                         <p class="arabic-text rr-ayah-ar" lang="ar" dir="rtl">${escapeHTML(text)} <span class="rr-ayah-num" aria-label="ئایەتی ${a.numberInSurah}">${toArabicDigits(a.numberInSurah)}</span></p>
