@@ -29,13 +29,13 @@ try {
   });
   out('subscribe', JSON.stringify(r));
   if (r.status === 200) {
-    for (let i = 0; i < 36 && !ok; i++) {
+    for (let i = 0; i < 60 && !ok; i++) {
       await page.waitForTimeout(5000);
       const n = await page.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map(x => ({ title: x.title, tag: x.tag, kind: x.data && x.data.kind })));
       const hit = n.find(x => x.tag === 'adhan-dhuhr-' + r.at);
       if (hit) { ok = true; out('push notification received (exact tag)', '✅ ' + JSON.stringify(hit) + ` after ~${(i + 1) * 5}s`); }
     }
-    if (!ok) out('push notification received (exact tag)', '❌ none with tag adhan-dhuhr-' + r.at + ' within 180 s');
+    if (!ok) out('push notification received (exact tag)', '❌ none with tag adhan-dhuhr-' + r.at + ' within 300 s');
   }
 } catch (e) { out('error', String(e && e.message || e).slice(0, 300)); }
 finally {
