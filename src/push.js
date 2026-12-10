@@ -63,12 +63,15 @@ export async function encryptPayload(plaintext, p256dh, auth, salt = crypto.getR
 }
 
 // Sends one notification. Returns the push service HTTP status (201/202 ok, 404/410 gone).
+export const pushDiag = { reason: "" };
 export async function sendPush(sub, payload, jwk, subject, { ttl = 900, urgency = "high", topic } = {}) {
   if (!isAllowedEndpoint(sub.endpoint)) return 400;
   const body = await encryptPayload(JSON.stringify(payload), sub.p256dh, sub.auth);
   const headers = { "authorization": await vapidAuthHeader(sub.endpoint, jwk, subject), "content-encoding": "aes128gcm", "content-type": "application/octet-stream", "ttl": String(ttl), "urgency": urgency };
   if (topic) headers.topic = topic;
   const res = await fetch(sub.endpoint, { method: "POST", headers, body });
+  // Keep the push service's short error reason (e.g. Apple's {"reason":"BadJwtToken"}) for diagnosis; no secrets in it.
+  pushDiag.reason = res.status >= 400 ? (await res.text().catch(() => "")).slice(0, 160) : "";
   return res.status;
 }
 

@@ -17,10 +17,18 @@ page.on('console', m => { if (m.type() === 'error' && !(local && /Failed to load
 await page.route('**/api/state', r => r.request().method() === 'GET' ? r.continue() : r.fulfill({ json: { ok: true } }));
 const shot = async (n) => { if (shots) await page.screenshot({ path: `${shots}/${n}.png` }); };
 // Some startup work may switch tabs after load; make sure the Wird tab is visible before each tap.
-const tap = async (sel) => { await page.waitForFunction(() => window.RRWird && typeof state !== 'undefined'); await page.evaluate(() => { if (state.activeTab !== 'adhkar') switchTab('adhkar'); }); await page.locator(sel).first().waitFor({ state: 'visible', timeout: 10000 }); await page.click(sel); await page.waitForTimeout(120); };
+const tap = async (sel) => {
+  await page.waitForFunction(() => window.RRWird && typeof state !== 'undefined');
+  for (let attempt = 0; ; attempt++) {
+    await page.evaluate(() => { if (state.activeTab !== 'adhkar') switchTab('adhkar'); });
+    try { await page.locator(sel).first().waitFor({ state: 'visible', timeout: 5000 }); break; } catch (e) { if (attempt >= 2) throw e; }
+  }
+  await page.click(sel); await page.waitForTimeout(120);
+};
 try {
   await page.goto(url, { waitUntil: 'load' });
   await page.waitForFunction(() => window.RRWird && window.RR_WIRD && document.querySelector('#rr-wird .rw-cat'), null, { timeout: 15000 });
+  await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(2000); // let startup (tab restore, cloud sync) finish
   await page.evaluate(() => { localStorage.removeItem('regay_ramazan_wird_counts'); localStorage.removeItem('regay_ramazan_wird_favs'); localStorage.removeItem('regay_ramazan_wird_last'); setLanguage('ckb'); switchTab('adhkar'); RRWird.home(); });
   const D = await page.evaluate(() => { const W = window.RR_WIRD; const by = {}; W.items.forEach(i => (by[i.c] = by[i.c] || []).push(i.id)); return { by, n: W.items.length, he: Object.keys(W.he).length }; });
   // Home
