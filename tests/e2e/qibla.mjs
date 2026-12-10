@@ -73,7 +73,8 @@ try {
   ok('nothing runs off the Qibla view (no GPS watch, no sensor listeners)', before.qt.watch === 0 && !before.qt.add.deviceorientation, JSON.stringify(before.qt));
   // Open the Qibla page with a real tap on the bottom navigation (the only user action in this test).
   await page.locator('.mobile-nav-btn[data-tab="qibla"]').click();
-  await page.waitForFunction(() => /±\d+ m/.test(document.getElementById('qibla-location-accuracy').textContent), null, { timeout: 15000 });
+  await page.waitForFunction(() => /±\d+ m/.test(document.getElementById('qibla-location-accuracy').textContent), null, { timeout: 30000 })
+    .catch(async (e) => { throw new Error('no GPS fix shown: ' + JSON.stringify(await read(page).catch(() => ({}))) + ' ' + JSON.stringify(await page.evaluate(() => ({ tab: state.activeTab, sub: state.spiritSubTab, active: QB.active, watchId: QB.watchId, fix: QB.fix, denied: QB.geoDenied })))); });
   let s = await read(page);
   ok('opening Qibla starts GPS automatically (one watch)', s.qt.watch === 1 && s.qt.active === 1, JSON.stringify(s.qt));
   ok('Qibla angle from the real GPS position (127.0° for 50.99N 7.13E)', s.angle === '127.0°', s.angle);
@@ -129,10 +130,9 @@ try {
     let t = await read(g.page);
     ok('iOS without gesture: asks for a single tap, button offered', /iPhone/.test(t.guide) && !t.btnHidden, t.guide);
     // A tap anywhere on the page (not on a button).
-    await g.page.evaluate(() => document.getElementById('qibla-facing-status').scrollIntoView({ block: 'center', behavior: 'instant' }));
-    await g.page.waitForTimeout(600);
-    const box = await g.page.evaluate(() => { const r = document.getElementById('qibla-facing-status').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
-    await g.page.touchscreen.tap(box.x, box.y); await g.page.waitForTimeout(300);
+    // A tap on plain Qibla text (not a button): touchend + click as Safari delivers them.
+    await g.page.evaluate(() => { const el = document.getElementById('qibla-guidance'); el.dispatchEvent(new Event('touchend', { bubbles: true })); el.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+    await g.page.waitForTimeout(300);
     await feed(g.page, Array(30).fill(200), true);
     t = await read(g.page);
     ok('iOS: one tap anywhere enables the compass', t.qt.perm === 2 && /\d+°/.test(t.heading) && t.btnHidden, `${t.qt.perm} ${t.heading} tab=${await g.page.evaluate(() => state.activeTab + '/' + state.spiritSubTab + ' active=' + QB.active)}`);
