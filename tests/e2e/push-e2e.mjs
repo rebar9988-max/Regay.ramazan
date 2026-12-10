@@ -5,11 +5,14 @@ import fs from 'node:fs';
 const url = (process.env.LIVE_URL || '').replace(/\/$/, '');
 const out = (k, v) => { console.log(`${k}: ${v}`); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `| ${k} | ${v} |\n`); };
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n### Web Push end-to-end — ${url}\n| check | result |\n|---|---|\n`);
-const browser = await chromium.launch({ channel: 'chrome', headless: false, args: ['--no-first-run'], ignoreDefaultArgs: ['--disable-background-networking', '--disable-component-update'] });
-const ctx = await browser.newContext(); await ctx.grantPermissions(['notifications'], { origin: url });
-// Playwright has no 'push' permission name; grant it through CDP (push needs userVisibleOnly).
-const cdp = await browser.newBrowserCDPSession();
-for (const permission of [{ name: 'notifications' }, { name: 'push', userVisibleOnly: true }]) await cdp.send('Browser.setPermission', { permission, setting: 'granted', origin: url });
+// Push is disabled in off-the-record profiles, so use a real (persistent) Chrome profile.
+const os = await import('node:os'), path = await import('node:path');
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rr-push-'));
+const ctx = await chromium.launchPersistentContext(dir, { channel: 'chrome', headless: false, args: ['--no-first-run'], ignoreDefaultArgs: ['--disable-background-networking', '--disable-component-update'] });
+await ctx.grantPermissions(['notifications'], { origin: url });
+const cdp = await ctx.browser()?.newBrowserCDPSession?.().catch(() => null) || await ctx.newCDPSession(await ctx.newPage());
+for (const permission of [{ name: 'notifications' }, { name: 'push', userVisibleOnly: true }]) { try { await cdp.send('Browser.setPermission', { permission, setting: 'granted', origin: url }); } catch (e) { console.log('setPermission', permission.name, e.message); } }
+const browser = { close: () => ctx.close() };
 const page = await ctx.newPage(); let ok = false;
 try {
   await page.goto(url, { waitUntil: 'load' });
