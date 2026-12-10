@@ -16,7 +16,7 @@ page.on('console', m => { if (m.type() === 'error' && !(local && /Failed to load
 await page.route('**/api/state', r => r.request().method() === 'GET' ? r.continue() : r.fulfill({ json: { ok: true } }));
 const shot = async (n) => { if (shots) await page.screenshot({ path: `${shots}/${n}.png` }); };
 // Some startup work may switch tabs after load; make sure the Wird tab is visible before each tap.
-const tap = async (sel) => { await page.evaluate(() => { if (state.activeTab !== 'adhkar') switchTab('adhkar'); }); await page.click(sel); };
+const tap = async (sel) => { await page.waitForFunction(() => window.RRWird && typeof state !== 'undefined'); await page.evaluate(() => { if (state.activeTab !== 'adhkar') switchTab('adhkar'); }); await page.locator(sel).first().waitFor({ state: 'visible', timeout: 10000 }); await page.click(sel); };
 try {
   await page.goto(url, { waitUntil: 'load' });
   await page.waitForFunction(() => window.RRWird && window.RR_WIRD && document.querySelector('#rr-wird .rw-cat'), null, { timeout: 15000 });
@@ -87,7 +87,9 @@ try {
   await shot('03-special');
   // Persistence across reload
   await page.evaluate(() => RRWird.openItem('e_bismillah')); await tap('#rr-wird [data-rw="tap"]');
-  await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => window.RRWird && document.querySelector('#rr-wird .rw-cont'), null, { timeout: 15000 });
+  // A new service worker may take control and reload the page once after the first visit; let that settle.
+  await page.reload({ waitUntil: 'load' }); await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(2500);
+  await page.waitForFunction(() => window.RRWird && document.querySelector('#rr-wird .rw-cont'), null, { timeout: 15000 });
   const pers = await page.evaluate(() => ({ cont: document.querySelector('#rr-wird .rw-cont').dataset.id, c: JSON.parse(localStorage.getItem('regay_ramazan_wird_counts')).e_bismillah, f: JSON.parse(localStorage.getItem('regay_ramazan_wird_favs')) }));
   ok('progress, last position and favourites survive restart', pers.cont === 'e_bismillah' && pers.c === 1 && pers.f.includes('d_thabbit'), JSON.stringify(pers));
   // Arabic
@@ -113,7 +115,7 @@ try {
   await tap('#rr-wird [data-rw="font"][data-d="-2"]');
   ok('no horizontal overflow', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   ok('tap targets ≥ 44px', await page.evaluate(() => [...document.querySelectorAll('#rr-wird .rw-iconbtn, #rr-wird .rw-actions button, #rr-wird .rw-tap')].every(b => { const r = b.getBoundingClientRect(); return r.height >= 44 && r.width >= 44; })));
-} catch (e) { ok('run', false, e.stack || e.message); }
+} catch (e) { ok('run', false, e.stack || e.message); await shot('zz-failure').catch(() => {}); ok('diagnostics', false, JSON.stringify(await page.evaluate(() => ({ tab: typeof state !== 'undefined' && state.activeTab, hidden: document.getElementById('section-adhkar')?.className, view: window.RRWird && RRWird.state(), overlay: [...document.querySelectorAll('.rr-sheet:not(.hidden),[role=dialog]:not(.hidden)')].map(x => x.id) }))).catch(() => '')); }
 ok('no console errors', !errors.length, errors.join(' | '));
 await browser.close();
 const fail = results.filter(r => !r.pass);
