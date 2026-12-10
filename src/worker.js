@@ -32,7 +32,7 @@ const SECURITY = {
   "strict-transport-security": "max-age=31536000"
 };
 
-const SW_VERSION = "regay-ramazan-shell-v35";
+const SW_VERSION = "regay-ramazan-shell-v36";
 const SW = `const C=${JSON.stringify(SW_VERSION)},Q="rr-quran-v1",P="rr-prayer-api-v1";
 self.addEventListener("push",e=>{let d={title:"ڕێگای ڕەمەزان",body:"ئاگادارکردنەوەی نوێ"};try{if(e.data)d={...d,...e.data.json()}}catch(_){}const url=d.url||"/";e.waitUntil(self.registration.showNotification(d.title,{body:d.body,icon:d.icon||"/brand-logo.webp",badge:d.badge||"/brand-logo.webp",tag:d.tag||"regay-push",renotify:true,requireInteraction:true,silent:false,vibrate:[400,200,400,200,400],data:{url,kind:d.kind||"",prayer:d.prayer||""}}))});
 self.addEventListener("notificationclick",e=>{e.notification.close();const d=e.notification.data||{},url=d.url||"/";e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(a=>{for(const c of a)if("focus"in c){if(d.kind)c.postMessage({type:"adhan",kind:d.kind,prayer:d.prayer});return c.focus()}return clients.openWindow(url)}))});
@@ -100,7 +100,7 @@ async function sendDuePushes(env) {
       const payload = { title: tpl[0] + name, body: tpl[1] + name + arrived + (meta.city ? " — " + meta.city : ""), tag: "adhan-" + k + "-" + t, kind: k === "fajr" ? "fajr" : "regular", prayer: k, at: t, url: "/?adhan=" + (k === "fajr" ? "fajr" : "regular") + "&p=" + k };
       try {
         const status = await sendPush(row, payload, jwk, PUSH_SUBJECT, { ttl: 900, topic: "adhan-" + k });
-        if (status === 404 || status === 410) { gone++; await env.DB.prepare("DELETE FROM push_subs WHERE id=?").bind(row.id).run(); return; }
+        if (status === 404 || status === 410 || /VapidPkHashMismatch/.test(pushDiag.reason || "")) { gone++; await env.DB.prepare("DELETE FROM push_subs WHERE id=?").bind(row.id).run(); return; }
         if (status >= 200 && status < 300) sent++; else console.warn("push status", status);
         meta.last = { status, at: now, tag: payload.tag, ...(pushDiag.reason ? { reason: pushDiag.reason } : {}) };
       } catch (e) { console.warn("push failed", e && e.message); meta.last = { error: String(e && e.message || e).slice(0, 120), at: now }; }

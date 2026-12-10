@@ -2299,6 +2299,14 @@ function switchTab(tabName) {
             if (!pushSupported() || Notification.permission !== 'granted') return null;
             const reg = await navigator.serviceWorker.ready;
             let sub = await reg.pushManager.getSubscription();
+            if (sub && create) {
+                // A subscription made with an older server key is rejected by Apple/Google (VapidPkHashMismatch): renew it.
+                try {
+                    const r = await fetch('/api/push/key', { cache: 'no-store' });
+                    if (r.ok) { const { key } = await r.json(); const want = b64uToBytes(key), have = sub.options && sub.options.applicationServerKey ? new Uint8Array(sub.options.applicationServerKey) : null;
+                        if (have && (have.length !== want.length || have.some((b, i) => b !== want[i]))) { const old = sub.endpoint; try { await sub.unsubscribe(); } catch (e) {} try { await fetch('/api/push/unsubscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: old }) }); } catch (e) {} sub = null; localStorage.removeItem(PUSH_STATE_KEY); } }
+                } catch (e) {}
+            }
             if (!sub && create) {
                 const r = await fetch('/api/push/key', { cache: 'no-store' }); if (!r.ok) return null;
                 const { key } = await r.json();
