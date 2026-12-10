@@ -1,0 +1,36 @@
+// Live end-to-end Web Push check (read-only except one temporary test subscription that is removed).
+// Real browser (Google Chrome) → real push service (FCM) → Worker cron → service worker notification.
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+const url = (process.env.LIVE_URL || '').replace(/\/$/, '');
+const out = (k, v) => { console.log(`${k}: ${v}`); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `| ${k} | ${v} |\n`); };
+if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n### Web Push end-to-end — ${url}\n| check | result |\n|---|---|\n`);
+const browser = await chromium.launch({ channel: 'chrome', headless: true });
+const ctx = await browser.newContext(); await ctx.grantPermissions(['notifications'], { origin: url });
+const page = await ctx.newPage(); let ok = false;
+try {
+  await page.goto(url, { waitUntil: 'load' });
+  const r = await page.evaluate(async () => {
+    const reg = await navigator.serviceWorker.register('/sw.js'); await navigator.serviceWorker.ready;
+    const kr = await fetch('/api/push/key', { cache: 'no-store' }); if (!kr.ok) return { error: 'key ' + kr.status };
+    const { key } = await kr.json(); const b = atob(key.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((key.length + 3) % 4));
+    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(b, c => c.charCodeAt(0)) });
+    const at = Date.now() + 20000;
+    const res = await fetch('/api/push/subscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ subscription: sub.toJSON(), schedule: [[at, 'dhuhr']], names: { dhuhr: 'نیوەڕۆ (CI)' }, city: 'CI test' }) });
+    return { status: res.status, body: await res.json(), host: new URL(sub.endpoint).host };
+  });
+  out('subscribe', JSON.stringify(r));
+  if (r.status === 200) {
+    for (let i = 0; i < 36 && !ok; i++) {
+      await page.waitForTimeout(5000);
+      const n = await page.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map(x => ({ title: x.title, tag: x.tag, kind: x.data && x.data.kind })));
+      if (n.length) { ok = true; out('notification received', '✅ ' + JSON.stringify(n[0]) + ` after ~${(i + 1) * 5}s`); }
+    }
+    if (!ok) out('notification received', '❌ none within 180 s');
+  }
+} catch (e) { out('error', String(e && e.message || e).slice(0, 300)); }
+finally {
+  try { await page.evaluate(async () => { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub) { await fetch('/api/push/unsubscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }) }); await sub.unsubscribe(); } }); out('cleanup', 'test subscription removed'); } catch (e) {}
+  await browser.close();
+}
+process.exit(ok ? 0 : 1);

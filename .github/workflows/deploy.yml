@@ -121,6 +121,11 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@${WRANGLER_VERSION} deploy --var "BUILD_SHA:${GITHUB_SHA}" --message "GitHub ${GITHUB_SHA::7}"
+      - name: Ensure Web Push VAPID key (Worker secret, never printed)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/ensure-vapid.mjs
       - name: Verify live production
         env:
           URLS: ${{ steps.preflight.outputs.urls }}
@@ -149,6 +154,18 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Install Playwright Chromium
         run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Live Web Push and audio checks
+        run: |
+          set -u
+          key=$(curl -fsS "$LIVE_URL/api/push/key" | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>console.log(JSON.parse(d).key.length))')
+          [ "$key" = "87" ] || { echo "::error::VAPID public key missing"; exit 1; }
+          bad=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' --data '{"subscription":{"endpoint":"https://evil.example/x","keys":{}}}' "$LIVE_URL/api/push/subscribe")
+          [ "$bad" = "400" ] || { echo "::error::push endpoint allowlist not enforced ($bad)"; exit 1; }
+          for f in adhan-makkah.mp3 adhan-fajr.mp3; do
+            ct=$(curl -fsSI "$LIVE_URL/audio/$f" | tr -d '\r' | awk -F': ' 'tolower($1)=="content-type"{print $2}')
+            case "$ct" in audio/mpeg*) echo "✅ $f $ct";; *) echo "::error::$f not served ($ct)"; exit 1;; esac
+          done
+          echo "✅ VAPID key served, endpoint allowlist enforced, adhan audio served"
       - name: Live mobile smoke test (read-only)
         env:
           BASE_URL: ${{ env.LIVE_URL }}
@@ -161,3 +178,8 @@ jobs:
           passed=$(grep '^| ' smoke-result.md | tail -n +3 | grep '✅' | cut -d'|' -f2 | tr '\n' ';')
           echo "::notice title=LIVE PASS ($(grep -c '✅' smoke-result.md))::${passed}"
           grep '^| ' smoke-result.md | tail -n +3 | grep '❌' | while IFS='|' read -r _ name res info _; do echo "::error title=LIVE FAIL ${name}::${info}"; done || true
+      - name: Install Google Chrome (for real Web Push)
+        run: npx playwright install --with-deps chrome
+      - name: Live Web Push end-to-end (FCM → cron → notification)
+        timeout-minutes: 6
+        run: node tests/e2e/push-e2e.mjs
