@@ -64,12 +64,16 @@ try {
   ok('5 source note: isolated parts, no stray leading bullet', sn.n === 4 && !sn.lead, sn);
   await page.evaluate(() => document.getElementById('calc-source-note').scrollIntoView({ block: 'center' }));
   await shot(page, '05-home-bottom');
-  for (const tab of ['adhkar', 'ai', 'settings']) {
-    await page.click('#rr-more-button');
-    const inside = await page.evaluate(() => document.activeElement?.classList.contains('rr-more-item'));
-    await page.evaluate(t => { closeMoreMenu(); switchTab(t); scrollTo(0, 0); }, tab);
-    ok(`3 «زیاتر» marked active on ${tab} (exactly one active item)`, inside && await page.evaluate(() => document.querySelector('.mobile-nav-btn[data-nav="more"]').getAttribute('aria-current') === 'page' && document.querySelectorAll('.mobile-nav-btn[aria-current]').length === 1));
-    await shot(page, `06-${tab}`);
+  // «زیاتر»: one page with every extra feature (grouped rows), no pop-up sheet
+  await page.click('#rr-more-button'); await page.waitForTimeout(200);
+  const hub = await page.evaluate(() => { const sec = document.getElementById('section-more'); const rows = [...sec.querySelectorAll('.rr-hub-row')]; return { shown: !sec.classList.contains('hidden') && state.activeTab === 'more', rows: rows.length, groups: sec.querySelectorAll('.rr-hub-group').length, minH: Math.min(...rows.map(r => r.getBoundingClientRect().height)), nav: document.querySelector('.mobile-nav-btn[data-nav="more"]').getAttribute('aria-current'), sheet: !!document.getElementById('rr-more-menu') }; });
+  ok('«زیاتر» is one page: 3 groups, 9 rows ≥56px, «زیاتر» active, no pop-up sheet', hub.shown && hub.groups === 3 && hub.rows === 9 && hub.minH >= 56 && hub.nav === 'page' && !hub.sheet, hub);
+  await shot(page, '06-more-hub');
+  for (const [tab, label] of [['adhkar', 'وێرد و ئەذکار'], ['ai', 'یاریدەدەری ئیسلامی'], ['settings', 'ڕێکخستنەکان']]) {
+    await page.evaluate(() => { switchTab('more'); scrollTo(0, 0); });
+    await page.locator('#section-more .rr-hub-row', { hasText: label }).click(); await page.waitForTimeout(150);
+    ok(`3 «زیاتر» row opens ${tab}; «زیاتر» stays the only active item`, await page.evaluate(t => state.activeTab === t && document.querySelector('.mobile-nav-btn[data-nav="more"]').getAttribute('aria-current') === 'page' && document.querySelectorAll('.mobile-nav-btn[aria-current]').length === 1, tab));
+    await page.evaluate(() => scrollTo(0, 0)); await shot(page, `06-${tab}`);
   }
   await page.evaluate(() => { switchTab('settings'); setAdhanVolume(100); });
   const sl = await page.evaluate(() => { const r = document.getElementById('adhan-volume'); return { v: getComputedStyle(r).getPropertyValue('--v').trim(), t: r.getAttribute('aria-valuetext'), app: getComputedStyle(r).appearance || getComputedStyle(r).webkitAppearance }; });
@@ -90,7 +94,7 @@ try {
   ok('6 dua card opens the full dua', await page.evaluate(() => RRWird.state().v === 'item'));
   // text sizes + contrast in every section
   const small = [];
-  for (const tab of ['home', 'quran', 'adhkar', 'qibla', 'ai', 'settings']) {
+  for (const tab of ['home', 'quran', 'adhkar', 'qibla', 'ai', 'settings', 'more']) {
     await page.evaluate(t => { switchTab(t); if (t === 'adhkar') RRWird.home(); }, tab); await page.waitForTimeout(120);
     small.push(...await page.evaluate(() => { const out = []; document.querySelectorAll('main *, .rr-bottom-nav *').forEach(e => { if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return; const r = e.getBoundingClientRect(); if (!r.width || !r.height) return; const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none') return; if (parseFloat(cs.fontSize) < 11) out.push((e.className || e.tagName) + ':' + cs.fontSize); }); return out; }));
   }
