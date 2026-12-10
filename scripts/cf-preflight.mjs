@@ -17,7 +17,7 @@ const EXPECTED = [
   { type: "ai", name: "AI" },
 ];
 // Bindings that wrangler keeps (keep_vars / secrets) and that are not in wrangler.toml.
-const PRESERVED_TYPES = new Set(["plain_text", "secret_text", "json"]);
+const PRESERVED_TYPES = new Set(["plain_text", "secret_text", "json", "assets"]);
 
 function fail(msg) { console.error("::error::" + msg); process.exit(1); }
 async function cf(path, optional = false) {

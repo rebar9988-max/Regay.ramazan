@@ -30,7 +30,7 @@ const SECURITY = {
   "strict-transport-security": "max-age=31536000"
 };
 
-const SW_VERSION = "regay-ramazan-shell-v25";
+const SW_VERSION = "regay-ramazan-shell-v26";
 const SW = `const C=${JSON.stringify(SW_VERSION)},Q="rr-quran-v1",P="rr-prayer-api-v1";
 self.addEventListener("push",e=>{let d={title:"ڕێگای ڕەمەزان",body:"ئاگادارکردنەوەی نوێ"};try{if(e.data)d={...d,...e.data.json()}}catch(_){}e.waitUntil(self.registration.showNotification(d.title,{body:d.body,icon:d.icon||"/brand-logo.webp",badge:d.badge||"/brand-logo.webp",tag:d.tag||"regay-push",data:d.data||{url:"/"}}))});
 self.addEventListener("notificationclick",e=>{e.notification.close();e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(a=>{for(const c of a)if("focus"in c)return c.focus();return clients.openWindow(e.notification.data?.url||"/")}))});
@@ -39,7 +39,7 @@ self.addEventListener("activate",e=>e.waitUntil(Promise.all([caches.keys().then(
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);
  if(u.origin==="https://api.alquran.cloud"){e.respondWith(caches.open(Q).then(async c=>{const hit=await c.match(r);if(hit)return hit;const res=await fetch(r);if(res.ok)c.put(r,res.clone());return res}));return}
  if(u.origin==="https://api.aladhan.com"){e.respondWith(fetch(r).then(res=>{if(res.ok){const x=res.clone();caches.open(P).then(c=>c.put(r,x))}return res}).catch(()=>caches.open(P).then(c=>c.match(r)).then(x=>x||Response.error())));return}
- if(u.origin!==location.origin||u.pathname.startsWith("/api/"))return;
+ if(u.origin!==location.origin||u.pathname.startsWith("/api/")||u.pathname.startsWith("/audio/"))return;
  e.respondWith(fetch(r).then(res=>{if(res.ok){const x=res.clone();caches.open(C).then(c=>c.put(r,x))}return res}).catch(()=>caches.match(r).then(x=>x||caches.match("/"))))});`;
 
 export default { async fetch(request, env) {
