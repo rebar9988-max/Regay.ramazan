@@ -23,16 +23,17 @@ try {
     const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(b, c => c.charCodeAt(0)) });
     const at = Date.now() + 20000;
     const res = await fetch('/api/push/subscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ subscription: sub.toJSON(), schedule: [[at, 'dhuhr']], names: { dhuhr: 'نیوەڕۆ (CI)' }, city: 'CI test' }) });
-    return { status: res.status, body: await res.json(), host: new URL(sub.endpoint).host };
+    return { status: res.status, body: await res.json(), host: new URL(sub.endpoint).host, at };
   });
   out('subscribe', JSON.stringify(r));
   if (r.status === 200) {
     for (let i = 0; i < 36 && !ok; i++) {
       await page.waitForTimeout(5000);
       const n = await page.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map(x => ({ title: x.title, tag: x.tag, kind: x.data && x.data.kind })));
-      if (n.length) { ok = true; out('notification received', '✅ ' + JSON.stringify(n[0]) + ` after ~${(i + 1) * 5}s`); }
+      const hit = n.find(x => x.tag === 'adhan-dhuhr-' + r.at);
+      if (hit) { ok = true; out('push notification received (exact tag)', '✅ ' + JSON.stringify(hit) + ` after ~${(i + 1) * 5}s`); }
     }
-    if (!ok) out('notification received', '❌ none within 180 s');
+    if (!ok) out('push notification received (exact tag)', '❌ none with tag adhan-dhuhr-' + r.at + ' within 180 s');
   }
 } catch (e) { out('error', String(e && e.message || e).slice(0, 300)); }
 finally {
