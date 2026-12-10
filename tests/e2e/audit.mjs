@@ -38,8 +38,8 @@ const shot = async (page, n) => { if (shots) { await page.waitForTimeout(250); a
 try {
   // ---------- after Isha, monthly API hanging ----------
   let { ctx, page } = await open({ time: '2026-12-10T22:46:00+01:00', hang: true });
-  const d = await page.evaluate(() => ({ hero: document.getElementById('next-prayer-label').textContent, tag: !document.getElementById('next-day-tag').hidden, card: document.getElementById('suhoor-time').textContent, cardT: document.getElementById('suhoor-time').dataset.tomorrow, row: document.querySelector('#prayer-list-container .rr-prow.is-next .rr-prow-time')?.textContent, rowTag: !!document.querySelector('#prayer-list-container .rr-prow.is-next .rr-day-tag'), cd: document.getElementById('countdown-display').textContent, src: state.times.source }));
-  ok('1 Fajr after Isha identical in hero, card and list (tomorrow, tagged)', d.hero.endsWith('06:23') && d.card === '06:23' && d.row === '06:23' && d.tag && d.rowTag && d.cardT === '1' && d.src === 'aladhan' && d.cd.startsWith('07:3'), d);
+  const d = await page.evaluate(() => ({ hero: document.getElementById('next-prayer-label').textContent, tag: !document.getElementById('next-day-tag').hidden, card: document.getElementById('suhoor-time').textContent, cardT: document.getElementById('suhoor-time').dataset.tomorrow, cardTag: !document.getElementById('suhoor-tag').hidden, row: document.querySelector('#prayer-list-container .rr-prow.is-next .rr-prow-time')?.textContent, rowTag: !!document.querySelector('#prayer-list-container .rr-prow.is-next .rr-day-tag'), cd: document.getElementById('countdown-display').textContent, src: state.times.source }));
+  ok('1 Fajr after Isha identical in hero, card and list (tomorrow, tagged)', d.hero.endsWith('06:23') && d.card === '06:23' && d.row === '06:23' && d.tag && d.rowTag && d.cardT === '1' && d.cardTag && d.src === 'aladhan' && d.cd.startsWith('07:3'), d);
   await shot(page, '01-home');
   await page.click('.mobile-nav-btn[data-nav="prayer"]');
   const busy = await page.evaluate(() => document.getElementById('monthly-table-wrapper').getAttribute('aria-busy'));
@@ -74,7 +74,7 @@ try {
   await page.evaluate(() => { switchTab('settings'); setAdhanVolume(100); });
   const sl = await page.evaluate(() => { const r = document.getElementById('adhan-volume'); return { v: getComputedStyle(r).getPropertyValue('--v').trim(), t: r.getAttribute('aria-valuetext'), app: getComputedStyle(r).appearance || getComputedStyle(r).webkitAppearance }; });
   ok('4 volume slider: custom track, fill equals value', sl.v === '100%' && sl.t === '100%' && sl.app === 'none', sl);
-  ok('5 Latin words isolated (<bdi>) in Kurdish settings text', await page.evaluate(() => document.querySelectorAll('#section-settings bdi').length >= 6));
+  ok('5 Latin words isolated (FSI…PDI) inside Kurdish settings text', await page.evaluate(() => (document.getElementById('section-settings').textContent.match(/\u2068/g) || []).length >= 6));
   ok('10 settings shows the GPS location status (one change control: the header)', await page.evaluate(() => !!document.getElementById('settings-city-hint')));
   await page.evaluate(() => document.getElementById('adhan-sound-card').scrollIntoView({ block: 'center' }));
   await shot(page, '07-settings-adhan');

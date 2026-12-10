@@ -1475,7 +1475,8 @@ html.rr-light.rr-es body :focus-visible{outline:3px solid var(--es-gold)!importa
 /* "Tomorrow" tag: after Isha the next Fajr is tomorrow's — said everywhere it is shown. */
 .rr-day-tag{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:800;line-height:1.7;vertical-align:middle;background:rgba(227,194,125,.18);color:#F4DDA0;border:1px solid rgba(227,194,125,.45)}
 .rr-day-tag[hidden]{display:none}
-html.rr-light.rr-es body .rr-suhoor-iftar b[data-tomorrow="1"]::after{content:"سبەی";display:inline-block;margin-inline-start:6px;padding:0 7px;border-radius:999px;font:800 10.5px/1.8 Vazirmatn,system-ui,sans-serif;background:rgba(227,194,125,.18);color:#F4DDA0;border:1px solid rgba(227,194,125,.45);vertical-align:middle}
+html.rr-light.rr-es body .rr-suhoor-iftar>div{position:relative}
+html.rr-light.rr-es body .rr-suhoor-iftar .rr-day-tag{position:absolute;top:8px;inset-inline-end:8px;margin:0;color:#F4DDA0!important;font-size:11px!important}
 /* Dialogs: real close button, skeleton loading, error with retry. */
 html.rr-light.rr-es body .rr-close-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:44px;padding:0 14px;border-radius:14px;font-size:13px;font-weight:800;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22)}
 html.rr-light.rr-es body .rr-close-btn:active{transform:scale(.97)}
@@ -1610,8 +1611,8 @@ html.rr-light.rr-es .rr-wird .rw-cat.is-empty{border-style:dashed!important;bord
    <div class="rr-prayer-progress"><div id="prayer-progress-bar" style="width:45%"></div></div>
    <div class="rr-prayer-interval"><span id="prev-prayer-label">بەیانی 05:49</span><span>کاتی نوێژ</span></div>
    <div class="rr-suhoor-iftar">
-    <div><span data-i18n="suhoor_label">نوێژی بەیانی (فەجر)</span><b id="suhoor-time" dir="ltr">05:49</b></div>
-    <div><span data-i18n="iftar_label">نوێژی مەغریب</span><b id="iftar-time" dir="ltr">16:56</b></div>
+    <div><span data-i18n="suhoor_label">نوێژی بەیانی (فەجر)</span><b id="suhoor-time" dir="ltr">05:49</b><span id="suhoor-tag" class="rr-day-tag" hidden>سبەی</span></div>
+    <div><span data-i18n="iftar_label">نوێژی مەغریب</span><b id="iftar-time" dir="ltr">16:56</b><span id="iftar-tag" class="rr-day-tag" hidden>سبەی</span></div>
    </div>
   </div>
 
@@ -1967,7 +1968,7 @@ html.rr-light.rr-es .rr-wird .rw-cat.is-empty{border-style:dashed!important;bord
                         <div class="w-9 h-9 rounded-xl bg-gold-400/15 text-gold-400 flex items-center justify-center">
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
                         </div>
-                        <span class="flex flex-col"><span class="text-sm font-bold text-white">شوێنی ئێستا (<bdi dir="ltr">GPS</bdi>)</span><span id="settings-city-hint" class="rr-row-hint">خۆکار دیاری دەکرێت • هەمان شوێنی سەرەوەی پەڕە</span></span>
+                        <span class="flex flex-col"><span class="text-sm font-bold text-white">شوێنی ئێستا (&#x2068;GPS&#x2069;)</span><span id="settings-city-hint" class="rr-row-hint">خۆکار دیاری دەکرێت • هەمان شوێنی سەرەوەی پەڕە</span></span>
                     </div>
                     <div class="flex items-center gap-2">
                         <span id="settings-city-badge" class="text-xs font-semibold bg-gold-400/15 text-gold-300 px-3 py-1 rounded-full">هەولێر</span>
@@ -2020,7 +2021,7 @@ html.rr-light.rr-es .rr-wird .rw-cat.is-empty{border-style:dashed!important;bord
                     <select id="asr-school-select" onchange="handleAsrSchoolChange()" class="bg-navy-950 border border-white/15 rounded-xl px-3 py-2 text-xs font-semibold text-gold-300"><option value="0">شافیعی، مالیکی، حەنبەلی</option><option value="1">حەنەفی</option></select></div>
                 <div class="flex items-center justify-between gap-3"><label for="hijri-adj-select" class="text-sm font-bold text-white">ڕاستکردنەوەی ڕێکەوتی کۆچی</label>
                     <select id="hijri-adj-select" onchange="handleHijriAdjChange()" class="bg-navy-950 border border-white/15 rounded-xl px-3 py-2 text-xs font-semibold text-gold-300"><option value="-2">-٢ ڕۆژ</option><option value="-1">-١ ڕۆژ</option><option value="0">بێ گۆڕان (ئومولقورا)</option><option value="1">+١ ڕۆژ</option><option value="2">+٢ ڕۆژ</option></select></div>
-                <p class="text-[11px] text-slate-400 leading-5">کاتەکان بە هەژمارکردنی فەلەکی دیاری دەکرێن (بە ئینتەرنێت لە <bdi dir="ltr">Aladhan API</bdi>، بێ ئینتەرنێت لەناو ئەپەکە). ئاگادارکردنەوەی بانگ تەنها کاتێک کار دەکات کە ئەپەکە کراوە بێت یان لە پاشبنەمادا چالاک بێت؛ لە <bdi dir="ltr">iPhone</bdi> پێویستە ئەپەکە بخرێتە سەر <bdi dir="ltr">Home Screen</bdi>.</p>
+                <p class="text-[11px] text-slate-400 leading-5">کاتەکان بە هەژمارکردنی فەلەکی دیاری دەکرێن (بە ئینتەرنێت لە &#x2068;Aladhan&nbsp;API&#x2069;، بێ ئینتەرنێت لەناو ئەپەکە). ئاگادارکردنەوەی بانگ تەنها کاتێک کار دەکات کە ئەپەکە کراوە بێت یان لە پاشبنەمادا چالاک بێت؛ لە &#x2068;iPhone&#x2069; پێویستە ئەپەکە بخرێتە سەر &#x2068;Home&nbsp;Screen&#x2069;.</p>
             </div>
             <div class="glass-card rounded-3xl p-4 space-y-3" id="adhan-sound-card">
                 <div><h3 class="text-sm font-bold text-gold-400">دەنگی بانگ</h3><p class="text-xs text-slate-400 mt-1">لە کاتی هەر پێنج فەرزەکە بانگ لێدەدرێت بۆ ئەو نوێژانەی زەنگەکەیان چالاکە؛ بۆ بەیانی بانگی بەیانی.</p></div>
@@ -2030,16 +2031,16 @@ html.rr-light.rr-es .rr-wird .rw-cat.is-empty{border-style:dashed!important;bord
                     <button onclick="playAdhan('fajr','بانگی بەیانی')" class="rounded-xl bg-gold-400 text-navy-950 font-bold text-xs py-3 inline-flex items-center justify-center gap-1.5"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z"/></svg><span>بانگی بەیانی</span></button>
                     <button onclick="stopAdhan()" class="rounded-xl border border-gold-400/40 text-gold-300 font-bold text-xs py-3 inline-flex items-center justify-center gap-1.5"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg><span>وەستاندن</span></button>
                 </div>
-                <p class="text-[11px] text-slate-400 leading-5">کاتێک ئەپەکە کراوەیە بانگ بە دەنگ لێدەدرێت. کاتێک داخراوە، وێبگەڕ (بە تایبەتی <bdi dir="ltr">iPhone</bdi>) ڕێگە بە دەنگی تایبەت نادات و تەنها ئاگادارکردنەوە بە دەنگی سیستەم دێت. لە <bdi dir="ltr">iPhone</bdi> ئەپەکە بخە سەر <bdi dir="ltr">Home Screen</bdi> و جارێک لێرە دوگمەی بانگ تاقی بکەرەوە.</p>
+                <p class="text-[11px] text-slate-400 leading-5">کاتێک ئەپەکە کراوەیە بانگ بە دەنگ لێدەدرێت. کاتێک داخراوە، وێبگەڕ (بە تایبەتی &#x2068;iPhone&#x2069;) ڕێگە بە دەنگی تایبەت نادات و تەنها ئاگادارکردنەوە بە دەنگی سیستەم دێت. لە &#x2068;iPhone&#x2069; ئەپەکە بخە سەر &#x2068;Home&nbsp;Screen&#x2069; و جارێک لێرە دوگمەی بانگ تاقی بکەرەوە.</p>
                 <p class="rr-credits text-[10px] text-slate-500 leading-4" dir="ltr" lang="en" style="text-align:left">Adhan audio: “Adhan, Great Mosque of Mecca – Jan 21, 2013” by Seyfula Islam; “Eid al-Fitr Fajr azan at Malmö Mosque” (muezzin Besim Azemi) by Islamic Center Malmö — both via Wikimedia Commons, licensed <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener" class="underline">CC BY 3.0</a>. Audio extracted, converted to mono MP3 and loudness-normalised. <a href="/audio/CREDITS.txt" target="_blank" rel="noopener" class="underline">Credits</a></p>
             </div>
             <div class="glass-card rounded-3xl p-4 space-y-3"><div><h3 class="text-sm font-bold text-gold-400">پاراستن و گەڕاندنەوەی داتا</h3><p class="text-xs text-slate-400 mt-1">پاشەکەوتی خەتم، ویرد، تەسبیح و ڕێکخستنەکان بە JSON</p></div><div class="grid grid-cols-2 gap-2"><button onclick="exportAppBackup()" class="rounded-xl bg-gold-400 text-navy-950 font-bold text-xs py-3">هەناردەکردنی پاشەکەوت</button><button onclick="document.getElementById('backup-import-file').click()" class="rounded-xl border border-gold-400/40 text-gold-300 font-bold text-xs py-3">هاوردەکردنی پاشەکەوت</button></div><input id="backup-import-file" type="file" accept="application/json,.json" class="hidden" onchange="importAppBackup(event)"></div>
 
             <!-- About & Privacy -->
             <div class="glass-card rounded-3xl p-4 text-xs text-slate-300 space-y-1.5">
-                <p class="font-bold text-gold-400">دەربارەی ڕێگای ڕەمەزان (<bdi dir="ltr">Regay Ramazan</bdi>)</p>
+                <p class="font-bold text-gold-400">دەربارەی ڕێگای ڕەمەزان (&#x2068;Regay&nbsp;Ramazan&#x2069;)</p>
                 <p class="leading-relaxed">
-                    ئەپڵیکەیشنێکی ئیسلامیی مۆدێرن و بێبەرامبەرە بۆ خزمەتکردنی موسڵمانان لە کوردستان و هەموو جیهان. سەرجەم زانیارییەکانی خەتم، زیکر و عیبادەتەکانت تەنها لە ناو ئامێرەکەی خۆتدا (<bdi dir="ltr">LocalStorage</bdi>) پارێزراون.
+                    ئەپڵیکەیشنێکی ئیسلامیی مۆدێرن و بێبەرامبەرە بۆ خزمەتکردنی موسڵمانان لە کوردستان و هەموو جیهان. سەرجەم زانیارییەکانی خەتم، زیکر و عیبادەتەکانت تەنها لە ناو ئامێرەکەی خۆتدا (&#x2068;LocalStorage&#x2069;) پارێزراون.
                 </p>
             </div>
         </section>
@@ -2923,6 +2924,7 @@ function switchTab(tabName) {
             const upF = upcomingPrayer('fajr'), upM = upcomingPrayer('maghrib');
             if (sEl) { sEl.textContent = upF.time; sEl.dataset.tomorrow = upF.tomorrow ? '1' : ''; }
             if (iEl) { iEl.textContent = upM.time; iEl.dataset.tomorrow = upM.tomorrow ? '1' : ''; }
+            { const a = document.getElementById('suhoor-tag'), b = document.getElementById('iftar-tag'); if (a) a.hidden = !upF.tomorrow; if (b) b.hidden = !upM.tomorrow; }
             const { next } = getNextAndPrevPrayer();
             const dict = I18N[state.lang] || I18N.ckb;
             const allowed = notificationsAllowed();
@@ -3360,8 +3362,8 @@ function switchTab(tabName) {
             box.innerHTML = `
                 <div class="rr-stepper-card"><p class="rr-stepper-q">ئایا هەموو نوێژە فەرزەکانت ئەنجامداوە؟</p><span class="rr-stepper-count">${done}/5</span>
                 <div class="rr-stepper">${FARD.map((k, i) => `<button onclick="togglePrayerDone('${k}')" role="checkbox" aria-checked="${!!rec[k]}" class="rr-step ${rec[k] ? 'is-done' : ''} ${i < 4 && rec[k] && rec[FARD[i + 1]] ? 'link-done' : ''}"><b>${PRAYER_NAMES[k].replace(' (فەجر)', '')}</b><span class="rr-step-dot" aria-hidden="true">${rec[k] ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>' : ''}</span></button>`).join('')}</div></div>
-                <p class="rr-week-title">نوێژەکانی ٧ ڕۆژی ڕابردوو</p>
-                <div class="rr-week" role="list" aria-label="کۆی نوێژەکانی ٧ ڕۆژی ڕابردوو">${week.map(w => { const [yy, mm, dd] = w.k.split('-').map(Number), wd = KU_DAYS[new Date(Date.UTC(yy, mm - 1, dd)).getUTCDay()], isToday = w.k === day; return `<span role="listitem" aria-label="${isToday ? 'ئەمڕۆ' : wd} ${dd}: ${w.n} لە ٥ نوێژ" class="rr-week-dot${isToday ? ' is-today' : ''}${w.n === 5 ? ' is-full' : ''}" style="--p:${w.n / 5}"><i></i><small aria-hidden="true"><em>${isToday ? 'ئەمڕۆ' : KU_DAYS_SHORT[new Date(Date.UTC(yy, mm - 1, dd)).getUTCDay()]}</em>${dd}</small></span>`; }).join('')}</div>
+                <p class="rr-week-title">هەفتەی ڕابردوو</p>
+                <div class="rr-week" role="list" aria-label="کۆی نوێژەکانی ٧ ڕۆژی ڕابردوو">${week.map(w => { const [yy, mm, dd] = w.k.split('-').map(Number), wd = KU_DAYS[new Date(Date.UTC(yy, mm - 1, dd)).getUTCDay()], isToday = w.k === day; return `<span role="listitem" aria-label="${isToday ? 'ئەمڕۆ' : wd} ${dd}: ${w.n} لە 5 نوێژ" class="rr-week-dot${isToday ? ' is-today' : ''}${w.n === 5 ? ' is-full' : ''}" style="--p:${w.n / 5}"><i></i><small aria-hidden="true"><em>${isToday ? 'ئەمڕۆ' : KU_DAYS_SHORT[new Date(Date.UTC(yy, mm - 1, dd)).getUTCDay()]}</em>${dd}</small></span>`; }).join('')}</div>
                 <p class="rr-tracker-note">زنجیرەی ڕۆژانی تەواو: <b>${streak}</b> ڕۆژ</p>`;
         }
 
