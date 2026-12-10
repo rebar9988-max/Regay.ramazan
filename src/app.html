@@ -1392,6 +1392,18 @@ html.rr-light.rr-es .rr-wird .rw-feat-ar,html.rr-light.rr-es .rr-wird [class*="-
  html.rr-light.rr-es body .rr-home-hero .rr-es-moon{width:34px;height:34px}
 }
 html.rr-light.rr-es body *{animation:none!important}
+/* Live location map (Google-Maps-style blue dot) */
+.rr-loc-map{position:relative;margin-top:12px;height:230px;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.14);box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 14px 30px -18px rgba(0,0,0,.8);background:#E8ECEA}
+.rr-loc-map.hidden{display:none!important}
+#loc-map{position:absolute;inset:0;width:100%;height:100%;background:#E8ECEA;direction:ltr}
+#loc-map .leaflet-tile{filter:none!important}
+#loc-map .leaflet-control-attribution{font-size:9px;background:rgba(255,255,255,.8)!important;color:#3c4043!important}
+#loc-map .leaflet-control-attribution a{color:#1A73E8!important}
+.rr-gdot-wrap{position:relative;pointer-events:none}
+.rr-gdot{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#1A73E8;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.35),0 0 0 6px rgba(26,115,232,.18)}
+.rr-gcone{display:none;position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;background:conic-gradient(from -28deg,rgba(26,115,232,.55),rgba(26,115,232,.18) 28deg,rgba(26,115,232,.55) 56deg,transparent 56deg);-webkit-mask:radial-gradient(circle,#000 0 46%,transparent 47%);mask:radial-gradient(circle,#000 0 46%,transparent 47%);transform-origin:50% 50%}
+.rr-loc-recenter{position:absolute;z-index:500;right:10px;bottom:22px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#fff!important;color:#1A73E8!important;border:0!important;box-shadow:0 2px 8px rgba(0,0,0,.3)!important}
+
 /* Hero cleanup: no overlapping layers, compact spacing */
 html.rr-light.rr-es body .rr-home-hero .rr-es-arch{display:none!important}
 html.rr-light.rr-es body .rr-home-hero{padding-bottom:84px!important}
@@ -1988,6 +2000,10 @@ html.rr-light body .rr-icard:active,html.rr-light body .rr-icard-wide:active{tra
                 </div>
                 <div id="location-current-label" class="text-sm font-bold text-white">شوێنی خۆکار هێشتا دیاری نەکراوە</div>
                 <div id="location-accuracy-label" class="text-[11px] text-slate-400">GPS چالاک بکە بۆ دۆزینەوەی شوێنی ورد</div>
+                <div id="loc-map-card" class="rr-loc-map hidden" aria-label="نەخشەی شوێنی ئێستات">
+                    <div id="loc-map" role="img" aria-label="شوێنی ئێستات لەسەر نەخشە"></div>
+                    <button type="button" id="loc-recenter" class="rr-loc-recenter" onclick="locRecenter()" aria-label="گەڕانەوە بۆ شوێنی ئێستام"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+                </div>
             </div>
 
             <button onclick="detectUserLocation()" id="gps-detect-btn" class="w-full bg-gradient-to-l from-turq-400 to-turq-500 hover:from-turq-300 hover:to-turq-400 text-navy-950 font-bold text-sm py-4 px-4 rounded-2xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-turq-500/10">
@@ -2910,9 +2926,10 @@ function switchTab(tabName) {
             if (accuracy) accuracy.textContent = state.city === 'custom' && state.customCity?.accuracy ? 'وردی GPS نزیکەی ' + state.customCity.accuracy + ' مەتر' : 'GPS چالاک بکە بۆ دۆزینەوەی شوێنی ورد';
             renderPresetCities();
             document.getElementById('city-modal').classList.remove('hidden');
+            locModalOpened();
             setTimeout(() => document.getElementById('global-city-search')?.focus({ preventScroll: true }), 50);
         }
-        function closeCityModal() { document.getElementById('city-modal').classList.add('hidden'); }
+        function closeCityModal() { document.getElementById('city-modal').classList.add('hidden'); locStopWatch(); }
         function renderPresetCities() {
             const box = document.getElementById('preset-cities'); if (!box) return;
             box.innerHTML = Object.entries(CITIES_DATA).map(([k, c]) => `<button onclick="selectPresetCity('${k}')" class="rr-city-chip ${state.city === k ? 'is-active' : ''}" aria-pressed="${state.city === k}">${escapeHTML(c.name)}</button>`).join('');
@@ -2943,20 +2960,106 @@ function switchTab(tabName) {
             navigator.geolocation.getCurrentPosition(async (pos) => {
                 const { latitude, longitude, accuracy } = pos.coords;
                 if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) { if (btn) btn.disabled = false; if (btnLabel) btnLabel.textContent = 'دیاریکردنی خۆکاری شوێنی ئێستا'; showToast('GPS زانیاریی دروستی نەدا، دووبارە هەوڵ بدەوە'); return; }
-                let placeName = 'شوێنی ئێستا';
-                try { const geoRes = await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + latitude + '&lon=' + longitude + '&zoom=14&addressdetails=1', { headers: { 'Accept-Language': 'ckb,ar,en' } }); if (geoRes.ok) { const geoData = await geoRes.json(); const addr = geoData.address || {}; placeName = addr.city || addr.town || addr.village || addr.municipality || addr.suburb || addr.county || placeName; } } catch (e) {}
+                const geo = await locReverse(latitude, longitude);
+                const placeName = geo.name;
                 // The device is physically here, so the device time zone is the location's time zone.
-                state.city = 'custom'; state.customCity = { name: placeName, lat: latitude, lng: longitude, accuracy: Math.round(accuracy || 0), tz: DEVICE_TZ, gps: true };
+                state.city = 'custom'; state.customCity = { name: placeName, detail: geo.detail, lat: latitude, lng: longitude, accuracy: Math.round(accuracy || 0), tz: DEVICE_TZ, gps: true };
                 localStorage.setItem(STORAGE_KEYS.CITY, 'custom'); localStorage.setItem(STORAGE_KEYS.CUSTOM_CITY, JSON.stringify(state.customCity)); localStorage.setItem('regay_ramazan_gps_auto', '1');
                 if (btn) btn.disabled = false; if (btnLabel) btnLabel.textContent = 'دووبارە دۆزینەوەی شوێن (GPS)';
-                closeCityModal(); await fetchLivePrayerTimesForCity();
+                locShowFix(latitude, longitude, accuracy, pos.coords.heading, geo);
+                locStartWatch();
+                await fetchLivePrayerTimesForCity();
                 showToast('شوێن: ' + placeName + ' — وردی GPS نزیکەی ' + Math.round(accuracy || 0) + ' مەتر');
             }, (err) => {
                 if (btn) btn.disabled = false; if (btnLabel) btnLabel.textContent = 'دووبارە دۆزینەوەی شوێن (GPS)';
                 localStorage.setItem('regay_ramazan_gps_auto', '0');
                 const s = document.getElementById('location-status-badge'); if (s) s.textContent = 'GPS بەردەست نییە';
                 showToast(err.code === 1 ? 'مۆڵەتی شوێن ڕەتکرایەوە. لە iPhone: Settings › Privacy › Location Services › Safari' : err.code === 2 ? 'شوێنی GPS بەردەست نییە، Location Services چالاک بکە' : 'GPS کاتی زۆری برد، تکایە دووبارە هەوڵ بدەوە');
-            }, { enableHighAccuracy: true, maximumAge: 60000, timeout: 25000 });
+            }, { enableHighAccuracy: true, maximumAge: 0, timeout: 25000 });
+        }
+
+        // ---------- Live location map (blue dot, accuracy circle, heading cone) ----------
+        const LOC = { map: null, dot: null, acc: null, watch: null, last: null, geoAt: null, headTimer: null, follow: true };
+        async function locReverse(lat, lng) {
+            const out = { name: 'شوێنی ئێستا', detail: '' };
+            try {
+                const r = await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + lat + '&lon=' + lng + '&zoom=18&addressdetails=1', { headers: { 'Accept-Language': 'ckb,en' } });
+                if (!r.ok) return out;
+                const a = (await r.json()).address || {};
+                const city = a.city || a.town || a.village || a.municipality || a.county || '';
+                const area = a.suburb || a.city_district || a.quarter || a.neighbourhood || a.hamlet || '';
+                const street = a.road ? a.road + (a.house_number ? ' ' + a.house_number : '') : '';
+                out.name = city || area || out.name;
+                out.detail = [street, area && area !== city ? area : '', a.postcode || ''].filter(Boolean).join(' · ');
+            } catch (e) {}
+            return out;
+        }
+        function locHeading(gpsHeading) {
+            try { if (typeof QB !== 'undefined' && QB.gotAbs && QB.smoother) { const h = QB.smoother.value(); if (Number.isFinite(h)) return h; } } catch (e) {}
+            return Number.isFinite(gpsHeading) ? gpsHeading : null;
+        }
+        function locSetHeading(h) {
+            const cone = document.querySelector('#loc-map .rr-gcone'); if (!cone) return;
+            if (h === null) { cone.style.display = 'none'; return; }
+            cone.style.display = 'block'; cone.style.transform = 'rotate(' + h.toFixed(1) + 'deg)';
+        }
+        function locDistance(a, b) { const R = 6371000, r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r; const x = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); }
+        function locLabels(geo, accuracy) {
+            const label = document.getElementById('location-current-label'); if (label && geo) label.textContent = geo.name;
+            const accEl = document.getElementById('location-accuracy-label');
+            if (accEl) accEl.textContent = (geo && geo.detail ? geo.detail + ' — ' : '') + 'وردی GPS نزیکەی ' + Math.round(accuracy || 0) + ' مەتر';
+            const badge = document.getElementById('location-status-badge'); if (badge) badge.textContent = 'GPS چالاکە';
+        }
+        async function locShowFix(lat, lng, accuracy, gpsHeading, geo) {
+            const card = document.getElementById('loc-map-card'); if (!card) return;
+            card.classList.remove('hidden');
+            LOC.last = { lat, lng, accuracy };
+            if (geo) { LOC.geoAt = { lat, lng }; locLabels(geo, accuracy); }
+            let L; try { L = await loadQiblaMapLibrary(); } catch (e) { card.classList.add('hidden'); return; }
+            const acc = Math.max(accuracy || 15, 5);
+            if (!LOC.map) {
+                LOC.map = L.map('loc-map', { zoomControl: false, attributionControl: true, zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false, inertia: false }).setView([lat, lng], 17);
+                L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { subdomains: 'abcd', maxZoom: 20, attribution: '© OpenStreetMap © CARTO', crossOrigin: true }).addTo(LOC.map);
+                LOC.acc = L.circle([lat, lng], { radius: acc, color: '#1A73E8', weight: 1, opacity: .5, fillColor: '#1A73E8', fillOpacity: .14, interactive: false }).addTo(LOC.map);
+                LOC.dot = L.marker([lat, lng], { interactive: false, keyboard: false, icon: L.divIcon({ className: 'rr-gdot-wrap', html: '<div class="rr-gcone"></div><div class="rr-gdot"></div>', iconSize: [96, 96], iconAnchor: [48, 48] }) }).addTo(LOC.map);
+                LOC.map.on('dragstart', () => { LOC.follow = false; });
+            } else {
+                LOC.acc.setLatLng([lat, lng]).setRadius(acc); LOC.dot.setLatLng([lat, lng]);
+                if (LOC.follow) LOC.map.setView([lat, lng], LOC.map.getZoom(), { animate: false });
+            }
+            setTimeout(() => LOC.map && LOC.map.invalidateSize(), 60);
+            locSetHeading(locHeading(gpsHeading));
+        }
+        function locRecenter() { if (!LOC.map || !LOC.last) return; LOC.follow = true; LOC.map.setView([LOC.last.lat, LOC.last.lng], 17, { animate: false }); }
+        function locStartWatch() {
+            if (LOC.watch !== null || !navigator.geolocation) return;
+            LOC.watch = navigator.geolocation.watchPosition(async (pos) => {
+                const { latitude: lat, longitude: lng, accuracy, heading } = pos.coords;
+                if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+                let geo = null;
+                if (!LOC.geoAt || locDistance(LOC.geoAt, { lat, lng }) > 120) { LOC.geoAt = { lat, lng }; geo = await locReverse(lat, lng); }
+                locShowFix(lat, lng, accuracy, heading, geo);
+                if (!geo && LOC.last) { const accEl = document.getElementById('location-accuracy-label'); if (accEl) accEl.textContent = accEl.textContent.replace(/\d+ مەتر$/, Math.round(accuracy || 0) + ' مەتر'); }
+                if (state.city === 'custom' && state.customCity?.gps && locDistance(state.customCity, { lat, lng }) > 1000) {
+                    state.customCity = { ...state.customCity, lat, lng, accuracy: Math.round(accuracy || 0), ...(geo ? { name: geo.name, detail: geo.detail } : {}) };
+                    localStorage.setItem(STORAGE_KEYS.CUSTOM_CITY, JSON.stringify(state.customCity)); fetchLivePrayerTimesForCity();
+                }
+            }, () => {}, { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+            LOC.headTimer = setInterval(() => locSetHeading(locHeading(null)), 400);
+        }
+        function locStopWatch() {
+            if (LOC.watch !== null && navigator.geolocation) navigator.geolocation.clearWatch(LOC.watch);
+            LOC.watch = null; if (LOC.headTimer) clearInterval(LOC.headTimer); LOC.headTimer = null;
+        }
+        async function locModalOpened() {
+            const c = state.customCity;
+            if (!(state.city === 'custom' && c && c.gps && Number.isFinite(c.lat))) { document.getElementById('loc-map-card')?.classList.add('hidden'); return; }
+            LOC.follow = true;
+            if (c.detail) locLabels({ name: c.name, detail: c.detail }, c.accuracy);
+            locShowFix(c.lat, c.lng, c.accuracy, null, null);
+            let granted = false;
+            try { granted = (await navigator.permissions.query({ name: 'geolocation' })).state === 'granted'; } catch (e) {}
+            if (granted && !document.getElementById('city-modal').classList.contains('hidden')) locStartWatch();
         }
 
         async function searchGlobalCity() {
@@ -2965,7 +3068,7 @@ function switchTab(tabName) {
             const resultsBox = document.getElementById('global-search-results');
             resultsBox.innerHTML = '<p class="text-xs text-turq-300 py-3 text-center" role="status">لە هەموو جیهاندا دەگەڕێین...</p>';
             try {
-                const res = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&q=' + encodeURIComponent(q), { headers: { 'Accept-Language': 'ckb,ar,en' } });
+                const res = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&q=' + encodeURIComponent(q), { headers: { 'Accept-Language': 'ckb,en' } });
                 if (!res.ok) throw new Error('Search unavailable');
                 const items = await res.json();
                 if (!Array.isArray(items) || !items.length) { resultsBox.innerHTML = '<p class="text-xs text-slate-400 py-3 text-center">هیچ شوێنێک نەدۆزرایەوە، ناوی تر تاقی بکەرەوە</p>'; return; }

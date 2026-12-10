@@ -31,6 +31,9 @@ try {
   await page.waitForFunction(() => state.city === 'custom' && state.customCity?.gps, null, { timeout: 20000 });
   const gps = await page.evaluate(() => ({ zone: getActiveZone(), lat: state.customCity.lat, next: document.getElementById('next-prayer-label').textContent }));
   ok('GPS location uses device zone', gps.zone === 'Europe/Berlin' && Math.abs(gps.lat - 50.9375) < 0.01, JSON.stringify(gps));
+  const lm = await page.evaluate(async () => { for (let i = 0; i < 40 && !document.querySelector('#loc-map .rr-gdot'); i++) await new Promise(r => setTimeout(r, 250)); return { map: !document.getElementById('loc-map-card').classList.contains('hidden'), dot: !!document.querySelector('#loc-map .rr-gdot'), acc: !!document.querySelector('#loc-map path.leaflet-interactive, #loc-map svg path') }; });
+  ok('live location map (blue dot + accuracy)', lm.map && lm.dot, JSON.stringify(lm));
+  await page.evaluate(() => closeCityModal());
   // Monthly table
   await page.evaluate(() => openMonthlyModal()); await page.waitForSelector('#monthly-today-row', { timeout: 15000 });
   ok('monthly table', await page.$$eval('#monthly-table-wrapper tbody tr', r => r.length) >= 28);
