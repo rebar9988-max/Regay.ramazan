@@ -1,0 +1,19 @@
+Adhan audio used by Regay Ramazan (audio track extracted from the original videos,
+converted to mono MP3 and loudness-normalised; no other changes).
+
+adhan-makkah.mp3 — used for Dhuhr, Asr, Maghrib and Isha
+  Recording: Adhan, Great Mosque of Mecca (Masjid al-Haram), 21 January 2013
+  Author: Seyfula Islam
+  Source: https://commons.wikimedia.org/wiki/File:Adhan,_Great_Mosque_of_Mecca_-_Jan_21,_2013.webm
+  Original: https://www.youtube.com/watch?v=KYi-PuOqVnA
+  License: Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+           https://creativecommons.org/licenses/by/3.0/
+  Licence reviewed on Wikimedia Commons on 19 July 2018 (reviewer: MZaplotnik).
+
+adhan-fajr.mp3 — used for Fajr
+  Recording: Eid al-Fitr Fajr azan at Malmö Mosque, 19 August 2012 (muezzin: Besim Azemi)
+  Author: Islamic Center Malmö
+  Source: https://commons.wikimedia.org/wiki/File:Eid_al-Fitr_Fajr_azan_at_Malm%C3%B6_Mosque_-_19_August_2012.webm
+  Original: https://www.youtube.com/watch?v=0IHfm4Y82xA
+  License: Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+           https://creativecommons.org/licenses/by/3.0/
