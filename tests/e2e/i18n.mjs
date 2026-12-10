@@ -43,6 +43,20 @@ try {
   await page.waitForTimeout(1200);
   // Sorani baseline
   await go(`setLanguage('ckb')`);
+  await go(`switchTab('home')`);
+  const rd = await page.evaluate(async () => {
+    localStorage.removeItem('regay_ramazan_prayer_log'); renderPrayerTracker(); renderPrayerList();
+    const chk = document.querySelector('#prayer-list-container .rr-prow-check[role="checkbox"]'); chk.click();
+    const rowOn = document.querySelector('#prayer-list-container .rr-prow-check[role="checkbox"]').getAttribute('aria-checked') === 'true';
+    const stepOn = document.querySelector('#prayer-tracker .rr-step').classList.contains('is-done');
+    document.querySelector('#prayer-list-container .rr-prow-check[role="checkbox"]').click();
+    const next = !!document.querySelector('#prayer-list-container .rr-prow.is-next .rr-prow-left');
+    const arc = !!document.getElementById('rr-arc-dot') && document.getElementById('rr-arc-fg').getAttribute('stroke-dashoffset') !== null;
+    showAdhanScreen('بانگی نیوەڕۆ'); const shown = !document.getElementById('adhan-screen').classList.contains('hidden');
+    document.querySelector('#adhan-screen .rr-adhan-ok').click(); const closed = document.getElementById('adhan-screen').classList.contains('hidden');
+    return { rowOn, stepOn, next, arc, shown, closed, rows: document.querySelectorAll('#prayer-list-container .rr-prow').length };
+  });
+  ok('redesign: prayer check ↔ stepper, next-prayer countdown, arc, adhan screen opens/closes', rd.rowOn && rd.stepOn && rd.next && rd.arc && rd.shown && rd.closed && rd.rows === 6, JSON.stringify(rd));
   ok('Sorani: html lang/dir', await page.evaluate(() => document.documentElement.lang === 'ckb' && document.documentElement.dir === 'rtl' && getComputedStyle(document.body).direction === 'rtl'));
   // Arabic
   await go(`setLanguage('ar')`);
