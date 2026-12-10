@@ -40,8 +40,46 @@ try {
   await page.waitForSelector('#ayah-112-4', { timeout: 20000 });
   const q = await page.evaluate(() => ({ n: document.querySelectorAll('#reader-body .rr-ayah').length, ku: document.querySelectorAll('#reader-body .rr-ayah-ku').length, first: document.querySelector('#ayah-112-1 .rr-ayah-ar').textContent.trim().slice(0, 20), bism: !!document.querySelector('.rr-reader-bismillah') }));
   ok('quran reader surah 112 (4 ayahs, Kurdish, bismillah header)', q.n === 4 && q.ku === 4 && q.bism && !q.first.startsWith('بِسْمِ'), JSON.stringify(q));
+  // Quran audio: real recitation file for ayah 112:1 is served and plays in the reader
+  const g = await page.$eval('#ayah-112-1', el => el.dataset.g);
+  const ar = await page.request.get('https://cdn.islamic.network/quran/audio/128/ar.alafasy/' + g + '.mp3', { headers: { range: 'bytes=0-1023' } });
+  ok('quran audio file (alafasy 112:1)', [200, 206].includes(ar.status()) && /audio/.test(ar.headers()['content-type'] || ''), g + ' ' + ar.status() + ' ' + ar.headers()['content-type']);
+  await page.evaluate(() => { const v = document.getElementById('reader-speed'); v.value = '1.25'; setQuranSpeed('1.25'); toggleQuranAudio(); });
+  const qa = await page.waitForFunction(() => quranAudio && quranAudio.currentTime > 0.2 && document.querySelector('.rr-ayah-playing'), null, { timeout: 15000 }).then(() => page.evaluate(() => ({ t: +quranAudio.currentTime.toFixed(2), rate: quranAudio.playbackRate, ayah: document.querySelector('.rr-ayah-playing').id }))).catch(e => ({ err: e.message.slice(0, 80) }));
+  ok('quran audio plays + speed + highlight', qa.t > 0.2 && qa.rate === 1.25 && qa.ayah === 'ayah-112-1', JSON.stringify(qa));
+  await page.evaluate(() => { toggleQuranAudio(); stopQuranAudio(); });
   await page.evaluate(() => markLastRead(112, 2, 30)); await page.evaluate(() => closeQuranReader());
   ok('continue reading bookmark', /ئایەتی 2/.test(await page.textContent('#continue-reading-text')));
+  // Drawer + every item, favorites, about, share, theme, tasbih
+  await page.click('.rr-drawer-btn');
+  ok('drawer opens with 6 items + theme switch', await page.evaluate(() => !document.getElementById('rr-drawer').classList.contains('hidden') && document.querySelectorAll('.rr-drawer-item').length === 6 && !!document.getElementById('theme-switch')));
+  await page.click('.rr-drawer-item[data-drawer="settings"]');
+  ok('drawer → settings', await page.evaluate(() => state.activeTab === 'settings' && document.getElementById('rr-drawer').classList.contains('hidden')));
+  await page.click('.rr-drawer-btn'); await page.click('.rr-drawer-item[data-drawer="notif"]'); await page.waitForTimeout(150);
+  ok('drawer → notifications (adhan settings)', await page.evaluate(() => state.activeTab === 'settings' && !!document.getElementById('adhan-sound-card')));
+  await page.click('.rr-drawer-btn'); await page.click('.rr-drawer-item[data-drawer="home"]');
+  ok('drawer → home', await page.evaluate(() => state.activeTab === 'home'));
+  await page.evaluate(() => { state.duaFavs = [ADHKAR_DATA.morning[0].id]; });
+  await page.click('.rr-drawer-btn'); await page.click('.rr-drawer-item[data-drawer="fav"]');
+  ok('favorites sheet lists saved dua', await page.evaluate(() => !document.getElementById('rr-fav-sheet').classList.contains('hidden') && document.querySelectorAll('#fav-list .rr-fav-item').length === 1));
+  await page.click('#fav-list .rr-fav-remove');
+  ok('favorite removed (empty state)', await page.evaluate(() => state.duaFavs.length === 0 && !!document.getElementById('fav-go-adhkar')));
+  await page.evaluate(() => closeSheet('rr-fav-sheet'));
+  await page.click('.rr-drawer-btn'); await page.click('.rr-drawer-item[data-drawer="about"]');
+  await page.waitForFunction(() => /^[0-9a-f]{7}$/.test(document.getElementById('about-version').textContent), null, { timeout: 8000 }).catch(() => {});
+  ok('about sheet shows live version', await page.evaluate(() => !document.getElementById('rr-about-sheet').classList.contains('hidden') && document.getElementById('about-version').textContent), await page.textContent('#about-version'));
+  await page.evaluate(() => closeSheet('rr-about-sheet'));
+  await page.evaluate(() => Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }));
+  await page.click('.rr-drawer-btn'); await page.click('.rr-drawer-item[data-drawer="share"]'); await page.waitForTimeout(300);
+  ok('share (fallback shows real link)', (await page.textContent('#toast-message')).includes(new URL(base).host), await page.textContent('#toast-message'));
+  await page.click('.rr-drawer-btn'); await page.click('#theme-switch');
+  await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => typeof state !== 'undefined');
+  ok('theme switch persists (dark after reload)', await page.evaluate(() => !document.documentElement.classList.contains('rr-light') && localStorage.getItem('regay_ramazan_theme') === 'dark'));
+  await page.evaluate(() => toggleTheme());
+  ok('light sage theme restored', await page.evaluate(() => document.documentElement.classList.contains('rr-light') && getComputedStyle(document.querySelector('header')).backgroundColor === 'rgb(150, 179, 108)'));
+  const tb = await page.evaluate(() => { switchTab('qibla'); switchSpiritSubTab('tasbih'); state.tasbih.count = 0; incrementTasbih(); incrementTasbih(); incrementTasbih(); const a = state.tasbih.count; undoTasbih(); const b = state.tasbih.count; resetTasbih(); const c = state.tasbih.count; resetTasbih(); return { a, b, c, d: state.tasbih.count, beads: document.querySelectorAll('#tasbih-beads circle').length, today: +document.getElementById('tasbih-today').textContent }; });
+  ok('tasbih count/undo/reset-confirm/beads/today', tb.a === 3 && tb.b === 2 && tb.c === 2 && tb.d === 0 && tb.beads >= 33 && tb.today >= 2, JSON.stringify(tb));
+  await page.evaluate(() => switchTab('home'));
   // Daily reset of adhkar
   const reset = await page.evaluate(() => { incrementAdhkarItem(ADHKAR_DATA.morning[0].id, 3); localStorage.setItem(STORAGE_KEYS.ADHKAR_COUNTS, JSON.stringify({ _day: '2000-01-01', [ADHKAR_DATA.morning[0].id]: 1 })); state.adhkarCounts = JSON.parse(localStorage.getItem(STORAGE_KEYS.ADHKAR_COUNTS)); renderAdhkarCards(); return JSON.stringify(state.adhkarCounts); });
   ok('adhkar daily reset', !reset.includes('m_kursi') && reset.includes('_day'), reset);
