@@ -20,6 +20,17 @@ These override every other instruction, including "full authority".
 10. **Circuit Breaker:** If the same error fails 3 consecutive times, stop retrying, preserve the last working state, record the exact error in `Blockers`, and continue with the next independent task (or report if none remain).
 </hard_constraints>
 
+## 0. Four-project isolation registry (owner instruction, 2026-12-10)
+
+| Project | Repository | Production | Cloudflare Worker |
+|---|---|---|---|
+| Rega24 | `rebar9988-max/Rega` | https://www.rega24.com | `rega24` |
+| R&L | `rebar9988-max/rega-cargo` | https://www.rlgo.net | `rega-cargo` (+ `rega-cargo-staging`) |
+| RegaDRIVE | `rebar9988-max/RegaDRIVE` | https://www.regaplatform.com | `regadrive` |
+| Regay Ramazan | `rebar9988-max/Regay.ramazan` | Worker `regay-ramazn` (no custom domain in `wrangler.toml`) | `regay-ramazn` |
+
+**This repository is Regay Ramazan** — remote `https://github.com/rebar9988-max/Regay.ramazan.git`, production branch `main`, `CLAUDE.md` in the repository root only. Before every operation verify repository URL, root directory, branch and deployment target against this row; on mismatch stop immediately. Never copy another project's configuration, never mix code, assets, databases, APIs, secrets, branding or deployment settings, and never create or edit a `CLAUDE.md` outside its own repository. A Worker, domain, database or secret from another row is never a valid target here.
+
 ## 1. Authority Matrix
 
 **Execute immediately — no permission needed:**
