@@ -86,6 +86,11 @@ jobs:
           BASE_URL: ${{ steps.upload.outputs.url }}
           EXPECT_SHA: ${{ github.event.pull_request.head.sha }}
         run: node tests/e2e/smoke.mjs
+      - name: Wird & Adhkar e2e on preview (Kurdish + Arabic)
+        env:
+          BASE_URL: ${{ steps.upload.outputs.url }}
+          SHOTS_DIR: wird-shots
+        run: node tests/e2e/wird.mjs
       - name: Report results as annotations
         if: always()
         run: |
@@ -171,6 +176,18 @@ jobs:
           BASE_URL: ${{ env.LIVE_URL }}
           EXPECT_SHA: ${{ github.sha }}
         run: node tests/e2e/smoke.mjs
+      - name: Live Wird & Adhkar e2e (Kurdish + Arabic)
+        env:
+          BASE_URL: ${{ env.LIVE_URL }}
+          SHOTS_DIR: wird-shots-live
+        run: node tests/e2e/wird.mjs
+      - name: Upload Wird screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wird-screenshots-live
+          path: wird-shots-live
+          if-no-files-found: ignore
       - name: Report live results as annotations
         if: always()
         run: |

@@ -32,7 +32,7 @@ const SECURITY = {
   "strict-transport-security": "max-age=31536000"
 };
 
-const SW_VERSION = "regay-ramazan-shell-v31";
+const SW_VERSION = "regay-ramazan-shell-v32";
 const SW = `const C=${JSON.stringify(SW_VERSION)},Q="rr-quran-v1",P="rr-prayer-api-v1";
 self.addEventListener("push",e=>{let d={title:"ڕێگای ڕەمەزان",body:"ئاگادارکردنەوەی نوێ"};try{if(e.data)d={...d,...e.data.json()}}catch(_){}const url=d.url||"/";e.waitUntil(self.registration.showNotification(d.title,{body:d.body,icon:d.icon||"/brand-logo.webp",badge:d.badge||"/brand-logo.webp",tag:d.tag||"regay-push",renotify:true,requireInteraction:true,silent:false,vibrate:[400,200,400,200,400],data:{url,kind:d.kind||"",prayer:d.prayer||""}}))});
 self.addEventListener("notificationclick",e=>{e.notification.close();const d=e.notification.data||{},url=d.url||"/";e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(a=>{for(const c of a)if("focus"in c){if(d.kind)c.postMessage({type:"adhan",kind:d.kind,prayer:d.prayer});return c.focus()}return clients.openWindow(url)}))});

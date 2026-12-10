@@ -21,3 +21,16 @@ test('no decorative animations', () => {
   const html = fs.readFileSync('src/app.html', 'utf8');
   for (const a of ['cxIn .', 'animation: fadeIn', 'animation:rrSectionIn']) assert.ok(!html.includes(a) || html.includes('animation:none!important'), a);
 });
+test('wird data: every item sourced, counts positive, no emoji in wird files', () => {
+  const g = {}; new Function('window', fs.readFileSync('src/wird-data.js', 'utf8'))(g);
+  const W = g.RR_WIRD; assert.ok(W.items.length >= 60);
+  const cats = new Set(W.items.map(i => i.c)); for (const c of 'mepnwtsd') assert.ok(cats.has(c), c);
+  for (const it of W.items) {
+    assert.ok(Number.isInteger(it.n) && it.n > 0, it.id);
+    assert.ok(it.ar || (it.q && it.q.split('|').every(k => W.q[k])), it.id);
+    assert.ok(it.h ? W.he[it.h] : it.note, it.id + ' needs a source');
+    assert.ok(it.tk && it.ta, it.id);
+  }
+  for (const f of ['src/wird.js', 'src/wird-data.js']) assert.deepStrictEqual(fs.readFileSync(f, 'utf8').match(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{25A0}-\u{25FF}]/gu) || [], [], f);
+  assert.ok(fs.readFileSync('src/app.html', 'utf8').includes('<!-- @inline src/wird.js -->'));
+});
