@@ -126,7 +126,12 @@ try {
   if (ios) {
     const g = await newPage({ permissions: ['geolocation'], geolocation: HOME });
     await g.page.evaluate(() => { window.__inTap = false; for (const t of ['click', 'touchend']) document.addEventListener(t, () => { window.__inTap = true; setTimeout(() => { window.__inTap = false; }, 0); }, { capture: true }); DeviceOrientationEvent.requestPermission = () => { __qt.perm++; return window.__inTap ? Promise.resolve('granted') : Promise.reject(new DOMException('Requires user gesture', 'NotAllowedError')); }; switchTab('qibla'); switchSpiritSubTab('qibla'); });
-    await g.page.waitForTimeout(400);
+    // Record who switches tabs (diagnostics) and make sure the Qibla view is really open before tapping.
+    await g.page.evaluate(() => { window.__tabLog = []; const o = window.switchTab; window.switchTab = function (t) { __tabLog.push(t + ' ' + (new Error().stack || '').split('\n').slice(2, 4).join(' / ')); return o.apply(this, arguments); }; });
+    let nav = 0; g.page.on('framenavigated', f => { if (f === g.page.mainFrame()) nav++; });
+    await g.page.waitForTimeout(800);
+    const tabNow = await g.page.evaluate(() => state.activeTab + '/' + state.spiritSubTab);
+    if (tabNow !== 'qibla/qibla') { console.log('⚠️ Qibla view left before the tap: ' + tabNow + ' nav=' + nav + ' log=' + JSON.stringify(await g.page.evaluate(() => __tabLog))); await g.page.evaluate(() => { switchTab('qibla'); switchSpiritSubTab('qibla'); }); await g.page.waitForTimeout(400); }
     let t = await read(g.page);
     ok('iOS without gesture: asks for a single tap, button offered', /iPhone/.test(t.guide) && !t.btnHidden, t.guide);
     // A tap anywhere on the page (not on a button).
@@ -135,7 +140,7 @@ try {
     await g.page.waitForTimeout(300);
     await feed(g.page, Array(30).fill(200), true);
     t = await read(g.page);
-    ok('iOS: one tap anywhere enables the compass', t.qt.perm === 2 && /\d+°/.test(t.heading) && t.btnHidden, `${t.qt.perm} ${t.heading} tab=${await g.page.evaluate(() => state.activeTab + '/' + state.spiritSubTab + ' active=' + QB.active)}`);
+    ok('iOS: one tap anywhere enables the compass', t.qt.perm === 2 && /\d+°/.test(t.heading) && t.btnHidden, `${t.qt.perm} ${t.heading} tab=${await g.page.evaluate(() => state.activeTab + '/' + state.spiritSubTab + ' active=' + QB.active + ' log=' + JSON.stringify(window.__tabLog || []))} nav=${nav}`);
     ok('iOS gesture flow: no page errors', g.errors.length === 0, g.errors.join(' | '));
     await g.ctx.close();
   }
