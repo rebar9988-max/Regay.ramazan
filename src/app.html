@@ -1525,6 +1525,21 @@ html.rr-light.rr-es .rr-wird .rw-cat.is-empty{border-style:dashed!important;bord
 .rr-ai-disclaimer svg{flex:none;margin-top:3px;color:#F4DDA0}
 .rr-ai-disclaimer b{color:#F4DDA0}
 .rr-row-hint{font-size:12px;color:#B7CFC6;margin-top:2px}
+/* «زیاتر» hub: one page, grouped list rows (standard settings-style list). */
+.rr-hub-head{padding:4px 4px 0}
+.rr-hub-head h2{font-size:22px;font-weight:800;color:#F2F8F5;line-height:1.5}
+.rr-hub-head p{font-size:13px;color:#C4DAD2;margin-top:2px}
+html.rr-light.rr-es body .rr-hub-label{margin:0 6px 8px;font-size:13px!important;font-weight:800;color:#E3C27D!important}
+html.rr-light.rr-es body .rr-hub-card{border-radius:22px;overflow:hidden;background:var(--es-glass),rgba(5,48,40,.55);border:1px solid var(--es-line);box-shadow:var(--es-shadow)}
+.rr-hub-row{width:100%;display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 16px;text-align:start;color:#F2F8F5;background:transparent}
+.rr-hub-row+.rr-hub-row{border-top:1px solid rgba(255,255,255,.08)}
+.rr-hub-row:active{background:rgba(255,255,255,.06)}
+.rr-hub-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(160deg,#18977A,#0B6B57);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.rr-hub-ic svg{width:21px;height:21px}
+.rr-hub-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rr-hub-txt b{font-size:15px;font-weight:800;line-height:1.5}
+.rr-hub-txt small{font-size:12.5px;color:#B7CFC6;line-height:1.5}
+.rr-hub-go{flex:none;width:18px;height:18px;color:#8FB0A5}
 /* Illustrated cards inside <picture> (AVIF with WebP fallback). */
 .rr-icard picture,.rr-icard-wide picture{display:contents}
 </style>
@@ -2045,6 +2060,14 @@ html.rr-light.rr-es .rr-wird .rw-cat.is-empty{border-style:dashed!important;bord
             </div>
         </section>
 
+
+        <!-- SECTION: «زیاتر» — every extra feature in one page -->
+        <section id="section-more" class="tab-section hidden space-y-4 fade-in" aria-labelledby="more-title">
+            <div class="rr-hub-head"><h2 id="more-title">زیاتر لە ڕێگای ڕەمەزان</h2><p>هەموو تایبەتمەندییەکان لە یەک شوێن</p></div>
+            <div class="rr-hub-group"><h3 class="rr-hub-label">عیبادەت و ڕۆژانە</h3><div class="rr-hub-card"><button type="button" class="rr-hub-row" onclick="switchTab('adhkar')"><span class="rr-hub-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8m0-12.8L5.6 18.4"/></svg></span><span class="rr-hub-txt"><b>وێرد و ئەذکار</b><small>وێردی بەیانی و ئێوارە، دوعا و زیکر</small></span><svg class="rr-hub-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="rr-hub-row" onclick="switchTab('qibla');switchSpiritSubTab('tasbih')"><span class="rr-hub-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="4" r="1.6"/><circle cx="20" cy="12" r="1.6"/><circle cx="12" cy="20" r="1.6"/><circle cx="4" cy="12" r="1.6"/></svg></span><span class="rr-hub-txt"><b>تەسبیح</b><small>ژماردنی زیکر</small></span><svg class="rr-hub-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="rr-hub-row" onclick="openMonthlyModal()"><span class="rr-hub-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span class="rr-hub-txt"><b>خشتەی مانگانە</b><small>کاتەکانی بانگی هەموو مانگ</small></span><svg class="rr-hub-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="rr-hub-row" onclick="openFavorites()"><span class="rr-hub-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span><span class="rr-hub-txt"><b>دڵخوازەکان</b><small>ئایەت و زیکرە هەڵگیراوەکان</small></span><svg class="rr-hub-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></button></div></div>
+            <div class="rr-hub-group"><h3 class="rr-hub-label">یارمەتی</h3><div class="rr-hub-card"><button type="button" class="rr-hub-row" onclick="switchTab('ai')"><span class="rr-hub-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M4.9 4.9l2.8 2.8m8.6 8.6 2.8 2.8m0-14.2-2.8 2.8m-8.6 8.6-2.8 2.8"/></svg></span><span class="rr-hub-txt"><b>یاریدەدەری ئیسلامی</b><small>پرسیار بکە بە زمانی کوردی</small></span><svg class="rr-hub-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></button></div></div>
+            <div class="rr-hub-group"><h3 class="rr-hub-label">ئەپ</h3><div class="rr-hub-card"><button type="button" class="rr-hub-row" onclick="switchTab('settings');scrollTo(0,0)"><span class="rr-hub-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span class="rr-hub-txt"><b>ڕێکخستنەکان</b><small>زمان، شوێن، شێوازی هەژمارکردن</small></span><svg class="rr-hub-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="rr-hub-row" onclick="openNotificationsSettings()"><span class="rr-hub-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span><span class="rr-hub-txt"><b>ئاگادارکردنەوەکان</b><small>دەنگی بانگ و ئاگادارکردنەوەی نوێژ</small></span><svg class="rr-hub-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="rr-hub-row" onclick="openAbout()"><span class="rr-hub-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span><span class="rr-hub-txt"><b>دەربارەی ئەپ</b><small>وەشان و سەرچاوەکان</small></span><svg class="rr-hub-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="rr-hub-row" onclick="shareApp()"><span class="rr-hub-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></span><span class="rr-hub-txt"><b>هاوبەشکردنی ئەپ</b><small>بینێرە بۆ هاوڕێکانت</small></span><svg class="rr-hub-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></button></div></div>
+        </section>
     </main>
 
     <!-- Mobile Bottom Navigation Bar (Inspired by Screenshots 2-7) -->
@@ -2054,21 +2077,9 @@ html.rr-light.rr-es .rr-wird .rw-cat.is-empty{border-style:dashed!important;bord
    <button type="button" onclick="switchTab('quran')" data-tab="quran" data-nav="quran" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 py-1"><span class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M4 17h16"/></svg></span><span>قورئان</span></button>
    <button type="button" onclick="openMonthlyModal()" data-nav="prayer" aria-haspopup="dialog" aria-controls="monthly-modal" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 py-1"><span class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span>نوێژ</span></button>
    <button type="button" onclick="switchTab('qibla')" data-tab="qibla" data-nav="qibla" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 py-1"><span class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><span>قیبلە</span></button>
-   <button type="button" onclick="openMoreMenu()" id="rr-more-button" data-nav="more" aria-haspopup="dialog" aria-expanded="false" aria-controls="rr-more-menu" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 py-1"><span class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></span><span>زیاتر</span></button>
+   <button type="button" onclick="switchTab('more');scrollTo(0,0)" id="rr-more-button" data-tab="more" data-nav="more" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 py-1"><span class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></span><span>زیاتر</span></button>
   </div>
  </nav>
- <div id="rr-more-menu" class="hidden fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label="زیاتر لە ڕێگای ڕەمەزان">
-  <button onclick="closeMoreMenu()" class="absolute inset-0 w-full h-full bg-black/60" aria-label="داخستن"></button>
-  <div class="absolute bottom-20 left-4 right-4 rounded-3xl p-4 rr-more-sheet">
-   <div class="flex items-center justify-between mb-3"><strong>زیاتر لە ڕێگای ڕەمەزان</strong><button onclick="closeMoreMenu()" aria-label="داخستن" class="rr-icon-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div>
-   <div class="grid grid-cols-3 gap-2">
-    <button onclick="closeMoreMenu();switchTab('adhkar')" class="rr-more-item"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8m0-12.8L5.6 18.4"/></svg></span><b>وێرد و ئەذکار</b></button>
-    <button onclick="closeMoreMenu();switchTab('ai')" class="rr-more-item"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M4.9 4.9l2.8 2.8m8.6 8.6 2.8 2.8m0-14.2-2.8 2.8m-8.6 8.6-2.8 2.8"/></svg></span><b>یاریدەدەری ئیسلامی</b></button>
-    <button onclick="closeMoreMenu();switchTab('settings')" class="rr-more-item"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.8 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.8-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.8-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.8 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z"/></svg></span><b>ڕێکخستن</b></button>
-   </div>
-  </div>
- </div>
-
     <!-- ========================================================= -->
     <!-- MODAL 1: WORLDWIDE AUTO LOCATION -->
     <div id="city-modal" role="dialog" aria-modal="true" aria-label="شوێن و کاتی نوێژ" class="fixed inset-0 z-50 hidden bg-navy-950/90 backdrop-blur-lg flex items-end sm:items-center justify-center p-0 sm:p-4">
@@ -2476,7 +2487,7 @@ html.rr-light.rr-es .rr-wird .rw-cat.is-empty{border-style:dashed!important;bord
 
 
         // Bottom navigation: exactly one item is marked active. Sections reached from «زیاتر» mark «زیاتر».
-        const NAV_MORE_TABS = ['adhkar', 'ai', 'settings'];
+        const NAV_MORE_TABS = ['more', 'adhkar', 'ai', 'settings'];
         function setNavActive(key) {
             const item = ['home', 'quran', 'prayer', 'qibla'].includes(key) ? key : (NAV_MORE_TABS.includes(key) || key === 'more' ? 'more' : 'home');
             document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
@@ -2487,9 +2498,9 @@ html.rr-light.rr-es .rr-wird .rw-cat.is-empty{border-style:dashed!important;bord
                 if (wrap) wrap.className = on ? 'nav-icon-wrap w-9 h-9 rounded-full flex items-center justify-center bg-gold-400 text-navy-950 shadow-lg -translate-y-1 transition-all' : 'nav-icon-wrap w-8 h-8 rounded-full flex items-center justify-center text-turq-300/80 transition-all';
             });
         }
-        let moreOpener = null;
-        function openMoreMenu(){const m=document.getElementById('rr-more-menu');if(!m)return;moreOpener=document.activeElement;m.classList.remove('hidden');setNavActive('more');const b=document.getElementById('rr-more-button');if(b)b.setAttribute('aria-expanded','true');m.querySelector('.rr-more-item')?.focus({preventScroll:true})}
-function closeMoreMenu(){const m=document.getElementById('rr-more-menu');if(!m||m.classList.contains('hidden'))return;m.classList.add('hidden');const b=document.getElementById('rr-more-button');if(b)b.setAttribute('aria-expanded','false');setNavActive(state.activeTab);try{moreOpener&&moreOpener.focus&&moreOpener.focus({preventScroll:true})}catch(e){}moreOpener=null}
+        // «زیاتر» is a page now (section-more); these stay for older callers.
+        function openMoreMenu(){switchTab('more');scrollTo(0,0)}
+function closeMoreMenu(){}
 function switchTab(tabName) {
             state.activeTab = tabName;
             document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
