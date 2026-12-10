@@ -14,6 +14,10 @@ keep_vars = true
 # This does not route production traffic to an uploaded version.
 preview_urls = true
 
+# Static files (licensed adhan audio) served from ./public before the Worker runs.
+[assets]
+directory = "./public"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "regay-ramazn-db"
