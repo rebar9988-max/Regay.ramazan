@@ -181,5 +181,5 @@ jobs:
       - name: Install Google Chrome (for real Web Push)
         run: npx playwright install --with-deps chrome && (command -v xvfb-run || sudo apt-get install -y -qq xvfb)
       - name: Live Web Push end-to-end (FCM → cron → notification)
-        timeout-minutes: 6
+        timeout-minutes: 8
         run: xvfb-run -a node tests/e2e/push-e2e.mjs
