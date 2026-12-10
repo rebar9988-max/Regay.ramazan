@@ -47,6 +47,25 @@ try {
   await page.evaluate(() => { const v = document.getElementById('reader-speed'); v.value = '1.25'; setQuranSpeed('1.25'); toggleQuranAudio(); });
   const qa = await page.waitForFunction(() => quranAudio && quranAudio.currentTime > 0.05 && document.querySelector('.rr-ayah-playing'), null, { timeout: 15000 }).then(() => page.evaluate(() => ({ t: +quranAudio.currentTime.toFixed(2), rate: quranAudio.playbackRate, ayah: document.querySelector('.rr-ayah-playing').id }))).catch(e => ({ err: e.message.slice(0, 80) }));
   ok('quran audio plays + speed + highlight', qa.t >= 0.05 && qa.rate === 1.25 && qa.ayah === 'ayah-112-1', JSON.stringify(qa));
+  // Adhan: the Abdullah adhan is served and plays automatically at each of the five prayer times
+  const adh = await page.request.get(base + '/audio/adhan-abdullah.mp3', { headers: { range: 'bytes=0-1023' } });
+  ok('adhan audio served (adhan-abdullah.mp3)', [200, 206].includes(adh.status()) && /audio\/mpeg/.test(adh.headers()['content-type'] || ''), adh.status() + ' ' + adh.headers()['content-type']);
+  await page.evaluate(() => { toggleQuranAudio(); stopQuranAudio(); });
+  const five = [];
+  for (const k of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']) {
+    five.push(await page.evaluate(async key => {
+      stopAdhan(); const realTimes = ensureTimes, real = realTimes();
+      const today = { ...real.today }; today[key] = Date.now() - 5000;
+      ensureTimes = () => ({ ...real, day: 'e2e-' + key, today });
+      const prevAlerts = state.alerts; state.alerts = { fajr: false, dhuhr: false, asr: false, maghrib: false, isha: false, [key]: true };
+      localStorage.removeItem('regay_adhan_sent_e2e-' + key + '_' + key);
+      try { await checkPrayerAlerts(); } finally { ensureTimes = realTimes; state.alerts = prevAlerts; }
+      const t0 = Date.now(); while (Date.now() - t0 < 15000 && !(adhanAudio && adhanAudio.currentTime > 0.3)) await new Promise(r => setTimeout(r, 200));
+      const r = { key, src: adhanAudio ? new URL(adhanAudio.src).pathname : '', t: adhanAudio ? +adhanAudio.currentTime.toFixed(2) : 0, dur: adhanAudio ? Math.round(adhanAudio.duration) : 0, screen: !document.getElementById('adhan-screen').classList.contains('hidden') };
+      stopAdhan(); localStorage.removeItem('regay_adhan_sent_e2e-' + key + '_' + key); return r;
+    }, k));
+  }
+  ok('adhan plays at all five prayer times (full Abdullah adhan)', five.every(r => r.src === '/audio/adhan-abdullah.mp3' && r.t >= 0.25 && r.dur >= 240 && r.screen), JSON.stringify(five));
   await page.evaluate(() => { localStorage.removeItem('regay_ramazan_quran_favs'); });
   await page.click('[data-fav-ayah="112:1"]');
   ok('quran ayah → favorites', await page.evaluate(() => isAyahFav(112, 1) && document.querySelector('[data-fav-ayah="112:1"]').getAttribute('aria-pressed') === 'true' && quranFavs()[0].ar.length > 5));
