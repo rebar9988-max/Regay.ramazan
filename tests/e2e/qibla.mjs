@@ -62,6 +62,8 @@ const newPage = async (opts) => {
   await page.route('**/api/state', r => r.request().method() === 'GET' ? r.continue() : r.fulfill({ json: { ok: true } }));
   await page.goto(url, { waitUntil: 'load' });
   await page.waitForFunction(() => window.RRQibla && typeof switchTab === 'function', null, { timeout: 20000 });
+  // The app's start-up handler waits for the /api/state restore (≤2.5 s) and then opens Home; let it finish first.
+  await page.evaluate(async () => { try { await window.__rrRestore; } catch (e) {} await new Promise(r => setTimeout(r, 400)); });
   await page.evaluate(() => switchTab('home'));
   return { ctx, page, errors };
 };
