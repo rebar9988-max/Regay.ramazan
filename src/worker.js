@@ -2,7 +2,7 @@
 // The page is built from src/app.html by scripts/build.mjs into dist/app.html.
 import HTML from "../dist/app.html";
 import { LOGO_WEBP_BASE64, APPLE_TOUCH_PNG_BASE64, ICON_192_PNG_BASE64 } from "./assets.js";
-import { sendPush, vapidPublicKey, b64u, isAllowedEndpoint, cleanSchedule, nextDue, PRAYER_KEYS } from "./push.js";
+import { sendPush, vapidPublicKey, b64u, isAllowedEndpoint, cleanSchedule, nextDue, PRAYER_KEYS, pushDiag } from "./push.js";
 
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const LOGO = b64(LOGO_WEBP_BASE64), APPLE = b64(APPLE_TOUCH_PNG_BASE64), ICON192 = b64(ICON_192_PNG_BASE64);
@@ -102,7 +102,7 @@ async function sendDuePushes(env) {
         const status = await sendPush(row, payload, jwk, PUSH_SUBJECT, { ttl: 900, topic: "adhan-" + k });
         if (status === 404 || status === 410) { gone++; await env.DB.prepare("DELETE FROM push_subs WHERE id=?").bind(row.id).run(); return; }
         if (status >= 200 && status < 300) sent++; else console.warn("push status", status);
-        meta.last = { status, at: now, tag: payload.tag };
+        meta.last = { status, at: now, tag: payload.tag, ...(pushDiag.reason ? { reason: pushDiag.reason } : {}) };
       } catch (e) { console.warn("push failed", e && e.message); meta.last = { error: String(e && e.message || e).slice(0, 120), at: now }; }
     }
     await env.DB.prepare("UPDATE push_subs SET next_at=?, meta=? WHERE id=?").bind(nextDue(schedule, now), JSON.stringify(meta), row.id).run();
