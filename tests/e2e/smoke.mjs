@@ -6,7 +6,7 @@ import fs from 'node:fs';
 const base = process.env.BASE_URL.replace(/\/$/, ''), sha = process.env.EXPECT_SHA || '';
 const results = []; const ok = (name, pass, info = '') => { results.push({ name, pass: !!pass, info: String(info).slice(0, 300) }); };
 const browser = await chromium.launch();
-const ctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'ckb', timezoneId: 'Europe/Berlin', geolocation: { latitude: 50.9375, longitude: 6.9603, accuracy: 20 }, permissions: ['geolocation'] });
+const ctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'ckb', timezoneId: 'Europe/Berlin', geolocation: { latitude: 50.9375, longitude: 6.9603, accuracy: 20 }, permissions: [] });
 const page = await ctx.newPage(); const errors = [];
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));
 page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
@@ -26,7 +26,13 @@ try {
   ok('erbil times (Aladhan vs engine ≤2 min, Asia/Baghdad)', pt.src === 'aladhan' && pt.zone === 'Asia/Baghdad' && pt.diff <= 2, JSON.stringify(pt));
   ok('zone note shown for remote city', await page.evaluate(() => !document.getElementById('zone-note').classList.contains('hidden')));
   // GPS: no automatic prompt; explicit detect switches to the device location + device zone.
-  ok('no GPS auto start on first load', await page.evaluate(() => state.city !== 'custom'));
+  ok('no city list in the location sheet (GPS only)', await page.evaluate(() => !document.getElementById('preset-cities') && !document.getElementById('global-city-search')));
+  ok('GPS denied: app keeps working on the fallback', await page.evaluate(() => state.city !== 'custom' && !!state.times));
+  // GPS allowed: the app locates itself at start-up, no tap needed.
+  await ctx.grantPermissions(['geolocation']);
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForFunction(() => typeof state !== 'undefined' && state.city === 'custom' && state.customCity?.gps, null, { timeout: 20000 });
+  ok('GPS auto start on load', await page.evaluate(() => state.city === 'custom' && getActiveZone() === 'Europe/Berlin'));
   await page.evaluate(() => { openCityModal(); detectUserLocation(); });
   await page.waitForFunction(() => state.city === 'custom' && state.customCity?.gps, null, { timeout: 20000 });
   const gps = await page.evaluate(() => ({ zone: getActiveZone(), lat: state.customCity.lat, next: document.getElementById('next-prayer-label').textContent }));
