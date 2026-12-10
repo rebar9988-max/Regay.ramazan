@@ -1987,8 +1987,8 @@ html.rr-light body .rr-icard:active,html.rr-light body .rr-icard-wide:active{tra
         <div class="glass-card w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 space-y-5 max-h-[88dvh] overflow-y-auto border-gold-400/30">
             <div class="flex items-center justify-between border-b border-white/10 pb-3">
                 <div>
-                    <h3 class="text-base font-bold text-gold-400">شوێنی جیهانی و کاتی نوێژ</h3>
-                    <p class="text-[11px] text-slate-400 mt-1">شوێنی ئێستات بە GPS بە خۆکارانە دیاری دەکرێت</p>
+                    <h3 class="text-base font-bold text-gold-400">شوێنی ئێستات</h3>
+                    <p class="text-[11px] text-slate-400 mt-1">شار و شوێن تەنها بە GPS و بە خۆکاری دیاری دەکرێن</p>
                 </div>
                 <button onclick="closeCityModal()" class="text-xs font-bold text-slate-300 bg-navy-950 px-3 py-1.5 rounded-xl border border-white/10">داخستن</button>
             </div>
@@ -2008,25 +2008,10 @@ html.rr-light body .rr-icard:active,html.rr-light body .rr-icard-wide:active{tra
 
             <button onclick="detectUserLocation()" id="gps-detect-btn" class="w-full bg-gradient-to-l from-turq-400 to-turq-500 hover:from-turq-300 hover:to-turq-400 text-navy-950 font-bold text-sm py-4 px-4 rounded-2xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-turq-500/10">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2"/></svg>
-                <span>دیاریکردنی خۆکاری شوێنی ئێستا</span>
+                <span>نوێکردنەوەی شوێن (GPS)</span>
             </button>
 
-            <div class="space-y-2">
-                <h4 class="text-sm font-bold text-gold-400">شارە ئامادەکراوەکان</h4>
-                <div id="preset-cities" class="flex flex-wrap gap-2"></div>
-            </div>
-            <div class="space-y-3">
-                <div>
-                    <h4 class="text-sm font-bold text-gold-400">گەڕان لە هەموو جیهان</h4>
-                    <p class="text-[11px] text-slate-400 mt-1">ناوی شار، ناوچە، ناونیشان یان شوێنێک بنووسە</p>
-                </div>
-                <div class="flex items-center gap-2">
-                    <input type="search" enterkeyhint="search" onkeydown="if(event.key==='Enter')searchGlobalCity()" id="global-city-search" autocomplete="off" placeholder="گەڕان بۆ هەر شوێنێک لە جیهان..." class="flex-1 min-w-0 bg-navy-950 border border-white/15 rounded-xl px-3.5 py-3 text-sm text-white placeholder-slate-400 focus:border-gold-400 focus:outline-none">
-                    <button onclick="searchGlobalCity()" class="bg-gold-400 text-navy-950 font-bold text-xs px-4 py-3 rounded-xl shrink-0">گەڕان</button>
-                </div>
-                <div id="global-search-results" class="space-y-2"></div>
-            </div>
-            <p class="text-[10px] text-slate-500 text-center leading-5">کاتەکانی نوێژ بە کۆئۆردینەیتی شوێنەکە هەژمار دەکرێن، نەک بە لیستی شارە پێشوەختەکان</p>
+            <p class="text-[10px] text-slate-500 text-center leading-5">کاتەکانی نوێژ بە شوێنی GPS ی ئێستات و کاتی ناوچەکەت هەژمار دەکرێن</p>
         </div>
     </div>
 
@@ -2923,11 +2908,10 @@ function switchTab(tabName) {
             const accuracy = document.getElementById('location-accuracy-label');
             if (label) label.textContent = city?.name || 'شوێنی خۆکار هێشتا دیاری نەکراوە';
             if (badge) badge.textContent = localStorage.getItem('regay_ramazan_gps_auto') === '1' ? 'GPS چالاکە' : (state.city === 'custom' ? 'شوێن دیاریکراوە' : 'شاری هەڵبژێردراو');
-            if (accuracy) accuracy.textContent = state.city === 'custom' && state.customCity?.accuracy ? 'وردی GPS نزیکەی ' + state.customCity.accuracy + ' مەتر' : 'GPS چالاک بکە بۆ دۆزینەوەی شوێنی ورد';
+            if (accuracy) accuracy.textContent = state.city === 'custom' && state.customCity?.accuracy ? 'وردی GPS نزیکەی ' + state.customCity.accuracy + ' مەتر' : 'بۆ دیاریکردنی شار و کاتی نوێژ، Location (GPS) چالاک بکە';
             renderPresetCities();
             document.getElementById('city-modal').classList.remove('hidden');
             locModalOpened();
-            setTimeout(() => document.getElementById('global-city-search')?.focus({ preventScroll: true }), 50);
         }
         function closeCityModal() { document.getElementById('city-modal').classList.add('hidden'); locStopWatch(); }
         function renderPresetCities() {
@@ -2958,24 +2942,41 @@ function switchTab(tabName) {
             const status = document.getElementById('location-status-badge');
             if (status) status.textContent = 'گەڕان بە GPS...';
             navigator.geolocation.getCurrentPosition(async (pos) => {
-                const { latitude, longitude, accuracy } = pos.coords;
-                if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) { if (btn) btn.disabled = false; if (btnLabel) btnLabel.textContent = 'دیاریکردنی خۆکاری شوێنی ئێستا'; showToast('GPS زانیاریی دروستی نەدا، دووبارە هەوڵ بدەوە'); return; }
-                const geo = await locReverse(latitude, longitude);
-                const placeName = geo.name;
-                // The device is physically here, so the device time zone is the location's time zone.
-                state.city = 'custom'; state.customCity = { name: placeName, detail: geo.detail, lat: latitude, lng: longitude, accuracy: Math.round(accuracy || 0), tz: DEVICE_TZ, gps: true };
-                localStorage.setItem(STORAGE_KEYS.CITY, 'custom'); localStorage.setItem(STORAGE_KEYS.CUSTOM_CITY, JSON.stringify(state.customCity)); localStorage.setItem('regay_ramazan_gps_auto', '1');
-                if (btn) btn.disabled = false; if (btnLabel) btnLabel.textContent = 'دووبارە دۆزینەوەی شوێن (GPS)';
-                locShowFix(latitude, longitude, accuracy, pos.coords.heading, geo);
+                const r = await applyGpsFix(pos);
+                if (btn) btn.disabled = false; if (btnLabel) btnLabel.textContent = 'نوێکردنەوەی شوێن (GPS)';
+                if (!r) { showToast('GPS زانیاریی دروستی نەدا، دووبارە هەوڵ بدەوە'); return; }
+                locShowFix(r.lat, r.lng, r.accuracy, pos.coords.heading, r.geo);
                 locStartWatch();
-                await fetchLivePrayerTimesForCity();
-                showToast('شوێن: ' + placeName + ' — وردی GPS نزیکەی ' + Math.round(accuracy || 0) + ' مەتر');
+                showToast('شوێن: ' + r.geo.name + ' — وردی GPS نزیکەی ' + Math.round(r.accuracy || 0) + ' مەتر');
             }, (err) => {
                 if (btn) btn.disabled = false; if (btnLabel) btnLabel.textContent = 'دووبارە دۆزینەوەی شوێن (GPS)';
                 localStorage.setItem('regay_ramazan_gps_auto', '0');
                 const s = document.getElementById('location-status-badge'); if (s) s.textContent = 'GPS بەردەست نییە';
                 showToast(err.code === 1 ? 'مۆڵەتی شوێن ڕەتکرایەوە. لە iPhone: Settings › Privacy › Location Services › Safari' : err.code === 2 ? 'شوێنی GPS بەردەست نییە، Location Services چالاک بکە' : 'GPS کاتی زۆری برد، تکایە دووبارە هەوڵ بدەوە');
             }, { enableHighAccuracy: true, maximumAge: 0, timeout: 25000 });
+        }
+
+        // GPS is the only source of the city: every fix sets the location, its name and its time zone.
+        async function applyGpsFix(pos) {
+            const { latitude, longitude, accuracy } = pos.coords || {};
+            if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+            const geo = await locReverse(latitude, longitude);
+            const prev = state.customCity;
+            const moved = !prev || !Number.isFinite(prev.lat) || locDistance(prev, { lat: latitude, lng: longitude }) > 500 || state.city !== 'custom';
+            // The device is physically here, so the device time zone is the location's time zone.
+            state.city = 'custom'; state.customCity = { name: geo.name, detail: geo.detail, lat: latitude, lng: longitude, accuracy: Math.round(accuracy || 0), tz: DEVICE_TZ, gps: true };
+            try { localStorage.setItem(STORAGE_KEYS.CITY, 'custom'); localStorage.setItem(STORAGE_KEYS.CUSTOM_CITY, JSON.stringify(state.customCity)); localStorage.setItem('regay_ramazan_gps_auto', '1'); } catch (e) {}
+            ['header-city-label', 'hero-city-subtitle', 'settings-city-badge'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = geo.name; });
+            if (moved || !state.times) await fetchLivePrayerTimesForCity(); else void 0;
+            return { lat: latitude, lng: longitude, accuracy, geo };
+        }
+        // Start-up: locate automatically (asks once if the browser has not decided yet); no manual city list.
+        async function autoGpsStartup() {
+            if (!navigator.geolocation || !window.isSecureContext) return;
+            let st = 'prompt';
+            try { st = (await navigator.permissions.query({ name: 'geolocation' })).state; } catch (e) {}
+            if (st === 'denied') { localStorage.setItem('regay_ramazan_gps_auto', '0'); return; }
+            navigator.geolocation.getCurrentPosition(p => { if (typeof QB !== 'undefined' && QB.active) { try { qiblaOnFix(p); } catch (e) {} } applyGpsFix(p); }, () => { localStorage.setItem('regay_ramazan_gps_auto', '0'); }, { enableHighAccuracy: true, maximumAge: 60000, timeout: 25000 });
         }
 
         // ---------- Live location map (blue dot, accuracy circle, heading cone) ----------
@@ -3007,7 +3008,7 @@ function switchTab(tabName) {
         function locLabels(geo, accuracy) {
             const label = document.getElementById('location-current-label'); if (label && geo) label.textContent = geo.name;
             const accEl = document.getElementById('location-accuracy-label');
-            if (accEl) accEl.textContent = (geo && geo.detail ? geo.detail + ' — ' : '') + 'وردی GPS نزیکەی ' + Math.round(accuracy || 0) + ' مەتر';
+            if (accEl) accEl.innerHTML = (geo && geo.detail ? '<span class="block" dir="auto">' + escapeHTML(geo.detail) + '</span>' : '') + '<span class="block rr-loc-acc">وردی GPS نزیکەی ' + Math.round(accuracy || 0) + ' مەتر</span>';
             const badge = document.getElementById('location-status-badge'); if (badge) badge.textContent = 'GPS چالاکە';
         }
         async function locShowFix(lat, lng, accuracy, gpsHeading, geo) {
@@ -3039,7 +3040,7 @@ function switchTab(tabName) {
                 let geo = null;
                 if (!LOC.geoAt || locDistance(LOC.geoAt, { lat, lng }) > 120) { LOC.geoAt = { lat, lng }; geo = await locReverse(lat, lng); }
                 locShowFix(lat, lng, accuracy, heading, geo);
-                if (!geo && LOC.last) { const accEl = document.getElementById('location-accuracy-label'); if (accEl) accEl.textContent = accEl.textContent.replace(/\d+ مەتر$/, Math.round(accuracy || 0) + ' مەتر'); }
+                if (!geo && LOC.last) { const a2 = document.querySelector('#location-accuracy-label .rr-loc-acc'); if (a2) a2.textContent = 'وردی GPS نزیکەی ' + Math.round(accuracy || 0) + ' مەتر'; }
                 if (state.city === 'custom' && state.customCity?.gps && locDistance(state.customCity, { lat, lng }) > 1000) {
                     state.customCity = { ...state.customCity, lat, lng, accuracy: Math.round(accuracy || 0), ...(geo ? { name: geo.name, detail: geo.detail } : {}) };
                     localStorage.setItem(STORAGE_KEYS.CUSTOM_CITY, JSON.stringify(state.customCity)); fetchLivePrayerTimesForCity();
@@ -4000,7 +4001,7 @@ async function importAppBackup(event){const file=event.target.files&&event.targe
             document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!document.getElementById('quran-reader')?.classList.contains('hidden')) closeQuranReader(); else { closeCityModal(); closeMonthlyModal(); closeMoreMenu(); } });
             if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(err => console.warn('PWA service worker unavailable', err));
             // GPS location for prayer times: one light fix when permission was already granted (no prompt, no continuous watch).
-            qiblaPrayerLocationOnce();
+            autoGpsStartup();
             qiblaSync();
         });
     </script>
