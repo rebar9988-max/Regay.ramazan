@@ -129,9 +129,20 @@ try {
     let t = await read(g.page);
     ok('iOS without gesture: asks for a single tap, button offered', /iPhone/.test(t.guide) && !t.btnHidden, t.guide);
     // A tap anywhere on the page (not on a button).
-    await g.page.evaluate(() => document.getElementById('qibla-facing-status').scrollIntoView({ block: 'center', behavior: 'instant' }));
-    await g.page.waitForTimeout(600);
-    const box = await g.page.evaluate(() => { const r = document.getElementById('qibla-facing-status').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+    // Pick a point whose top-most element is plain Qibla text (not a button, not under the fixed header/nav).
+    let box = null;
+    for (let k = 0; k < 3 && !box; k++) {
+      box = await g.page.evaluate(() => {
+        for (const id of ['qibla-guidance', 'qibla-facing-status', 'qibla-distance-text', 'qibla-bearing-label']) {
+          const el = document.getElementById(id); el.scrollIntoView({ block: 'center', behavior: 'instant' });
+          const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, hit = document.elementFromPoint(x, y);
+          if (hit && el.contains(hit) && !hit.closest('button,a,[onclick]')) return { x, y };
+        }
+        return null;
+      });
+      if (!box) await g.page.waitForTimeout(400);
+    }
+    if (!box) throw new Error('no plain-text tap target found');
     await g.page.touchscreen.tap(box.x, box.y); await g.page.waitForTimeout(300);
     await feed(g.page, Array(30).fill(200), true);
     t = await read(g.page);
