@@ -1760,6 +1760,7 @@ html.rr-light body .rr-reader .rr-reader-surah{background:#003D35!important;colo
     </div>
 
     <!-- @inline src/client/prayer-engine.js -->
+    <!-- @inline src/client/qibla-engine.js -->
     <script>
         // =========================================================================
 
@@ -2069,6 +2070,7 @@ function switchTab(tabName) {
                     wrap.className = 'nav-icon-wrap w-8 h-8 rounded-full flex items-center justify-center text-turq-300/80 transition-all';
                 }
             });
+            qiblaSync();
         }
 
         function setLanguage(langCode) {
@@ -2571,7 +2573,7 @@ function switchTab(tabName) {
         }
         function stopGpsTracking() {
             localStorage.setItem('regay_ramazan_gps_auto', '0');
-            if (typeof qiblaGpsWatchId !== 'undefined' && qiblaGpsWatchId !== null) { navigator.geolocation.clearWatch(qiblaGpsWatchId); qiblaGpsWatchId = null; const btn = document.getElementById('qibla-refresh-location'); if (btn) { btn.disabled = false; btn.textContent = 'چالاککردنی GPS'; } }
+            // The Qibla view keeps using live GPS for the Qibla itself; prayer times now stay on the chosen city.
         }
         function selectPresetCity(key) {
             if (!CITIES_DATA[key]) return;
@@ -3078,77 +3080,243 @@ function switchTab(tabName) {
                 document.getElementById('spirit-view-tasbih').classList.remove('hidden');
                 document.getElementById('spirit-view-qibla').classList.add('hidden');
             }
+            qiblaSync();
         }
 
-        function qiblaBearing(lat, lng) {
-            const toRad = d => d * Math.PI / 180;
-            const p1 = toRad(lat), p2 = toRad(21.422487), dl = toRad(39.826206 - lng);
-            const y = Math.sin(dl) * Math.cos(p2);
-            const x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
-            return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
-        }
-        function qiblaDistanceKm(lat, lng) {
-            const r = Math.PI / 180, dLat=(21.422487-lat)*r, dLng=(39.826206-lng)*r;
-            const a=Math.sin(dLat/2)**2+Math.cos(lat*r)*Math.cos(21.422487*r)*Math.sin(dLng/2)**2;
-            return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-        }
+        // Qibla maths lives in src/client/qibla-engine.js (window.RRQibla, unit-tested in tests/qibla-engine.test.cjs).
+        function qiblaBearing(lat, lng) { return RRQibla.qiblaBearing(lat, lng); }
+        function qiblaDistanceKm(lat, lng) { return RRQibla.distanceKm(lat, lng); }
         function qiblaDirectionName(deg){const names=['باکوور','باکووری ڕۆژهەڵات','ڕۆژهەڵات','باشووری ڕۆژهەڵات','باشوور','باشووری ڕۆژاوا','ڕۆژاوا','باکووری ڕۆژاوا'];const n=((Number(deg)%360)+360)%360;return names[Math.floor((n+22.5)/45)%8];}
-        function updateQiblaFromCoords(lat, lng, cityName) {
-            if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat)>90 || Math.abs(lng)>180) return;
-            const bearing=qiblaBearing(lat,lng), rounded=Math.round(bearing*10)/10;
-            state.qiblaAngle=bearing; state.qiblaCoords={lat,lng};
-            const info=document.getElementById('qibla-city-info'); if(info)info.textContent='قیبلە بۆ '+cityName;
-            const angle=document.getElementById('qibla-angle-text'); if(angle)angle.textContent=rounded.toFixed(1)+'°';
-            const direction=document.getElementById('qibla-bearing-label'); if(direction)direction.textContent=qiblaDirectionName(bearing);
-            const distance=document.getElementById('qibla-distance-text'); if(distance)distance.textContent=Math.round(qiblaDistanceKm(lat,lng)).toLocaleString('en-US')+' km';
-            const needle=document.getElementById('qibla-needle-group'); if(needle)needle.setAttribute('transform','rotate('+bearing+' 190 190)');
-            const acc=document.getElementById('qibla-location-accuracy');
-            const custom=state.customCity; if(acc)acc.textContent=custom&&Number.isFinite(custom.accuracy)?'±'+custom.accuracy+' m':'GPS پێویستە';
+        // Live Qibla controller state. GPS and sensors run only while the Qibla view is visible (battery).
+        var QB={active:false,fix:null,watchId:null,coarseTried:false,geoDenied:false,geoToast:false,permStatus:null,
+            sensorOn:false,gotAbs:false,gotRelative:false,absType:false,sensorTimer:0,staleTimer:0,lastSensorT:0,
+            motionAsked:false,motionDenied:false,motionGranted:false,sensorTimerDone:false,gestureArmed:false,gestureHandler:null,
+            smoother:null,rot:null,frame:0,uiHeading:-1,facing:'',lastUiT:0,lastQualT:0,lastAcc:null,
+            declination:null,coordsKey:'',lastMapT:0,lastMapFix:null,prayerSynced:false};
+        function qiblaSetText(id,text){const el=document.getElementById(id);if(el&&el.textContent!==text)el.textContent=text;}
+        function qiblaIsIOS(){return /iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
+        function updateQiblaFromCoords(lat, lng, cityName, source, accuracy) {
+            if (!RRQibla.validCoords(lat, lng)) return;
+            // A live GPS fix (under 2 minutes old) always wins over the saved city's coordinates.
+            if (source !== 'gps' && QB.fix && Date.now() - QB.fix.timestamp < 120000) return;
+            const bearing=RRQibla.qiblaBearing(lat,lng), rounded=Math.round(bearing*10)/10;
+            state.qiblaAngle=bearing; state.qiblaCoords={lat,lng,source:source||'city'};
+            QB.declination=RRQibla.declination(lat,lng,new Date());
+            qiblaSetText('qibla-city-info','قیبلە بۆ '+cityName);
+            qiblaSetText('qibla-angle-text',rounded.toFixed(1)+'°');
+            qiblaSetText('qibla-bearing-label',qiblaDirectionName(bearing));
+            qiblaSetText('qibla-distance-text',Math.round(RRQibla.distanceKm(lat,lng)).toLocaleString('en-US')+' km');
+            const needle=document.getElementById('qibla-needle-group'); if(needle)needle.setAttribute('transform','rotate('+bearing.toFixed(2)+' 190 190)');
+            if(source==='gps'&&Number.isFinite(accuracy))qiblaSetText('qibla-location-accuracy','±'+Math.round(accuracy)+' m');
+            else if(!QB.active||QB.geoDenied){const custom=state.customCity;qiblaSetText('qibla-location-accuracy',state.city==='custom'&&custom&&custom.gps&&Number.isFinite(custom.accuracy)?'±'+custom.accuracy+' m':'GPS پێویستە');}
+            if(QB.active)qiblaUpdateFacing(true);
         }
-        let qiblaFirstGpsPrayerSync=false;
         let qiblaGpsWatchId=null,qiblaGpsMap=null,qiblaGpsMarker=null,qiblaKaabaMarker=null,qiblaGpsAccuracyCircle=null,qiblaQiblaLine=null,qiblaLeafletPromise=null,qiblaLastMapFix=null;
         function loadQiblaMapLibrary(){if(window.L)return Promise.resolve(window.L);if(qiblaLeafletPromise)return qiblaLeafletPromise;qiblaLeafletPromise=new Promise((resolve,reject)=>{if(!document.querySelector('link[data-qibla-leaflet]')){const link=document.createElement('link');link.rel='stylesheet';link.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';link.dataset.qiblaLeaflet='1';document.head.appendChild(link);}const script=document.createElement('script');script.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';script.onload=()=>window.L?resolve(window.L):reject(new Error('Leaflet unavailable'));script.onerror=()=>reject(new Error('Map library failed'));document.head.appendChild(script);});return qiblaLeafletPromise;}
         function qiblaGreatCirclePoints(lat1,lon1,lat2,lon2,count=64){const rad=Math.PI/180,deg=180/Math.PI,toV=(lat,lon)=>{const p=lat*rad,l=lon*rad;return [Math.cos(p)*Math.cos(l),Math.cos(p)*Math.sin(l),Math.sin(p)];};const a=toV(lat1,lon1),b=toV(lat2,lon2),dot=Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2])),omega=Math.acos(dot),sin=Math.sin(omega),out=[];for(let i=0;i<=count;i++){const t=i/count;let v;if(Math.abs(sin)<1e-8)v=a.map((x,k)=>x*(1-t)+b[k]*t);else{const x=Math.sin((1-t)*omega)/sin,y=Math.sin(t*omega)/sin;v=a.map((x0,k)=>x0*x+b[k]*y);}const n=Math.hypot(...v);out.push([Math.atan2(v[2],Math.hypot(v[0],v[1]))*deg,Math.atan2(v[1],v[0])*deg]);}return out;}
         async function renderQiblaLiveMap(lat,lng,accuracy){const L=await loadQiblaMapLibrary();const mapEl=document.getElementById('qibla-live-map');if(!mapEl)return;if(!qiblaGpsMap){qiblaGpsMap=L.map(mapEl,{zoomControl:false,scrollWheelZoom:false,attributionControl:true,preferCanvas:true}).setView([lat,lng],5);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors',crossOrigin:true}).addTo(qiblaGpsMap);qiblaGpsMarker=L.marker([lat,lng],{icon:L.divIcon({className:'',html:'<div style="width:30px;height:30px;border-radius:50%;background:#20D99A;border:4px solid white;box-shadow:0 2px 12px #001c18;display:grid;place-items:center;color:#073a32;font-weight:900"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#0F5132" stroke-width="1.8"><path d="m4 20 7-17 3 8 8 3Z"/></svg></div>',iconSize:[30,30],iconAnchor:[15,15]})}).addTo(qiblaGpsMap).bindPopup('شوێنی ئێستات');qiblaKaabaMarker=L.marker([21.422487,39.826206],{icon:L.divIcon({className:'',html:'<div style="width:34px;height:34px;border-radius:50%;background:#fff;border:3px solid #20D99A;box-shadow:0 2px 12px #001c18;display:grid;place-items:center;font-size:0"><svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="#0F5132" stroke-width="1.6"><path d="M5 10 16 5l11 5v13l-11 5L5 23Z"/><path d="M5 10l11 5 11-5M16 15v13M5 13l11 5 11-5"/></svg></div>',iconSize:[34,34],iconAnchor:[17,17]})}).addTo(qiblaGpsMap).bindPopup('کەعبەی پیرۆز');qiblaQiblaLine=L.polyline(qiblaGreatCirclePoints(lat,lng,21.422487,39.826206,80),{color:'#20E6A0',weight:4,opacity:.95,dashArray:'9 9'}).addTo(qiblaGpsMap);qiblaGpsAccuracyCircle=L.circle([lat,lng],{radius:Math.max(accuracy||30,10),color:'#20D99A',weight:1,fillColor:'#20D99A',fillOpacity:.12}).addTo(qiblaGpsMap);}else{qiblaGpsMarker.setLatLng([lat,lng]);qiblaGpsQiblaLineUpdate(lat,lng);qiblaGpsAccuracyCircle.setLatLng([lat,lng]).setRadius(Math.max(accuracy||30,10));}const bounds=L.latLngBounds([[lat,lng],[21.422487,39.826206]]);qiblaGpsMap.fitBounds(bounds.pad(.18),{animate:true,duration:.5,maxZoom:7});setTimeout(()=>qiblaGpsMap&&qiblaGpsMap.invalidateSize(),100);}
         function qiblaGpsQiblaLineUpdate(lat,lng){if(qiblaQiblaLine)qiblaQiblaLine.setLatLngs(qiblaGreatCirclePoints(lat,lng,21.422487,39.826206,80));}
-        function qiblaGpsError(err){const btn=document.getElementById('qibla-refresh-location');const guide=document.getElementById('qibla-guidance');if(err&&err.code===1){if(qiblaGpsWatchId!==null){navigator.geolocation.clearWatch(qiblaGpsWatchId);qiblaGpsWatchId=null;}if(btn){btn.disabled=false;btn.textContent='چالاککردنی GPS';}if(guide)guide.textContent='مۆڵەتی شوێن ڕەتکراوەتەوە. لە Settings > Safari > Location مۆڵەت بدە و دووبارە هەوڵ بدە.';showToast('مۆڵەتی GPS پێویستە');}else if(guide)guide.textContent='هێشتا نیشانەی GPS وەرنەگیراوە. لە شوێنێکی کراوە دووبارە هەوڵ بدە.';}
-        function refreshQiblaLocation(){const btn=document.getElementById('qibla-refresh-location');const guide=document.getElementById('qibla-guidance');if(!navigator.geolocation){showToast('GPS لەم وێبگەڕەدا بەردەست نییە');return;}if(qiblaGpsWatchId!==null){navigator.geolocation.clearWatch(qiblaGpsWatchId);qiblaGpsWatchId=null;localStorage.setItem('regay_ramazan_gps_auto','0');if(btn){btn.disabled=false;btn.textContent='چالاککردنی GPS';}if(guide)guide.textContent='شوێن بەدواداچوون وەستا. بۆ چالاککردنەوە دووبارە کرتە بکە.';showToast('بەدواداچوونی GPS وەستا');return;}if(!window.isSecureContext){showToast('GPS تەنها لە HTTPS کار دەکات');if(guide)guide.textContent='ئەم پەڕەیە دەبێت لە HTTPS بکرێتەوە بۆ بەکارهێنانی GPS.';return;}if(btn){btn.disabled=true;btn.textContent='GPS چالاک دەکرێت...';}if(guide)guide.textContent='داوای مۆڵەتی شوێن کراوە. تکایە مۆڵەت بدە و چاوەڕێی سیگناڵی GPS بکە.';qiblaGpsWatchId=navigator.geolocation.watchPosition(async pos=>{const {latitude,longitude,accuracy}=pos.coords;if(!Number.isFinite(latitude)||!Number.isFinite(longitude))return;const fix={lat:latitude,lng:longitude,accuracy:Math.round(accuracy||0),timestamp:pos.timestamp||Date.now()};qiblaLastMapFix=fix;const prevC=state.city==='custom'?state.customCity:null;const moved=!prevC||!prevC.gps||Math.abs(prevC.lat-latitude)>0.02||Math.abs(prevC.lng-longitude)>0.02;state.customCity={name:(prevC&&prevC.gps&&!moved&&prevC.name)||'شوێنی ئێستا',lat:latitude,lng:longitude,accuracy:fix.accuracy,tz:DEVICE_TZ,gps:true};state.city='custom';localStorage.setItem('regay_ramazan_gps_auto','1');try{localStorage.setItem(STORAGE_KEYS.CITY,'custom');localStorage.setItem(STORAGE_KEYS.CUSTOM_CITY,JSON.stringify(state.customCity));}catch(e){}if(!qiblaFirstGpsPrayerSync||moved){qiblaFirstGpsPrayerSync=true;fetchLivePrayerTimesForCity().catch(()=>{});}else updateQiblaFromCoords(latitude,longitude,state.customCity.name);const loc=document.getElementById('qibla-location-accuracy');if(loc)loc.textContent='±'+fix.accuracy+' m';if(btn){btn.disabled=false;btn.textContent='وەستاندنی GPS';}if(guide)guide.textContent=fix.accuracy<=30?'GPS چالاکە و شوێنەکەت بەردەوام نوێ دەبێتەوە. وردی ئێستا ±'+fix.accuracy+' مەترە.':'GPS چالاکە بەڵام سیگناڵەکە لاوازە (±'+fix.accuracy+'m). بۆ وردی زیاتر بچۆ بۆ شوێنێکی کراوە.';try{await renderQiblaLiveMap(latitude,longitude,accuracy);}catch(e){if(guide)guide.textContent='GPS چالاکە، بەڵام نەخشەی ئۆنلاین بارنەبوو. ئینتەرنێت بپشکنە؛ ژمارەی قیبله‌ هێشتا نوێ دەبێتەوە.';}},err=>qiblaGpsError(err),{enableHighAccuracy:true,maximumAge:1000,timeout:20000});}
-        let qiblaCompassStarted=false, qiblaLastHeading=null, qiblaTargetHeading=null, qiblaLastAccuracy=null, qiblaLastEventTime=0, qiblaFrameId=0, qiblaLastUiHeading=-1, qiblaLastFacing='';
-        function requestCompassPermission() {
-            const start=()=>{
-                if(qiblaCompassStarted)return; qiblaCompassStarted=true;
-                window.addEventListener('deviceorientation',handleOrientation,{capture:true,passive:true});
-                window.addEventListener('deviceorientationabsolute',handleOrientation,{capture:true,passive:true});
-                document.addEventListener('visibilitychange',()=>{if(document.hidden){if(qiblaFrameId)cancelAnimationFrame(qiblaFrameId);qiblaFrameId=0;}else if(qiblaCompassStarted&&!qiblaFrameId)qiblaFrameId=requestAnimationFrame(compassAnimationFrame);},{passive:true});
-                const btn=document.getElementById('enable-compass-btn');if(btn)btn.classList.add('hidden');
-                const quality=document.getElementById('qibla-compass-quality');if(quality)quality.textContent='چاوەڕوانی سیگناڵی کۆمپاس...';
-                const guide=document.getElementById('qibla-guidance');if(guide)guide.textContent='مۆبایلەکەت بە ئارامی بە شێوەی ئاسۆیی ڕابگرە و لە ئاسن و مەگناتیس دووری بخەرەوە.';
-                showToast('کۆمپاس چالاک کرا');
-                if(!document.hidden&&!qiblaFrameId)qiblaFrameId=requestAnimationFrame(compassAnimationFrame);
+        // ---------- Automatic GPS (Qibla view) ----------
+        function qiblaPrayerSyncAllowed(){const g=localStorage.getItem('regay_ramazan_gps_auto');return g==='1'||(g===null&&localStorage.getItem(STORAGE_KEYS.CITY)===null);}
+        function qiblaOnFix(pos){
+            const c=pos&&pos.coords;if(!c)return;
+            const fix={lat:c.latitude,lng:c.longitude,accuracy:Math.max(1,Math.round(c.accuracy||0)),timestamp:pos.timestamp||Date.now()};
+            if(!RRQibla.acceptFix(QB.fix,fix))return;
+            const prev=QB.fix;QB.fix=fix;QB.geoDenied=false;
+            const prevC=state.customCity&&state.customCity.gps?state.customCity:null;
+            const name=prevC&&RRQibla.metersBetween(prevC,fix)<2000?prevC.name:'شوێنی ئێستا';
+            if(!prev||RRQibla.metersBetween(prev,fix)>=3||Math.abs(prev.accuracy-fix.accuracy)>=3)updateQiblaFromCoords(fix.lat,fix.lng,name,'gps',fix.accuracy);
+            qiblaSetText('qibla-location-accuracy','±'+fix.accuracy+' m');
+            qiblaGuide();
+            // Prayer location follows GPS only when the user uses GPS location (never overrides a chosen city).
+            if(qiblaPrayerSyncAllowed()){
+                const moved=!prevC||Math.abs(prevC.lat-fix.lat)>0.02||Math.abs(prevC.lng-fix.lng)>0.02;
+                state.customCity={name:moved?'شوێنی ئێستا':prevC.name,lat:fix.lat,lng:fix.lng,accuracy:fix.accuracy,tz:DEVICE_TZ,gps:true};state.city='custom';
+                try{localStorage.setItem('regay_ramazan_gps_auto','1');localStorage.setItem(STORAGE_KEYS.CITY,'custom');localStorage.setItem(STORAGE_KEYS.CUSTOM_CITY,JSON.stringify(state.customCity));}catch(e){}
+                if(!QB.prayerSynced||moved){QB.prayerSynced=true;fetchLivePrayerTimesForCity().catch(()=>{});}
+            }
+            const now=Date.now(),mf=QB.lastMapFix;
+            if(!mf||RRQibla.metersBetween(mf,fix)>25||(now-QB.lastMapT>10000&&Math.abs(mf.accuracy-fix.accuracy)>10)){
+                QB.lastMapFix=fix;QB.lastMapT=now;qiblaLastMapFix=fix;
+                renderQiblaLiveMap(fix.lat,fix.lng,fix.accuracy).catch(()=>QB.gotAbs&&qiblaSetText('qibla-guidance','GPS چالاکە، بەڵام نەخشەی ئۆنلاین بارنەبوو. ئینتەرنێت بپشکنە؛ ژمارەی قیبله‌ هێشتا نوێ دەبێتەوە.'));
+            }
+        }
+        function qiblaCoarseOnce(){
+            if(QB.coarseTried||QB.fix||!navigator.geolocation)return;QB.coarseTried=true;
+            // Network-based fix while satellites are still searching. Real data; its (larger) accuracy is shown as reported.
+            navigator.geolocation.getCurrentPosition(p=>{if(QB.active)qiblaOnFix(p);},()=>{},{enableHighAccuracy:false,maximumAge:600000,timeout:20000});
+        }
+        function qiblaOnGeoError(err){
+            const code=err&&err.code;
+            if(code===1){
+                QB.geoDenied=true;qiblaGpsStop();
+                qiblaSetText('qibla-location-accuracy','مۆڵەتی شوێن نییە');
+                if(!QB.geoToast){QB.geoToast=true;showToast('مۆڵەتی GPS پێویستە');}
+            }else if(!QB.fix){
+                qiblaSetText('qibla-location-accuracy',code===3?'سیگناڵی GPS لاوازە':'GPS بەردەست نییە');
+                qiblaCoarseOnce();
+            }
+            qiblaGuide();
+        }
+        function qiblaGpsStop(){if(QB.watchId!==null&&navigator.geolocation){navigator.geolocation.clearWatch(QB.watchId);}QB.watchId=null;}
+        function qiblaGpsStart(force){
+            if(!navigator.geolocation){qiblaSetText('qibla-location-accuracy','GPS بەردەست نییە');qiblaSetText('qibla-guidance','GPS لەم وێبگەڕەدا بەردەست نییە');return;}
+            if(!window.isSecureContext){qiblaSetText('qibla-guidance','ئەم پەڕەیە دەبێت لە HTTPS بکرێتەوە بۆ بەکارهێنانی GPS.');return;}
+            if(force)qiblaGpsStop();
+            if(QB.watchId!==null)return;
+            const go=()=>{
+                if(!QB.active||QB.watchId!==null)return;
+                if(QB.geoDenied&&!force)return; // the browser would not ask again anyway; never loop on a denial
+                if(!QB.fix)qiblaSetText('qibla-location-accuracy','GPS دەگەڕێت...');
+                QB.watchId=navigator.geolocation.watchPosition(qiblaOnFix,qiblaOnGeoError,{enableHighAccuracy:true,maximumAge:force?0:5000,timeout:15000});
             };
-            if(typeof DeviceOrientationEvent==='undefined'){showToast('سێنسەری کۆمپاس لەم ئامێرەدا بەردەست نییە');return;}
-            if(typeof DeviceOrientationEvent.requestPermission==='function'){DeviceOrientationEvent.requestPermission().then(r=>{if(r==='granted')start();else showToast('مۆڵەتی کۆمپاس ڕەتکرایەوە');}).catch(()=>showToast('نەتوانرا مۆڵەتی کۆمپاس وەربگیرێت'));}else start();
+            if(navigator.permissions&&navigator.permissions.query){
+                navigator.permissions.query({name:'geolocation'}).then(st=>{
+                    if(!QB.permStatus){QB.permStatus=st;st.onchange=()=>{if(st.state==='granted'){QB.geoDenied=false;if(QB.active)qiblaGpsStart(true);}else if(st.state==='denied')qiblaOnGeoError({code:1});};}
+                    if(st.state==='denied'){qiblaOnGeoError({code:1});return;}
+                    if(st.state==='granted')QB.geoDenied=false;
+                    go();
+                }).catch(go);
+            }else go();
         }
-        function handleOrientation(event) {
-            const now=event.timeStamp||performance.now();if(now===qiblaLastEventTime)return;qiblaLastEventTime=now;
-            let heading=null,accuracy=null,absolute=false;
-            if(Number.isFinite(event.webkitCompassHeading)){heading=event.webkitCompassHeading;accuracy=Number.isFinite(event.webkitCompassAccuracy)?event.webkitCompassAccuracy:null;absolute=true;}
-            else if(event.absolute===true&&Number.isFinite(event.alpha)){heading=(360-event.alpha)%360;absolute=true;}
-            if(heading===null)return; qiblaTargetHeading=((heading%360)+360)%360;qiblaLastAccuracy=accuracy;
-            const quality=document.getElementById('qibla-compass-quality');if(quality){const good=absolute&&(accuracy===null||accuracy>=0&&accuracy<=20);const label=accuracy!==null?(accuracy<0?'کۆمپاس ناپایدارە':accuracy<=10?'وردی باش':accuracy<=25?'وردی مامناوەند':'پێویستی بە ڕێکخستنەوەیە'):'کۆمپاسی ڕەها';if(quality.textContent!==label)quality.textContent=label;quality.className='mt-1 text-sm font-bold '+(good?'text-emerald-300':'text-amber-300');}
-            const guide=document.getElementById('qibla-guidance');if(guide){const msg=accuracy!==null&&accuracy<0?'کۆمپاس ناپایدارە. مۆبایلەکەت بە شێوەی 8 بجوڵێنە و لە شتە ئاسنییەکان دووری بخەرەوە.':accuracy!==null&&accuracy>25?'وردی کۆمپاس لاوازە. لە شوێنێکی کراوە و دوور لە مەگناتیس دووبارە تاقی بکەرەوە.':'بازنەکە ئاراستەی باکووری ڕاستەقینە نیشان دەدات و نیشانەی کەعبە ئاراستەی قیبله‌ پیشان دەدات. کاتێک نیشانەکە لە سەرەوە بوو، مۆبایلەکەت ڕووی قیبله‌یە.';if(guide.textContent!==msg)guide.textContent=msg;}
-            if(!document.hidden&&!qiblaFrameId)qiblaFrameId=requestAnimationFrame(compassAnimationFrame);
+        // Button "نوێکردنەوەی GPS": a fresh high-accuracy fix now (no stop/start toggling any more).
+        function refreshQiblaLocation(){
+            QB.geoDenied=false;QB.coarseTried=false;
+            if(QB.active)qiblaGpsStart(true);
         }
-        function compassAnimationFrame(){
-            qiblaFrameId=0;if(document.hidden||qiblaTargetHeading===null)return;
-            if(qiblaLastHeading===null)qiblaLastHeading=qiblaTargetHeading;
-            else{const delta=((qiblaTargetHeading-qiblaLastHeading+540)%360)-180;qiblaLastHeading=(qiblaLastHeading+delta*0.24+360)%360;if(Math.abs(delta)<0.12)qiblaLastHeading=qiblaTargetHeading;}
-            const heading=qiblaLastHeading;state.deviceHeading=heading;
-            const dial=document.getElementById('compass-dial');if(dial)dial.style.transform='rotate('+(-heading)+'deg)';
-            const rounded=Math.round(heading);if(rounded!==qiblaLastUiHeading){qiblaLastUiHeading=rounded;const text=document.getElementById('device-heading-text');if(text)text.textContent=rounded+'°';}
-            const diff=((state.qiblaAngle-heading+540)%360)-180,d=Math.abs(diff);const label=d<=5?'ڕووت لە قیبله‌یە':d<=12?'نزیکیت لە ئاراستەی قیبله':'مۆبایلەکەت بۆ قیبله‌ وەربگێڕە';if(label!==qiblaLastFacing){qiblaLastFacing=label;const facing=document.getElementById('qibla-facing-status');if(facing){facing.textContent=label;facing.style.color=d<=5?'#65F0B4':d<=12?'#198754':'#F4FFF9';}}
-            qiblaFrameId=requestAnimationFrame(compassAnimationFrame);
+        // One light-weight fix at start-up for prayer times when the user uses GPS location (no continuous watch off the Qibla view).
+        function qiblaPrayerLocationOnce(){
+            if(localStorage.getItem('regay_ramazan_gps_auto')!=='1'||state.city!=='custom'||!navigator.geolocation||!navigator.permissions||!navigator.permissions.query)return;
+            navigator.permissions.query({name:'geolocation'}).then(r=>{if(r.state!=='granted')return;navigator.geolocation.getCurrentPosition(p=>{if(QB.active)return qiblaOnFix(p);const c=p.coords,prev=state.customCity;if(!c||!RRQibla.validCoords(c.latitude,c.longitude))return;const moved=!prev||Math.abs(prev.lat-c.latitude)>0.02||Math.abs(prev.lng-c.longitude)>0.02;state.customCity={name:moved?'شوێنی ئێستا':prev.name,lat:c.latitude,lng:c.longitude,accuracy:Math.round(c.accuracy||0),tz:DEVICE_TZ,gps:true};try{localStorage.setItem(STORAGE_KEYS.CUSTOM_CITY,JSON.stringify(state.customCity));}catch(e){}if(moved)fetchLivePrayerTimesForCity().catch(()=>{});},()=>{},{enableHighAccuracy:false,maximumAge:300000,timeout:20000});}).catch(()=>{});
         }
+
+        // ---------- Automatic compass (DeviceOrientation) ----------
+        function qiblaHasMotionPermissionApi(){return typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function';}
+        function qiblaAttachSensors(){
+            if(QB.sensorOn)return;QB.sensorOn=true;
+            if(!QB.smoother)QB.smoother=RRQibla.createSmoother();
+            window.addEventListener('deviceorientationabsolute',qiblaOnOrientation,{passive:true});
+            window.addEventListener('deviceorientation',qiblaOnOrientation,{passive:true});
+            clearTimeout(QB.sensorTimer);QB.sensorTimer=setTimeout(qiblaCheckSensor,qiblaHasMotionPermissionApi()?1500:3000);
+        }
+        function qiblaDetachSensors(){
+            if(!QB.sensorOn)return;QB.sensorOn=false;
+            window.removeEventListener('deviceorientationabsolute',qiblaOnOrientation);
+            window.removeEventListener('deviceorientation',qiblaOnOrientation);
+            clearTimeout(QB.sensorTimer);clearTimeout(QB.staleTimer);
+            if(QB.frame)cancelAnimationFrame(QB.frame);QB.frame=0;
+        }
+        // iOS 13+: motion access needs DeviceOrientationEvent.requestPermission() inside a user gesture. It is called
+        // within the tap that opened the Qibla view; iOS shows its prompt only the first time and otherwise answers at once.
+        function qiblaRequestMotion(){
+            if(!qiblaHasMotionPermissionApi()||QB.motionAsked||QB.gotAbs)return;
+            if(QB.motionGranted){qiblaAttachSensors();return;} // already granted in this page session: never ask again
+            QB.motionAsked=true;
+            let p;try{p=DeviceOrientationEvent.requestPermission();}catch(e){QB.motionAsked=false;qiblaArmGesture();return;}
+            Promise.resolve(p).then(r=>{
+                if(r==='granted'){QB.motionDenied=false;QB.motionGranted=true;qiblaDisarmGesture();try{localStorage.setItem('regay_ramazan_compass_perm','granted');}catch(e){}if(QB.active)qiblaAttachSensors();}
+                else{QB.motionDenied=true;qiblaDisarmGesture();try{localStorage.removeItem('regay_ramazan_compass_perm');}catch(e){}qiblaGuide();}
+            }).catch(()=>{QB.motionAsked=false;qiblaArmGesture();qiblaGuide();});
+        }
+        function qiblaArmGesture(){
+            if(QB.gestureArmed||!QB.active||QB.gotAbs||QB.motionDenied)return;QB.gestureArmed=true;
+            QB.gestureHandler=()=>{qiblaDisarmGesture();if(QB.active&&!QB.gotAbs)qiblaRequestMotion();};
+            document.addEventListener('touchend',QB.gestureHandler,{capture:true,passive:true});
+            document.addEventListener('click',QB.gestureHandler,{capture:true});
+            const btn=document.getElementById('enable-compass-btn');if(btn)btn.classList.remove('hidden');
+        }
+        function qiblaDisarmGesture(){
+            if(!QB.gestureArmed)return;QB.gestureArmed=false;
+            document.removeEventListener('touchend',QB.gestureHandler,{capture:true});
+            document.removeEventListener('click',QB.gestureHandler,{capture:true});
+        }
+        function qiblaSensorsStart(){
+            if(typeof DeviceOrientationEvent==='undefined'){qiblaGuide();return;}
+            qiblaAttachSensors(); // harmless before permission: events simply start flowing once allowed
+            if(qiblaHasMotionPermissionApi()&&!QB.gotAbs)qiblaRequestMotion();
+        }
+        // Kept for the existing button: one tap that both asks iOS (if needed) and starts the sensors.
+        function requestCompassPermission(){QB.motionAsked=false;QB.motionDenied=false;if(!QB.active)QB.active=qiblaShouldBeActive();qiblaSensorsStart();if(!qiblaHasMotionPermissionApi()&&!QB.gotAbs)setTimeout(qiblaCheckSensor,1500);}
+        function qiblaCheckSensor(){
+            QB.sensorTimerDone=true;if(!QB.active||QB.gotAbs)return;
+            if(qiblaHasMotionPermissionApi()&&!QB.motionDenied)qiblaArmGesture();
+            else{const btn=document.getElementById('enable-compass-btn');if(btn)btn.classList.remove('hidden');}
+            qiblaGuide();
+        }
+        function qiblaOnOrientation(ev){
+            if(!QB.active)return;
+            if(ev.type==='deviceorientation'&&QB.absType)return; // Android: the absolute stream is the source of truth
+            const r=RRQibla.readEvent(ev,RRQibla.screenAngle(window));
+            if(!r){if(Number.isFinite(ev.alpha))QB.gotRelative=true;return;}
+            if(ev.type==='deviceorientationabsolute')QB.absType=true;
+            if(!QB.gotAbs){QB.gotAbs=true;QB.motionDenied=false;qiblaDisarmGesture();const btn=document.getElementById('enable-compass-btn');if(btn)btn.classList.add('hidden');}
+            QB.lastAcc=r.accuracy;QB.lastSensorT=Date.now();
+            // Sensors report magnetic north; the Qibla bearing is from true north, so add the WMM-2025 declination.
+            const decl=Number.isFinite(QB.declination)?QB.declination:0;
+            QB.smoother.push(RRQibla.norm360(r.heading+decl),Number.isFinite(ev.timeStamp)&&ev.timeStamp>0?ev.timeStamp:performance.now());
+            clearTimeout(QB.staleTimer);QB.staleTimer=setTimeout(()=>{if(QB.active&&!document.hidden){qiblaSetText('qibla-compass-quality','چاوەڕوانی سیگناڵی کۆمپاس...');}},3000);
+            if(!QB.frame&&!document.hidden)QB.frame=requestAnimationFrame(qiblaFrame);
+        }
+        function qiblaQualityLabel(){
+            const q=RRQibla.compassQuality(QB.lastAcc,QB.smoother?QB.smoother.spread():null);
+            if(q.level==='calibrate')return {q,label:'کۆمپاس پێویستی بە ڕێکخستنەوەیە'};
+            if(q.deg===null)return {q,label:'کۆمپاس چالاکە'};
+            return {q,label:(q.measured?'وردی کۆمپاس ±':'جێگیری کۆمپاس ±')+q.deg+'°'};
+        }
+        function qiblaUpdateFacing(force){
+            const heading=QB.smoother&&QB.smoother.value();if(heading===null||heading===undefined||!QB.gotAbs)return;
+            const f=RRQibla.facing(state.qiblaAngle,heading);
+            const label=f.level==='on'?'ڕووت لە قیبله‌یە':f.level==='near'?'نزیکیت لە ئاراستەی قیبله':'مۆبایلەکەت بۆ قیبله‌ وەربگێڕە';
+            if(force||label!==QB.facing){QB.facing=label;const el=document.getElementById('qibla-facing-status');if(el){el.textContent=label;el.style.color=f.level==='on'?'#65F0B4':f.level==='near'?'#198754':'#F4FFF9';}}
+        }
+        function qiblaFrame(){
+            QB.frame=0;if(document.hidden||!QB.active)return;
+            const heading=QB.smoother.value();if(heading===null)return;
+            state.deviceHeading=heading;
+            // Continuous angle: crossing north turns the dial a few degrees, never a full spin.
+            QB.rot=RRQibla.unwrap(QB.rot,-heading);
+            const dial=document.getElementById('compass-dial');if(dial)dial.style.transform='rotate('+QB.rot.toFixed(2)+'deg)';
+            const now=Date.now();
+            if(now-QB.lastUiT>120){QB.lastUiT=now;const rounded=Math.round(heading)%360;if(rounded!==QB.uiHeading){QB.uiHeading=rounded;qiblaSetText('device-heading-text',rounded+'°');}qiblaUpdateFacing(false);}
+            if(now-QB.lastQualT>600){QB.lastQualT=now;const {q,label}=qiblaQualityLabel();qiblaSetText('qibla-compass-quality',label);const el=document.getElementById('qibla-compass-quality');if(el)el.dataset.level=q.level;qiblaGuide();}
+        }
+        // One honest guidance line for the current state (permission, signal, calibration, declination).
+        function qiblaGuide(){
+            let msg;
+            const declTxt=Number.isFinite(QB.declination)?' لادانی موگناتیسی '+(QB.declination>=0?'+':'')+QB.declination.toFixed(1)+'° بە خۆکاری ڕاستکراوەتەوە (WMM-2025).':'';
+            if(QB.geoDenied&&!QB.fix)msg=qiblaIsIOS()?'مۆڵەتی شوێن ڕەتکراوەتەوە. لە iPhone: Settings › Privacy › Location Services › Safari Websites › While Using. ئێستا قیبلە بەپێی شاری هەڵبژێردراو نیشان دەدرێت.':'مۆڵەتی شوێن ڕەتکراوەتەوە. لە ڕێکخستنی وێبگەڕ (Site settings › Location) ڕێگە بدە. ئێستا قیبلە بەپێی شاری هەڵبژێردراو نیشان دەدرێت.';
+            else if(QB.motionDenied&&!QB.gotAbs&&qiblaIsIOS())msg='مۆڵەتی کۆمپاس ڕەتکراوەتەوە. Safari دابخە و بیکەرەوە، پاشان کرتە لە «چالاککردنی کۆمپاس» بکە. گۆشەی قیبلە و نەخشە بەبێ کۆمپاسیش ڕاستن.';
+            else if(!QB.gotAbs&&QB.gestureArmed&&qiblaIsIOS())msg='iPhone یەکجار مۆڵەتی کۆمپاس دەخوازێت: لە هەر شوێنێکی ئەم پەڕەیە کرتە بکە.';
+            else if(!QB.gotAbs&&(typeof DeviceOrientationEvent==='undefined'||(QB.sensorTimerDone||QB.motionDenied)&&(!qiblaHasMotionPermissionApi()||!qiblaIsIOS())))msg=QB.gotRelative?'ئەم وێبگەڕە ئاراستەی ڕەهای کۆمپاس نادات. Chrome یان Safari بەکاربهێنە؛ گۆشەی قیبلە و نەخشە ڕاستن.':'سێنسەری کۆمپاس لەم ئامێرەدا بەردەست نییە. گۆشەی قیبلە و نەخشە ڕاستن.';
+            else if(QB.gotAbs&&QB.lastAcc!==null&&QB.lastAcc<0)msg='کۆمپاس ناپایدارە. مۆبایلەکەت بە شێوەی 8 بجوڵێنە و لە شتە ئاسنییەکان دووری بخەرەوە.';
+            else if(QB.gotAbs&&QB.lastAcc!==null&&QB.lastAcc>25)msg='وردی کۆمپاس لاوازە. لە شوێنێکی کراوە و دوور لە مەگناتیس دووبارە تاقی بکەرەوە.';
+            else if(QB.gotAbs)msg='کاتێک نیشانەی کەعبە لە سەرەوە بوو، مۆبایلەکەت ڕووی قیبله‌یە.'+declTxt;
+            else if(!QB.fix&&!QB.geoDenied)msg='GPS و کۆمپاس بە خۆکاری چالاک دەکرێن. مۆبایلەکەت بە ئاسۆیی ڕابگرە.';
+            else msg='مۆبایلەکەت بە ئاسۆیی ڕابگرە و لە ئاسن و مەگناتیس دووری بخەرەوە.';
+            if(QB.fix&&QB.fix.accuracy>100&&!QB.geoDenied)msg+=' وردی GPS ±'+QB.fix.accuracy+' m — بۆ وردی زیاتر بچۆ بۆ شوێنێکی کراوە.';
+            qiblaSetText('qibla-guidance',msg);
+        }
+
+        // ---------- Lifecycle ----------
+        function qiblaShouldBeActive(){return state.activeTab==='qibla'&&state.spiritSubTab==='qibla'&&!document.hidden;}
+        function qiblaActivate(){
+            QB.active=true;QB.facing='';
+            if(!QB.smoother)QB.smoother=RRQibla.createSmoother();
+            qiblaSensorsStart();
+            qiblaGpsStart(false);
+            const v=QB.smoother.value();if(v!==null&&QB.gotAbs&&!QB.frame)QB.frame=requestAnimationFrame(qiblaFrame);
+            qiblaGuide();
+        }
+        function qiblaDeactivate(){
+            QB.active=false;qiblaGpsStop();qiblaDetachSensors();qiblaDisarmGesture();
+            QB.gotAbs=false;QB.absType=false;QB.gotRelative=false;QB.motionAsked=false;QB.lastAcc=null;QB.sensorTimerDone=false;
+            if(QB.smoother)QB.smoother.reset();QB.coarseTried=false;
+        }
+        // Called after every tab / sub-tab switch (inside the user's tap, which iOS needs) and on visibility changes.
+        function qiblaSync(){if(!QB||typeof RRQibla==='undefined')return;const want=qiblaShouldBeActive();if(want&&!QB.active)qiblaActivate();else if(!want&&QB.active)qiblaDeactivate();}
+        document.addEventListener('visibilitychange',qiblaSync);
+        window.addEventListener('pagehide',()=>{if(QB.active)qiblaDeactivate();});
+        window.addEventListener('pageshow',qiblaSync);
 
         // Digital Tasbih Functions
         function saveTasbihState() {
@@ -3376,10 +3544,9 @@ async function importAppBackup(event){const file=event.target.files&&event.targe
             window.addEventListener('online', () => fetchLivePrayerTimesForCity());
             document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!document.getElementById('quran-reader')?.classList.contains('hidden')) closeQuranReader(); else { closeCityModal(); closeMonthlyModal(); closeMoreMenu(); } });
             if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(err => console.warn('PWA service worker unavailable', err));
-            // Resume live GPS only when the user turned it on before and permission is already granted (no surprise prompts).
-            if (localStorage.getItem('regay_ramazan_gps_auto') === '1' && state.city === 'custom' && navigator.geolocation && navigator.permissions?.query) {
-                navigator.permissions.query({ name: 'geolocation' }).then(r => { if (r.state === 'granted') refreshQiblaLocation(); }).catch(() => {});
-            }
+            // GPS location for prayer times: one light fix when permission was already granted (no prompt, no continuous watch).
+            qiblaPrayerLocationOnce();
+            qiblaSync();
         });
     </script>
 <!-- @inline src/wird-data.js -->
