@@ -2,6 +2,7 @@
 // The page is built from src/app.html by scripts/build.mjs into dist/app.html.
 import HTML from "../dist/app.html";
 import { LOGO_WEBP_BASE64, APPLE_TOUCH_PNG_BASE64, ICON_192_PNG_BASE64 } from "./assets.js";
+import { sendPush, vapidPublicKey, b64u, isAllowedEndpoint, cleanSchedule, nextDue, PRAYER_KEYS } from "./push.js";
 
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const LOGO = b64(LOGO_WEBP_BASE64), APPLE = b64(APPLE_TOUCH_PNG_BASE64), ICON192 = b64(ICON_192_PNG_BASE64);
@@ -30,10 +31,10 @@ const SECURITY = {
   "strict-transport-security": "max-age=31536000"
 };
 
-const SW_VERSION = "regay-ramazan-shell-v26";
+const SW_VERSION = "regay-ramazan-shell-v27";
 const SW = `const C=${JSON.stringify(SW_VERSION)},Q="rr-quran-v1",P="rr-prayer-api-v1";
-self.addEventListener("push",e=>{let d={title:"ڕێگای ڕەمەزان",body:"ئاگادارکردنەوەی نوێ"};try{if(e.data)d={...d,...e.data.json()}}catch(_){}e.waitUntil(self.registration.showNotification(d.title,{body:d.body,icon:d.icon||"/brand-logo.webp",badge:d.badge||"/brand-logo.webp",tag:d.tag||"regay-push",data:d.data||{url:"/"}}))});
-self.addEventListener("notificationclick",e=>{e.notification.close();e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(a=>{for(const c of a)if("focus"in c)return c.focus();return clients.openWindow(e.notification.data?.url||"/")}))});
+self.addEventListener("push",e=>{let d={title:"ڕێگای ڕەمەزان",body:"ئاگادارکردنەوەی نوێ"};try{if(e.data)d={...d,...e.data.json()}}catch(_){}const url=d.url||"/";e.waitUntil(self.registration.showNotification(d.title,{body:d.body,icon:d.icon||"/brand-logo.webp",badge:d.badge||"/brand-logo.webp",tag:d.tag||"regay-push",renotify:true,requireInteraction:true,silent:false,vibrate:[400,200,400,200,400],data:{url,kind:d.kind||"",prayer:d.prayer||""}}))});
+self.addEventListener("notificationclick",e=>{e.notification.close();const d=e.notification.data||{},url=d.url||"/";e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(a=>{for(const c of a)if("focus"in c){if(d.kind)c.postMessage({type:"adhan",kind:d.kind,prayer:d.prayer});return c.focus()}return clients.openWindow(url)}))});
 self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(async c=>{for(const u of ["/","/manifest.webmanifest","/brand-logo.webp","/apple-touch-icon.png"]){try{const r=await fetch(u,{cache:"no-cache"});if(r.ok)await c.put(u,r)}catch(_){}}}).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(Promise.all([caches.keys().then(a=>Promise.all(a.filter(x=>x!==C&&x!==Q&&x!==P).map(x=>caches.delete(x)))),self.clients.claim()])));
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);
@@ -42,8 +43,74 @@ self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;c
  if(u.origin!==location.origin||u.pathname.startsWith("/api/")||u.pathname.startsWith("/audio/"))return;
  e.respondWith(fetch(r).then(res=>{if(res.ok){const x=res.clone();caches.open(C).then(c=>c.put(r,x))}return res}).catch(()=>caches.match(r).then(x=>x||caches.match("/"))))});`;
 
-export default { async fetch(request, env) {
+// ---- Web Push (prayer-time notifications while the app is closed) ----
+const PUSH_SUBJECT = "https://regay-ramazn.rebar9988.workers.dev";
+let pushTableReady = false;
+async function ensurePushTable(env) {
+  if (pushTableReady) return;
+  await env.DB.batch([
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS push_subs (id TEXT PRIMARY KEY, endpoint TEXT NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL, schedule TEXT NOT NULL, meta TEXT NOT NULL DEFAULT '{}', next_at INTEGER, updated_at INTEGER NOT NULL)"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS push_subs_next ON push_subs(next_at)")
+  ]);
+  pushTableReady = true;
+}
+function vapidJwk(env) { try { const j = JSON.parse(env.VAPID_PRIVATE_JWK || ""); return j && j.d && j.x && j.y ? j : null; } catch (e) { return null; } }
+async function sha256Hex(s) { const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))); return [...d].map(b => b.toString(16).padStart(2, "0")).join(""); }
+const cleanText = (v, max) => typeof v === "string" ? v.replace(/[\u0000-\u001f<>]/g, "").slice(0, max) : "";
+async function handlePush(request, env, url, headers) {
+  if (url.pathname === "/api/push/key") {
+    const jwk = vapidJwk(env); if (!jwk) return Response.json({ error: "Push not configured" }, { status: 503, headers });
+    return Response.json({ key: b64u.encode(vapidPublicKey(jwk)) }, { headers: { ...headers, "cache-control": "public, max-age=3600" } });
+  }
+  if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405, headers: { ...headers, allow: "POST" } });
+  const origin = request.headers.get("origin"); if (origin && origin !== url.origin) return Response.json({ error: "Origin not allowed" }, { status: 403, headers });
+  let body; try { const raw = await request.text(); if (raw.length > 12000) throw Error(); body = JSON.parse(raw); } catch (e) { return Response.json({ error: "Invalid or oversized request" }, { status: 400, headers }); }
+  const endpoint = body?.subscription?.endpoint ?? body?.endpoint;
+  if (typeof endpoint !== "string" || endpoint.length > 1000 || !isAllowedEndpoint(endpoint)) return Response.json({ error: "Invalid push endpoint" }, { status: 400, headers });
+  await ensurePushTable(env);
+  const id = await sha256Hex(endpoint);
+  if (url.pathname === "/api/push/unsubscribe") { await env.DB.prepare("DELETE FROM push_subs WHERE id=?").bind(id).run(); return Response.json({ ok: true }, { headers }); }
+  if (url.pathname !== "/api/push/subscribe") return Response.json({ error: "Not found" }, { status: 404, headers });
+  if (!vapidJwk(env)) return Response.json({ error: "Push not configured" }, { status: 503, headers });
+  const keys = body.subscription?.keys || {};
+  if (typeof keys.p256dh !== "string" || typeof keys.auth !== "string" || keys.p256dh.length > 200 || keys.auth.length > 64) return Response.json({ error: "Invalid subscription keys" }, { status: 400, headers });
+  try { if (b64u.decode(keys.p256dh).length !== 65 || b64u.decode(keys.auth).length < 16) throw Error(); } catch (e) { return Response.json({ error: "Invalid subscription keys" }, { status: 400, headers }); }
+  const now = Date.now(), schedule = cleanSchedule(body.schedule, now);
+  if (!schedule) return Response.json({ error: "Invalid schedule" }, { status: 400, headers });
+  const names = {}; for (const k of PRAYER_KEYS) names[k] = cleanText(body.names?.[k], 40);
+  const meta = JSON.stringify({ names, city: cleanText(body.city, 60) });
+  await env.DB.prepare("INSERT INTO push_subs (id,endpoint,p256dh,auth,schedule,meta,next_at,updated_at) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET endpoint=excluded.endpoint,p256dh=excluded.p256dh,auth=excluded.auth,schedule=excluded.schedule,meta=excluded.meta,next_at=excluded.next_at,updated_at=excluded.updated_at")
+    .bind(id, endpoint, keys.p256dh, keys.auth, JSON.stringify(schedule), meta, nextDue(schedule, now - 1), now).run();
+  return Response.json({ ok: true, scheduled: schedule.length, next: nextDue(schedule, now - 1) }, { headers });
+}
+// Runs every minute: sends each due prayer notification once, then moves next_at forward.
+async function sendDuePushes(env) {
+  const jwk = vapidJwk(env); if (!jwk) return { sent: 0, reason: "no-vapid" };
+  await ensurePushTable(env);
+  const now = Date.now(), { results } = await env.DB.prepare("SELECT * FROM push_subs WHERE next_at IS NOT NULL AND next_at <= ? LIMIT 300").bind(now).all();
+  let sent = 0, gone = 0;
+  await Promise.all((results || []).map(async row => {
+    let schedule = [], meta = {}; try { schedule = JSON.parse(row.schedule); meta = JSON.parse(row.meta || "{}"); } catch (e) {}
+    // Only the latest due entry is sent; entries older than 15 min (missed) are skipped.
+    const due = schedule.filter(e => e[0] <= now && e[0] > now - 15 * 60e3).pop();
+    if (due) {
+      const [t, k] = due, name = meta.names?.[k] || k;
+      const payload = { title: "کاتی نوێژی " + name, body: "کاتی نوێژی " + name + " گەیشت" + (meta.city ? " — " + meta.city : ""), tag: "adhan-" + k + "-" + t, kind: k === "fajr" ? "fajr" : "regular", prayer: k, at: t, url: "/?adhan=" + (k === "fajr" ? "fajr" : "regular") + "&p=" + k };
+      try {
+        const status = await sendPush(row, payload, jwk, PUSH_SUBJECT, { ttl: 900, topic: "adhan-" + k });
+        if (status === 404 || status === 410) { gone++; await env.DB.prepare("DELETE FROM push_subs WHERE id=?").bind(row.id).run(); return; }
+        if (status >= 200 && status < 300) sent++; else console.warn("push status", status);
+      } catch (e) { console.warn("push failed", e && e.message); }
+    }
+    await env.DB.prepare("UPDATE push_subs SET next_at=? WHERE id=?").bind(nextDue(schedule, now), row.id).run();
+  }));
+  return { sent, gone, checked: (results || []).length };
+}
+
+export default { async scheduled(event, env, ctx) { ctx.waitUntil(sendDuePushes(env)); },
+ async fetch(request, env) {
  const url=new URL(request.url),headers={"cache-control":"no-store","x-content-type-options":"nosniff"};
+ if(url.pathname.startsWith("/api/push/")){try{return await handlePush(request,env,url,headers)}catch(e){console.error("push api",e&&e.message);return Response.json({error:"Push service error"},{status:500,headers})}}
  if(url.pathname==="/api/ai"||url.pathname==="/api/chat"){
   if(request.method!=="POST")return new Response("Method Not Allowed",{status:405,headers:{...headers,"allow":"POST"}});
   const origin=request.headers.get("origin");if(origin&&origin!==url.origin)return Response.json({error:"Origin not allowed"},{status:403,headers});

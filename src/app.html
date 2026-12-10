@@ -1269,7 +1269,7 @@ window.__rrRestore=restore();const add=window.addEventListener.bind(window);wind
 
     <!-- Adhan now playing -->
     <div id="adhan-now" class="hidden fixed left-1/2 -translate-x-1/2 z-[91] w-[min(92vw,420px)]" style="bottom:calc(84px + env(safe-area-inset-bottom))" role="status" aria-live="polite">
-        <div class="glass-card rounded-2xl px-4 py-3 flex items-center justify-between gap-3"><div class="min-w-0"><p class="text-[11px] text-gold-300 font-bold">بانگ لێدەدرێت</p><p id="adhan-now-label" class="text-sm font-bold text-white truncate"></p></div><button onclick="stopAdhan()" class="rounded-xl bg-gold-400 text-navy-950 font-bold text-xs px-4 py-2.5 inline-flex items-center gap-1.5 shrink-0"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg><span>وەستاندن</span></button></div>
+        <div class="glass-card rounded-2xl px-4 py-3 flex items-center justify-between gap-3"><div class="min-w-0"><p class="text-[11px] text-gold-300 font-bold">بانگ لێدەدرێت</p><p id="adhan-now-label" class="text-sm font-bold text-white truncate"></p></div><div class="flex items-center gap-2 shrink-0"><button id="adhan-now-play" onclick="playPendingAdhan()" class="hidden rounded-xl bg-gold-400 text-navy-950 font-bold text-xs px-4 py-2.5 inline-flex items-center gap-1.5"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z"/></svg><span>بانگ</span></button><button onclick="stopAdhan()" class="rounded-xl border border-gold-400/40 text-gold-300 font-bold text-xs px-4 py-2.5 inline-flex items-center gap-1.5"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg><span>وەستاندن</span></button></div></div>
     </div>
 
     <!-- Custom Toast Notification -->
@@ -1777,9 +1777,64 @@ function switchTab(tabName) {
             catch (e) { adhanPlaying = false; hideAdhanBar(); showToast('بۆ ڕێگەدان بە دەنگ، جارێک لە ڕێکخستن دوگمەی بانگ تاقی بکەرەوە'); return false; }
         }
         function stopAdhan() { adhanPlaying = false; if (adhanAudio) { adhanAudio.pause(); try { adhanAudio.currentTime = 0; } catch (e) {} } hideAdhanBar(); }
-        function showAdhanBar(label) { const b = document.getElementById('adhan-now'), l = document.getElementById('adhan-now-label'); if (l) l.textContent = label; if (b) b.classList.remove('hidden'); }
+        let adhanPending = null;
+        function showAdhanBar(label, pendingKind) { const b = document.getElementById('adhan-now'), l = document.getElementById('adhan-now-label'), pb = document.getElementById('adhan-now-play'); adhanPending = pendingKind || null; if (pb) pb.classList.toggle('hidden', !adhanPending); if (l) l.textContent = label; if (b) b.classList.remove('hidden'); }
+        function playPendingAdhan() { const k = adhanPending, l = document.getElementById('adhan-now-label'); adhanPending = null; if (k) playAdhan(k, l ? l.textContent : 'بانگ'); }
         function hideAdhanBar() { const b = document.getElementById('adhan-now'); if (b) b.classList.add('hidden'); }
         (function initAdhanVolumeUI() { const v = Math.round(adhanVolume() * 100), r = document.getElementById('adhan-volume'), l = document.getElementById('adhan-volume-label'); if (r) r.value = v; if (l) l.textContent = v + '%'; })();
+
+        // ---- Web Push: prayer notifications even when the app is closed ----
+        const PUSH_STATE_KEY = 'regay_push_state';
+        function pushSupported() { return ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window); }
+        function pushState() { try { return JSON.parse(localStorage.getItem(PUSH_STATE_KEY) || 'null'); } catch (e) { return null; } }
+        function anyAlertOn() { return !!state.alerts && ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].some(k => state.alerts[k]); }
+        function buildPushSchedule(days = 14) {
+            const out = [], tz = getActiveZone(), c = getActiveCityObj(), today = todayKey(), now = Date.now(), ram = isRamadan();
+            for (let d = 0; d < days; d++) {
+                const key = RRPrayer.addDays(today, d);
+                const t = d === 0 ? ensureTimes().today : RRPrayer.computeForZone(c.lat, c.lng, key, tz, state.method, state.asrSchool, ram);
+                ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach(k => { if (state.alerts?.[k] && t[k] != null && t[k] > now - 60000) out.push([Math.round(t[k]), k]); });
+            }
+            return out;
+        }
+        function b64uToBytes(s) { const b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)); return Uint8Array.from(b, ch => ch.charCodeAt(0)); }
+        async function getPushSubscription(create) {
+            if (!pushSupported() || Notification.permission !== 'granted') return null;
+            const reg = await navigator.serviceWorker.ready;
+            let sub = await reg.pushManager.getSubscription();
+            if (!sub && create) {
+                const r = await fetch('/api/push/key', { cache: 'no-store' }); if (!r.ok) return null;
+                const { key } = await r.json();
+                sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToBytes(key) });
+            }
+            return sub;
+        }
+        let pushSyncTimer = null;
+        function schedulePushSync(force) { clearTimeout(pushSyncTimer); pushSyncTimer = setTimeout(() => syncPush(force).catch(e => console.warn('push sync', e)), force ? 0 : 1500); }
+        async function syncPush(force) {
+            if (!pushSupported()) return false;
+            if (!anyAlertOn()) {
+                const sub = await getPushSubscription(false);
+                if (sub) { try { await fetch('/api/push/unsubscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }) }); } catch (e) {} try { await sub.unsubscribe(); } catch (e) {} }
+                localStorage.removeItem(PUSH_STATE_KEY); return false;
+            }
+            const sub = await getPushSubscription(true); if (!sub) { localStorage.removeItem(PUSH_STATE_KEY); return false; }
+            const schedule = buildPushSchedule(), sig = sub.endpoint + '|' + JSON.stringify(schedule.slice(0, 15)) + '|' + schedule.length;
+            const prev = pushState();
+            if (!force && prev && prev.sig === sig && Date.now() - prev.at < 12 * 3600e3) return true;
+            const names = {}; ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach(k => { names[k] = PRAYER_NAMES[k]; });
+            const res = await fetch('/api/push/subscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ subscription: sub.toJSON(), schedule, names, city: getActiveCityObj().name || '' }) });
+            if (!res.ok) { localStorage.removeItem(PUSH_STATE_KEY); return false; }
+            localStorage.setItem(PUSH_STATE_KEY, JSON.stringify({ sig, at: Date.now() })); return true;
+        }
+        function pushActive() { return !!pushState(); }
+        // Opened from a prayer notification: play the adhan (falls back to a Play button if the browser blocks audio).
+        async function handleAdhanRequest(kind, prayer) {
+            const label = 'بانگی ' + (PRAYER_NAMES[prayer] || '');
+            const ok = await playAdhan(kind === 'fajr' ? 'fajr' : 'regular', label.trim());
+            if (!ok) showAdhanBar(label.trim(), kind === 'fajr' ? 'fajr' : 'regular');
+        }
+        if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'adhan') handleAdhanRequest(e.data.kind, e.data.prayer); });
 
         function notificationsAllowed() { return ('Notification' in window) && Notification.permission === 'granted'; }
         async function toggleAdhanAlert(key) {
@@ -1796,7 +1851,10 @@ function switchTab(tabName) {
             } else state.alerts[key] = false;
             localStorage.setItem(STORAGE_KEYS.ALERTS, JSON.stringify(state.alerts));
             renderPrayerList();
-            showToast(state.alerts[key] ? 'ئاگادارکردنەوەی ' + PRAYER_NAMES[key] + ' چالاک کرا (کاتێک ئەپەکە کراوەیە)' : 'ئاگادارکردنەوەی ' + PRAYER_NAMES[key] + ' ناچالاک کرا');
+            let pushOk = false; try { pushOk = await syncPush(true); } catch (e) { console.warn('push', e); }
+            if (!state.alerts[key]) showToast('ئاگادارکردنەوەی ' + PRAYER_NAMES[key] + ' ناچالاک کرا');
+            else if (pushOk) showToast('ئاگادارکردنەوەی ' + PRAYER_NAMES[key] + ' چالاک کرا — تەنانەت کاتێک ئەپەکە داخراوە');
+            else showToast('ئاگادارکردنەوەی ' + PRAYER_NAMES[key] + ' چالاک کرا (کاتێک ئەپەکە کراوەیە). لە iPhone ئەپەکە بخە سەر Home Screen بۆ ئاگادارکردنەوەی داخراو.');
         }
         async function checkPrayerAlerts() {
             if (!state.alerts) return;
@@ -1807,7 +1865,7 @@ function switchTab(tabName) {
                 if (delta >= 0 && delta < 120000 && localStorage.getItem(sentKey) !== '1') {
                     localStorage.setItem(sentKey, '1');
                     playAdhan(key === 'fajr' ? 'fajr' : 'regular', 'بانگی ' + PRAYER_NAMES[key]);
-                    if (notificationsAllowed() && 'serviceWorker' in navigator) { try { const reg = await navigator.serviceWorker.ready; await reg.showNotification('کاتی نوێژی ' + PRAYER_NAMES[key], { body: 'کاتی نوێژی ' + PRAYER_NAMES[key] + ' گەیشت — ' + getActiveCityObj().name, icon: '/brand-logo.webp', badge: '/brand-logo.webp', tag: 'adhan-' + t.day + '-' + key, renotify: true, requireInteraction: true, silent: false, vibrate: [400, 200, 400, 200, 400], data: { url: '/' } }); } catch (e) { console.warn('Prayer notification unavailable', e); } }
+                    if (notificationsAllowed() && 'serviceWorker' in navigator && !pushActive()) { try { const reg = await navigator.serviceWorker.ready; await reg.showNotification('کاتی نوێژی ' + PRAYER_NAMES[key], { body: 'کاتی نوێژی ' + PRAYER_NAMES[key] + ' گەیشت — ' + getActiveCityObj().name, icon: '/brand-logo.webp', badge: '/brand-logo.webp', tag: 'adhan-' + t.day + '-' + key, renotify: true, requireInteraction: true, silent: false, vibrate: [400, 200, 400, 200, 400], data: { url: '/' } }); } catch (e) { console.warn('Prayer notification unavailable', e); } }
                 }
             }
             // Housekeeping: keep only today's "sent" markers.
@@ -1815,6 +1873,7 @@ function switchTab(tabName) {
         }
 
         function renderPrayerList() {
+            if (anyAlertOn() && pushSupported() && typeof Notification !== 'undefined' && Notification.permission === 'granted') schedulePushSync(false);
             const times = getActiveTimes();
             const sEl = document.getElementById('suhoor-time'), iEl = document.getElementById('iftar-time');
             if (sEl) sEl.textContent = times.fajr; if (iEl) iEl.textContent = times.maghrib;
@@ -2673,6 +2732,7 @@ async function importAppBackup(event){const file=event.target.files&&event.targe
             renderTasbih();
             updateAIStatusUI();
             setInterval(checkPrayerAlerts, 15000);
+            try { const q = new URLSearchParams(location.search); if (q.get('adhan')) { const k = q.get('adhan'), pr = q.get('p') || ''; history.replaceState(null, '', location.pathname); setTimeout(() => handleAdhanRequest(k, pr), 400); } } catch (e) {}
             document.addEventListener('visibilitychange', () => { if (!document.hidden) { updateLiveClockAndDate(); updateCountdown(); checkPrayerAlerts(); } });
             window.addEventListener('online', () => fetchLivePrayerTimesForCity());
             document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!document.getElementById('quran-reader')?.classList.contains('hidden')) closeQuranReader(); else { closeCityModal(); closeMonthlyModal(); closeMoreMenu(); } });

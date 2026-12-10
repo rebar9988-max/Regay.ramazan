@@ -29,3 +29,7 @@ bucket_name = "regay-ramazn-assets"
 
 [ai]
 binding = "AI"
+
+# Every minute: send prayer-time Web Push notifications that are due.
+[triggers]
+crons = ["* * * * *"]
