@@ -5,7 +5,7 @@ import fs from 'node:fs';
 const url = (process.env.LIVE_URL || '').replace(/\/$/, '');
 const out = (k, v) => { console.log(`${k}: ${v}`); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `| ${k} | ${v} |\n`); };
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n### Web Push end-to-end — ${url}\n| check | result |\n|---|---|\n`);
-const browser = await chromium.launch({ channel: 'chrome', headless: true });
+const browser = await chromium.launch({ channel: 'chrome', headless: false, args: ['--no-first-run'] });
 const ctx = await browser.newContext(); await ctx.grantPermissions(['notifications'], { origin: url });
 const page = await ctx.newPage(); let ok = false;
 try {

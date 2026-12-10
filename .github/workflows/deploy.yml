@@ -179,7 +179,7 @@ jobs:
           echo "::notice title=LIVE PASS ($(grep -c '✅' smoke-result.md))::${passed}"
           grep '^| ' smoke-result.md | tail -n +3 | grep '❌' | while IFS='|' read -r _ name res info _; do echo "::error title=LIVE FAIL ${name}::${info}"; done || true
       - name: Install Google Chrome (for real Web Push)
-        run: npx playwright install --with-deps chrome
+        run: npx playwright install --with-deps chrome && (command -v xvfb-run || sudo apt-get install -y -qq xvfb)
       - name: Live Web Push end-to-end (FCM → cron → notification)
         timeout-minutes: 6
-        run: node tests/e2e/push-e2e.mjs
+        run: xvfb-run -a node tests/e2e/push-e2e.mjs
