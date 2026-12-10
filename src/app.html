@@ -3510,7 +3510,7 @@ function switchTab(tabName) {
             if(!QB.sensorOn)return;QB.sensorOn=false;
             window.removeEventListener('deviceorientationabsolute',qiblaOnOrientation);
             window.removeEventListener('deviceorientation',qiblaOnOrientation);
-            clearTimeout(QB.sensorTimer);clearTimeout(QB.staleTimer);
+            clearTimeout(QB.sensorTimer);clearTimeout(QB.staleTimer);clearTimeout(QB.frameFallback);
             if(QB.frame)cancelAnimationFrame(QB.frame);QB.frame=0;
         }
         // iOS 13+: motion access needs DeviceOrientationEvent.requestPermission() inside a user gesture. It is called
@@ -3562,7 +3562,11 @@ function switchTab(tabName) {
             const decl=Number.isFinite(QB.declination)?QB.declination:0;
             QB.smoother.push(RRQibla.norm360(r.heading+decl),Number.isFinite(ev.timeStamp)&&ev.timeStamp>0?ev.timeStamp:performance.now());
             clearTimeout(QB.staleTimer);QB.staleTimer=setTimeout(()=>{if(QB.active&&!document.hidden){qiblaSetText('qibla-compass-quality','چاوەڕوانی سیگناڵی کۆمپاس...');}},3000);
-            if(!QB.frame&&!document.hidden)QB.frame=requestAnimationFrame(qiblaFrame);
+            if(!QB.frame&&!document.hidden){
+                QB.frame=requestAnimationFrame(qiblaFrame);
+                // Fallback when the browser throttles animation frames (busy page, power saving): still update within ~120 ms.
+                clearTimeout(QB.frameFallback);QB.frameFallback=setTimeout(()=>{if(QB.frame){cancelAnimationFrame(QB.frame);qiblaFrame();}},120);
+            }
         }
         function qiblaQualityLabel(){
             const q=RRQibla.compassQuality(QB.lastAcc,QB.smoother?QB.smoother.spread():null);
