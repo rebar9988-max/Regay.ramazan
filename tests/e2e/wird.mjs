@@ -1,13 +1,14 @@
 // End-to-end test of the Wird & Adhkar section (Kurdish and Arabic), on a phone viewport.
 // Usage: BASE_URL=https://... node tests/e2e/wird.mjs   (or BASE_URL=http://127.0.0.1:8080/app.html for a local build)
 // Optional: SHOTS_DIR=dir saves screenshots.
-import { chromium, devices } from 'playwright';
+import { chromium, webkit, devices } from 'playwright';
 import fs from 'node:fs';
 const url = process.env.BASE_URL.replace(/\/$/, '').replace(/^(https?:\/\/[^/]+)$/, '$1/');
 const shots = process.env.SHOTS_DIR || '';
 if (shots) fs.mkdirSync(shots, { recursive: true });
 const results = []; const ok = (name, pass, info = '') => { results.push({ name, pass: !!pass, info: String(info).slice(0, 300) }); };
-const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+const engine = process.env.ENGINE === 'webkit' ? webkit : chromium;
+const browser = await engine.launch(process.env.CHROME_PATH && engine === chromium ? { executablePath: process.env.CHROME_PATH } : {});
 const ctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'ckb', timezoneId: 'Europe/Berlin' });
 const page = await ctx.newPage(); const errors = [];
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));
@@ -123,7 +124,7 @@ try {
   await tap('#rr-wird [data-rw="font"][data-d="-2"]');
   ok('no horizontal overflow', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   ok('tap targets ≥ 44px', await page.evaluate(() => [...document.querySelectorAll('#rr-wird .rw-iconbtn, #rr-wird .rw-actions button, #rr-wird .rw-tap')].every(b => { const r = b.getBoundingClientRect(); return r.height >= 44 && r.width >= 44; })));
-} catch (e) { ok('run', false, e.stack || e.message); await shot('zz-failure').catch(() => {}); ok('diagnostics', false, JSON.stringify(await page.evaluate(() => ({ tab: typeof state !== 'undefined' && state.activeTab, hidden: document.getElementById('section-adhkar')?.className, view: window.RRWird && RRWird.state(), overlay: [...document.querySelectorAll('.rr-sheet:not(.hidden),[role=dialog]:not(.hidden)')].map(x => x.id) }))).catch(() => '')); }
+} catch (e) { ok('run', false, e.stack || e.message); await shot('zz-failure').catch(() => {}); const diag = await page.evaluate(() => ({ tab: typeof state !== 'undefined' && state.activeTab, view: window.RRWird && RRWird.state(), overlay: [...document.querySelectorAll('.rr-sheet:not(.hidden)')].map(x => x.id) })).catch(() => null); ok('diagnostics', false, JSON.stringify(diag)); }
 ok('no console errors', !errors.length, errors.join(' | '));
 await browser.close();
 const fail = results.filter(r => !r.pass);
