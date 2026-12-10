@@ -52,7 +52,7 @@ try {
   ok('continue reading bookmark', /ئایەتی 2/.test(await page.textContent('#continue-reading-text')));
   // Drawer + every item, favorites, about, share, theme, tasbih
   await page.click('.rr-drawer-btn');
-  ok('drawer opens with 6 items + theme switch', await page.evaluate(() => !document.getElementById('rr-drawer').classList.contains('hidden') && document.querySelectorAll('.rr-drawer-item').length === 6 && !!document.getElementById('theme-switch')));
+  ok('drawer opens with 6 items', await page.evaluate(() => !document.getElementById('rr-drawer').classList.contains('hidden') && document.querySelectorAll('.rr-drawer-item').length === 6));
   await page.click('.rr-drawer-item[data-drawer="settings"]');
   ok('drawer → settings', await page.evaluate(() => state.activeTab === 'settings' && document.getElementById('rr-drawer').classList.contains('hidden')));
   await page.click('.rr-drawer-btn'); await page.click('.rr-drawer-item[data-drawer="notif"]'); await page.waitForTimeout(150);
@@ -72,11 +72,8 @@ try {
   await page.evaluate(() => Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }));
   await page.click('.rr-drawer-btn'); await page.click('.rr-drawer-item[data-drawer="share"]'); await page.waitForTimeout(300);
   ok('share (fallback shows real link)', (await page.textContent('#toast-message')).includes(new URL(base).host), await page.textContent('#toast-message'));
-  await page.click('.rr-drawer-btn'); await page.click('#theme-switch');
   await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => typeof state !== 'undefined');
-  ok('theme switch persists (dark after reload)', await page.evaluate(() => !document.documentElement.classList.contains('rr-light') && localStorage.getItem('regay_ramazan_theme') === 'dark'));
-  await page.evaluate(() => toggleTheme());
-  ok('light sage theme restored', await page.evaluate(() => document.documentElement.classList.contains('rr-light') && getComputedStyle(document.querySelector('header')).backgroundColor === 'rgb(150, 179, 108)'));
+  ok('sage & white identity (light only)', await page.evaluate(() => document.documentElement.classList.contains('rr-light') && !document.getElementById('theme-switch') && getComputedStyle(document.querySelector('header')).backgroundColor === 'rgb(150, 179, 108)' && getComputedStyle(document.body).backgroundColor === 'rgb(243, 245, 240)'));
   const tb = await page.evaluate(() => { switchTab('qibla'); switchSpiritSubTab('tasbih'); state.tasbih.count = 0; incrementTasbih(); incrementTasbih(); incrementTasbih(); const a = state.tasbih.count; undoTasbih(); const b = state.tasbih.count; resetTasbih(); const c = state.tasbih.count; resetTasbih(); return { a, b, c, d: state.tasbih.count, beads: document.querySelectorAll('#tasbih-beads circle').length, today: +document.getElementById('tasbih-today').textContent }; });
   ok('tasbih count/undo/reset-confirm/beads/today', tb.a === 3 && tb.b === 2 && tb.c === 2 && tb.d === 0 && tb.beads >= 33 && tb.today >= 2, JSON.stringify(tb));
   await page.evaluate(() => switchTab('home'));
