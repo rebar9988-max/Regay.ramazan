@@ -95,6 +95,10 @@ jobs:
         env:
           BASE_URL: ${{ steps.upload.outputs.url }}
         run: node tests/e2e/i18n.mjs && ENGINE=webkit node tests/e2e/i18n.mjs && ENGINE=webkit node tests/e2e/wird.mjs
+      - name: Qibla e2e on preview (automatic GPS + compass — Chrome Android + Safari iPhone engines)
+        env:
+          BASE_URL: ${{ steps.upload.outputs.url }}
+        run: node tests/e2e/qibla.mjs && ENGINE=webkit node tests/e2e/qibla.mjs
       - name: Report results as annotations
         if: always()
         run: |
@@ -192,6 +196,10 @@ jobs:
           SHOTS_DIR=i18n-shots-live node tests/e2e/i18n.mjs
           ENGINE=webkit SHOTS_DIR=i18n-shots-live-iphone node tests/e2e/i18n.mjs
           ENGINE=webkit SHOTS_DIR=wird-shots-live-iphone node tests/e2e/wird.mjs
+      - name: Live Qibla e2e (automatic GPS + compass — Chrome Android + Safari iPhone engines)
+        env:
+          BASE_URL: ${{ env.LIVE_URL }}
+        run: node tests/e2e/qibla.mjs && ENGINE=webkit node tests/e2e/qibla.mjs
       - name: Upload Wird screenshots
         if: always()
         uses: actions/upload-artifact@v4
