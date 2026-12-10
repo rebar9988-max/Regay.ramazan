@@ -15,7 +15,8 @@ const local = /^http:\/\/(127\.0\.0\.1|localhost)/.test(url);
 page.on('console', m => { if (m.type() === 'error' && !(local && /Failed to load resource|net::ERR|bad HTTP response code \(404\)/.test(m.text()))) errors.push('console: ' + m.text()); });
 await page.route('**/api/state', r => r.request().method() === 'GET' ? r.continue() : r.fulfill({ json: { ok: true } }));
 const shot = async (n) => { if (shots) await page.screenshot({ path: `${shots}/${n}.png` }); };
-const wird = (fn, arg) => page.evaluate(fn, arg);
+// Some startup work may switch tabs after load; make sure the Wird tab is visible before each tap.
+const tap = async (sel) => { await page.evaluate(() => { if (state.activeTab !== 'adhkar') switchTab('adhkar'); }); await page.click(sel); };
 try {
   await page.goto(url, { waitUntil: 'load' });
   await page.waitForFunction(() => window.RRWird && window.RR_WIRD && document.querySelector('#rr-wird .rw-cat'), null, { timeout: 15000 });
@@ -29,49 +30,49 @@ try {
   // Every category opens; every item opens with Arabic text, a counter and (Kurdish) translation + source
   let bad = [];
   for (const c of ['m', 'e', 'p', 'n', 'w', 't', 's', 'd']) {
-    await page.click(`#rr-wird .rw-cat[data-c="${c}"]`);
+    await tap(`#rr-wird .rw-cat[data-c="${c}"]`);
     const n = await page.$$eval('#rr-wird .rw-item', e => e.length);
     if (n !== D.by[c].length) bad.push(c + ':count ' + n);
     for (const id of D.by[c]) {
-      await page.click(`#rr-wird .rw-item[data-id="${id}"]`);
+      await tap(`#rr-wird .rw-item[data-id="${id}"]`);
       const r = await page.evaluate(() => ({ ar: (document.querySelector('#rr-wird .rw-ar')?.textContent || '').trim().length, tap: !!document.querySelector('#rr-wird [data-rw="tap"]'), ku: (document.querySelector('#rr-wird .rw-ku')?.textContent || '').trim().length, src: !!document.querySelector('#rr-wird .rw-src'), lang: document.querySelector('#rr-wird .rw-ar')?.getAttribute('lang') }));
       if (!(r.ar > 5 && r.tap && r.ku > 10 && r.src && r.lang === 'ar')) bad.push(id + JSON.stringify(r));
-      await page.click('#rr-wird .rw-top [data-rw="cat"]');
+      await tap('#rr-wird .rw-top [data-rw="cat"]');
     }
-    await page.click('#rr-wird [data-rw="home"]');
+    await tap('#rr-wird [data-rw="home"]');
   }
   ok(`all ${D.n} items open with Arabic + Kurdish + source + counter`, !bad.length, bad.join(' | '));
   // Counter, progress, auto-advance, persistence
   await page.evaluate(() => RRWird.openItem('m_bismillah'));
   await shot('02-item-ku');
-  for (let i = 0; i < 2; i++) await page.click('#rr-wird [data-rw="tap"]');
+  for (let i = 0; i < 2; i++) await tap('#rr-wird [data-rw="tap"]');
   const mid = await page.evaluate(() => ({ n: document.querySelector('#rr-wird .rw-tap small').textContent, s: JSON.parse(localStorage.getItem('regay_ramazan_wird_counts')).m_bismillah }));
   ok('counter counts and saves', /2 \/ 3/.test(mid.n) && mid.s === 2, JSON.stringify(mid));
-  await page.click('#rr-wird [data-rw="tap"]');
+  await tap('#rr-wird [data-rw="tap"]');
   ok('completes at target', await page.evaluate(() => document.querySelector('#rr-wird .rw-tap').classList.contains('is-done')));
   await page.waitForTimeout(900);
   const adv = await page.evaluate(() => RRWird.state());
   ok('last item stays after completion', adv.id === 'm_bismillah', JSON.stringify(adv));
-  await page.click('#rr-wird [data-rw="tap"]');
+  await tap('#rr-wird [data-rw="tap"]');
   ok('extra tap after done does not overflow', await page.evaluate(() => JSON.parse(localStorage.getItem('regay_ramazan_wird_counts')).m_bismillah === 3));
   // Prev / next
   await page.evaluate(() => RRWird.openItem('m_sayyid'));
-  await page.click('#rr-wird [data-rw="nav"][data-d="1"]'); const nx = await page.evaluate(() => RRWird.state().id);
-  await page.click('#rr-wird [data-rw="nav"][data-d="-1"]'); const pv = await page.evaluate(() => RRWird.state().id);
+  await tap('#rr-wird [data-rw="nav"][data-d="1"]'); const nx = await page.evaluate(() => RRWird.state().id);
+  await tap('#rr-wird [data-rw="nav"][data-d="-1"]'); const pv = await page.evaluate(() => RRWird.state().id);
   ok('next / previous', nx === 'm_fatir' && pv === 'm_sayyid', nx + ' ' + pv);
   // Auto-advance (non-last item with target 1)
-  await page.click('#rr-wird [data-rw="tap"]'); await page.waitForTimeout(900);
+  await tap('#rr-wird [data-rw="tap"]'); await page.waitForTimeout(900);
   ok('auto-advance', await page.evaluate(() => RRWird.state().id) === 'm_fatir');
   // Reset item (two-step)
   await page.evaluate(() => RRWird.openItem('m_sayyid'));
-  await page.click('#rr-wird [data-rw="resetitem"]'); const armed = await page.evaluate(() => JSON.parse(localStorage.getItem('regay_ramazan_wird_counts')).m_sayyid);
-  await page.click('#rr-wird [data-rw="resetitem"]'); const after = await page.evaluate(() => JSON.parse(localStorage.getItem('regay_ramazan_wird_counts')).m_sayyid);
+  await tap('#rr-wird [data-rw="resetitem"]'); const armed = await page.evaluate(() => JSON.parse(localStorage.getItem('regay_ramazan_wird_counts')).m_sayyid);
+  await tap('#rr-wird [data-rw="resetitem"]'); const after = await page.evaluate(() => JSON.parse(localStorage.getItem('regay_ramazan_wird_counts')).m_sayyid);
   ok('reset asks for confirmation then resets', armed === 1 && after === undefined, armed + ' ' + after);
   // Favourite
   await page.evaluate(() => RRWird.openItem('d_thabbit'));
-  await page.click('#rr-wird .rw-top [data-rw="fav"]');
+  await tap('#rr-wird .rw-top [data-rw="fav"]');
   ok('favourite saved', await page.evaluate(() => JSON.parse(localStorage.getItem('regay_ramazan_wird_favs')).includes('d_thabbit')));
-  await page.evaluate(() => { RRWird.home(); }); await page.click('#rr-wird .rw-cat[data-c="x"]');
+  await page.evaluate(() => { RRWird.home(); }); await tap('#rr-wird .rw-cat[data-c="x"]');
   ok('favourite listed in special wirds', await page.$('#rr-wird .rw-item[data-id="d_thabbit"]') !== null);
   await page.evaluate(() => openFavorites());
   ok('favourite listed in favourites sheet', await page.evaluate(() => !!document.querySelector('#fav-list [data-wid="d_thabbit"]')));
@@ -79,19 +80,19 @@ try {
   ok('favourite reopens exact dhikr', await page.evaluate(() => RRWird.state().id === 'd_thabbit' && state.activeTab === 'adhkar'));
   // Custom wird
   await page.evaluate(() => RRWird.openCat('x'));
-  await page.fill('#rw-add-input', 'لا إله إلا الله'); await page.click('#rr-wird [data-rw="addcustom"]');
+  await page.fill('#rw-add-input', 'لا إله إلا الله'); await tap('#rr-wird [data-rw="addcustom"]');
   const cid = await page.evaluate(() => [...document.querySelectorAll('#rr-wird .rw-item')].map(b => b.dataset.id).find(i => i.startsWith('x_')));
-  await page.click(`#rr-wird .rw-item[data-id="${cid}"]`); await page.click('#rr-wird [data-rw="ctarget"][data-v="100"]');
+  await tap(`#rr-wird .rw-item[data-id="${cid}"]`); await tap('#rr-wird [data-rw="ctarget"][data-v="100"]');
   ok('custom dhikr with target', await page.evaluate(() => /\/ 100/.test(document.querySelector('#rr-wird .rw-tap small').textContent)));
   await shot('03-special');
   // Persistence across reload
-  await page.evaluate(() => RRWird.openItem('e_bismillah')); await page.click('#rr-wird [data-rw="tap"]');
+  await page.evaluate(() => RRWird.openItem('e_bismillah')); await tap('#rr-wird [data-rw="tap"]');
   await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => window.RRWird && document.querySelector('#rr-wird .rw-cont'), null, { timeout: 15000 });
   const pers = await page.evaluate(() => ({ cont: document.querySelector('#rr-wird .rw-cont').dataset.id, c: JSON.parse(localStorage.getItem('regay_ramazan_wird_counts')).e_bismillah, f: JSON.parse(localStorage.getItem('regay_ramazan_wird_favs')) }));
   ok('progress, last position and favourites survive restart', pers.cont === 'e_bismillah' && pers.c === 1 && pers.f.includes('d_thabbit'), JSON.stringify(pers));
   // Arabic
   await page.evaluate(() => { switchTab('adhkar'); RRWird.home(); });
-  await page.click('#rr-wird [data-rw="lang"][data-l="ar"]');
+  await tap('#rr-wird [data-rw="lang"][data-l="ar"]');
   const ar = await page.evaluate(() => ({ t: document.querySelector('#rr-wird .rw-h').textContent, cats: [...document.querySelectorAll('#rr-wird .rw-cat b')].map(b => b.textContent), lang: document.getElementById('rr-wird').lang, nav: document.querySelector('[data-i18n="nav_adhkar"]').textContent, st: state.lang }));
   ok('Arabic UI', ar.t === 'الأوراد والأذكار' && ar.cats[0] === 'أذكار الصباح' && ar.cats.length === 9 && ar.lang === 'ar' && ar.nav === 'الأوراد والأذكار' && ar.st === 'ar', JSON.stringify(ar));
   await shot('04-home-ar');
@@ -101,15 +102,15 @@ try {
   await shot('05-item-ar');
   await page.evaluate(() => RRWird.openItem('n_baqara'));
   ok('Arabic Quran item shows ayat', await page.evaluate(() => document.querySelectorAll('#rr-wird .rw-q').length === 1 && document.querySelector('#rr-wird .rw-q').textContent.includes(RR_WIRD.q['2:285-286'].ayat[0][1])));
-  await page.click('#rr-wird [data-rw="lang"][data-l="ckb"]');
+  await tap('#rr-wird [data-rw="lang"][data-l="ckb"]');
   ok('back to Kurdish', await page.evaluate(() => document.querySelector('#rr-wird [data-rw="copy"] span').textContent === 'کۆپی' && !!document.querySelector('#rr-wird .rw-ku')));
   // Home shortcut and font size
   await page.evaluate(() => { switchTab('home'); switchTab('adhkar'); switchAdhkarTab('evening'); });
   ok('old shortcuts open Wird categories', await page.evaluate(() => RRWird.state().v === 'list' && RRWird.state().c === 'e'));
   await page.evaluate(() => RRWird.openItem('e_kursi')); const f0 = await page.evaluate(() => parseFloat(document.querySelector('#rr-wird .rw-ar').style.fontSize));
-  await page.click('#rr-wird [data-rw="font"][data-d="2"]'); const f1 = await page.evaluate(() => parseFloat(document.querySelector('#rr-wird .rw-ar').style.fontSize));
+  await tap('#rr-wird [data-rw="font"][data-d="2"]'); const f1 = await page.evaluate(() => parseFloat(document.querySelector('#rr-wird .rw-ar').style.fontSize));
   ok('font size control', f1 === f0 + 2, f0 + '→' + f1);
-  await page.click('#rr-wird [data-rw="font"][data-d="-2"]');
+  await tap('#rr-wird [data-rw="font"][data-d="-2"]');
   ok('no horizontal overflow', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   ok('tap targets ≥ 44px', await page.evaluate(() => [...document.querySelectorAll('#rr-wird .rw-iconbtn, #rr-wird .rw-actions button, #rr-wird .rw-tap')].every(b => { const r = b.getBoundingClientRect(); return r.height >= 44 && r.width >= 44; })));
 } catch (e) { ok('run', false, e.stack || e.message); }
