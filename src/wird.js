@@ -9,22 +9,25 @@
 
   const K = { counts: "regay_ramazan_wird_counts", favs: "regay_ramazan_wird_favs", last: "regay_ramazan_wird_last", font: "regay_ramazan_wird_font", ctarget: "regay_ramazan_wird_custom_targets" };
   const CATS = [
-    { c: "m", ku: "وێردی بەیانی", ar: "أذكار الصباح", i: '<path d="M3 18h18M5 14a7 7 0 0 1 14 0"/><path d="M12 3v3M4.2 7.2l2 2M19.8 7.2l-2 2"/>' },
-    { c: "e", ku: "وێردی ئێوارە", ar: "أذكار المساء", i: '<path d="M3 18h18M5 14a7 7 0 0 1 14 0"/><path d="M12 9v-6m-3 3 3 3 3-3"/>' },
-    { c: "p", ku: "ئەذکاری دوای نوێژ", ar: "أذكار بعد الصلاة", i: '<path d="M4 20h16M6 20V10l6-5 6 5v10"/><path d="M10 20v-5h4v5"/>' },
-    { c: "n", ku: "ئەذکاری پێش خەوتن", ar: "أذكار النوم", i: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>' },
-    { c: "w", ku: "ئەذکاری کاتی بەیانی و خەبەربوون", ar: "أذكار الاستيقاظ", i: '<circle cx="12" cy="13" r="7"/><path d="M12 9v4l2.5 2M5 4 2.5 6.5M19 4l2.5 2.5"/>' },
-    { c: "t", ku: "تەسبیح و ئیستغفار", ar: "التسبيح والاستغفار", i: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="4" r="1.6"/><circle cx="20" cy="12" r="1.6"/><circle cx="12" cy="20" r="1.6"/><circle cx="4" cy="12" r="1.6"/>' },
-    { c: "s", ku: "سەڵەوات لەسەر پێغەمبەر ﷺ", ar: "الصلاة على النبي ﷺ", i: '<path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/>' },
-    { c: "d", ku: "دوعاکانی ڕۆژانە", ar: "الأدعية اليومية", i: '<path d="M7 11V6a2 2 0 0 1 4 0v5m0-1V5a2 2 0 0 1 4 0v6m0-2a2 2 0 0 1 4 0v4a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3.5L3 14a2 2 0 0 1 3.4-2L7 13"/>' },
-    { c: "x", ku: "وێردە تایبەتەکان", ar: "الأوراد الخاصة", i: '<path d="M6 3h12v18l-6-4-6 4z"/>' },
+    { c: "m", ku: "وێردی بەیانی", kmr: "وێردێ سپێدێ", ar: "أذكار الصباح", i: '<path d="M3 18h18M5 14a7 7 0 0 1 14 0"/><path d="M12 3v3M4.2 7.2l2 2M19.8 7.2l-2 2"/>' },
+    { c: "e", ku: "وێردی ئێوارە", kmr: "وێردێ ئێڤاری", ar: "أذكار المساء", i: '<path d="M3 18h18M5 14a7 7 0 0 1 14 0"/><path d="M12 9v-6m-3 3 3 3 3-3"/>' },
+    { c: "p", ku: "ئەذکاری دوای نوێژ", kmr: "زکرێن پشتی نڤێژێ", ar: "أذكار بعد الصلاة", i: '<path d="M4 20h16M6 20V10l6-5 6 5v10"/><path d="M10 20v-5h4v5"/>' },
+    { c: "n", ku: "ئەذکاری پێش خەوتن", kmr: "زکرێن بەری نڤستنێ", ar: "أذكار النوم", i: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>' },
+    { c: "w", ku: "ئەذکاری کاتی بەیانی و خەبەربوون", kmr: "زکرێن سپێدێ و هشیاربوونێ", ar: "أذكار الاستيقاظ", i: '<circle cx="12" cy="13" r="7"/><path d="M12 9v4l2.5 2M5 4 2.5 6.5M19 4l2.5 2.5"/>' },
+    { c: "t", ku: "تەسبیح و ئیستغفار", kmr: "تەسبیح و ئیستغفار", ar: "التسبيح والاستغفار", i: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="4" r="1.6"/><circle cx="20" cy="12" r="1.6"/><circle cx="12" cy="20" r="1.6"/><circle cx="4" cy="12" r="1.6"/>' },
+    { c: "s", ku: "سەڵەوات لەسەر پێغەمبەر ﷺ", kmr: "سەلەوات ل سەر پێغەمبەری ﷺ", ar: "الصلاة على النبي ﷺ", i: '<path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/>' },
+    { c: "d", ku: "دوعاکانی ڕۆژانە", kmr: "دوعایێن ڕۆژانە", ar: "الأدعية اليومية", i: '<path d="M7 11V6a2 2 0 0 1 4 0v5m0-1V5a2 2 0 0 1 4 0v6m0-2a2 2 0 0 1 4 0v4a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3.5L3 14a2 2 0 0 1 3.4-2L7 13"/>' },
+    { c: "x", ku: "وێردە تایبەتەکان", kmr: "وێردێن تایبەت", ar: "الأوراد الخاصة", i: '<path d="M6 3h12v18l-6-4-6 4z"/>' },
   ];
   const T = {
-    ku: { title: "وێرد و ئەذکارەکان", sub: "زیکر و دوعای سەحیح، بە دەقی عەرەبی و وەرگێڕانی کوردی", cont: "بەردەوامبوون", items: "زیکر", done: "تەواو", back: "گەڕانەوە", prev: "پێشوو", next: "دواتر", reset: "سەرلەنوێ", resetQ: "دڵنیایت؟ دووبارە دابگرە", fav: "دڵخواز", unfav: "لابردن لە دڵخواز", copy: "کۆپی", share: "هاوبەشکردن", copied: "کۆپی کرا", tap: "بۆ ژماردن دەست لێبدە", tr: "وەرگێڕان و ڕوونکردنەوە", src: "سەرچاوە", grade: "پلە", quran: "قورئانی پیرۆز", favAdded: "خرایە دڵخوازەکان", favRemoved: "لە دڵخوازەکان لابرا", catDone: "ئەم بەشە تەواو بوو", allDoneItem: "تەواو بوو", favs: "دڵخوازەکانی وێرد", custom: "زیکرە تایبەتەکانی خۆت", addPh: "زیکرێکی تایبەت بنووسە...", add: "زیادکردن", remove: "سڕینەوە", emptyX: "هێشتا هیچت لێرە نییە. لە هەر زیکرێکدا دوگمەی «دڵخواز» دابگرە، یان زیکرێکی تایبەت زیاد بکە.", target: "ژمارەی ئامانج", times: "جار", tasbih: "کردنەوەی تەسبیح", font: "قەبارەی نووسین", custNote: "ئەم زیکرەت خۆت زیادت کردووە", srcNote: "سەرچاوەکان: HadeethEnc.com (وەرگێڕانی کوردی v" + W.src.he.version + ")، دەقی قورئان Tanzil، وەرگێڕانی قورئان QuranEnc (bamoki v1.1.1)، حصن المسلم. هیچ دەقێک دەستکاری نەکراوە.", virtue: "فەرموودەی پەیوەندیدار", lang: "زمان", of: "لە" },
-    ar: { title: "الأوراد والأذكار", sub: "أذكار وأدعية صحيحة بنصها العربي", cont: "متابعة", items: "ذكر", done: "تم", back: "رجوع", prev: "السابق", next: "التالي", reset: "إعادة", resetQ: "متأكد؟ اضغط مرة أخرى", fav: "المفضلة", unfav: "إزالة من المفضلة", copy: "نسخ", share: "مشاركة", copied: "تم النسخ", tap: "اضغط للعد", tr: "الحديث", src: "المصدر", grade: "الدرجة", quran: "القرآن الكريم", favAdded: "أضيف إلى المفضلة", favRemoved: "أزيل من المفضلة", catDone: "اكتمل هذا القسم", allDoneItem: "اكتمل", favs: "أوراد المفضلة", custom: "أذكارك الخاصة", addPh: "اكتب ذكرا خاصا...", add: "إضافة", remove: "حذف", emptyX: "لا يوجد شيء هنا بعد. اضغط «المفضلة» في أي ذكر، أو أضف ذكرا خاصا.", target: "العدد المطلوب", times: "مرة", tasbih: "فتح المسبحة", font: "حجم الخط", custNote: "ذكر أضفته بنفسك", srcNote: "المصادر: موسوعة الأحاديث المترجمة HadeethEnc.com (الإصدار الكردي " + W.src.he.version + ")، نص المصحف من Tanzil، الترجمة الكردية للقرآن من QuranEnc، حصن المسلم. دون أي تعديل على النصوص.", virtue: "الحديث المتعلق", lang: "اللغة", of: "من" },
+    ku: { title: "وێرد و ئەذکارەکان", sub: "زیکر و دوعای سەحیح، بە دەقی عەرەبی و وەرگێڕانی کوردی", cont: "بەردەوامبوون", items: "زیکر", done: "تەواو", back: "گەڕانەوە", prev: "پێشوو", next: "دواتر", reset: "سەرلەنوێ", resetQ: "دڵنیایت؟ دووبارە دابگرە", fav: "دڵخواز", unfav: "لابردن لە دڵخواز", copy: "کۆپی", share: "هاوبەشکردن", copied: "کۆپی کرا", tap: "بۆ ژماردن دەست لێبدە", tr: "وەرگێڕان و ڕوونکردنەوە", src: "سەرچاوە", grade: "پلە", quran: "قورئانی پیرۆز", favAdded: "خرایە دڵخوازەکان", favRemoved: "لە دڵخوازەکان لابرا", catDone: "ئەم بەشە تەواو بوو", allDoneItem: "تەواو بوو", favs: "دڵخوازەکانی وێرد", custom: "زیکرە تایبەتەکانی خۆت", addPh: "زیکرێکی تایبەت بنووسە...", add: "زیادکردن", remove: "سڕینەوە", emptyX: "هێشتا هیچت لێرە نییە. لە هەر زیکرێکدا دوگمەی «دڵخواز» دابگرە، یان زیکرێکی تایبەت زیاد بکە.", target: "ژمارەی ئامانج", times: "جار", tasbih: "کردنەوەی تەسبیح", font: "قەبارەی نووسین", custNote: "ئەم زیکرەت خۆت زیادت کردووە", srcNote: "سەرچاوەکان: HadeethEnc.com (وەرگێڕانی کوردی v" + W.src.he.version + ")، دەقی قورئان Tanzil، وەرگێڕانی قورئان QuranEnc (bamoki v1.1.1)، حصن المسلم. هیچ دەقێک دەستکاری نەکراوە.", virtue: "فەرموودەی پەیوەندیدار", lang: "زمان", of: "لە", kun: "وەرگێڕانێکی کوردیی پەسەندکراو بۆ ئەم زیکرە بەردەست نییە؛ تەنها دەقی عەرەبی و سەرچاوەکەی نیشان دەدرێت.", edit: "دەستکاری", save: "پاشەکەوت", cancel: "پاشگەزبوونەوە", tyQ: "ئایەتی قورئان", tyH: "فەرموودەی پێغەمبەر ﷺ", tyN: "لە حصن المسلم", tyC: "زیکری تایبەتی خۆت" },
+    kmr: { title: "وێرد و زکر", sub: "زکر و دوعایێن دروست، ب دەقێ عەرەبی و وەرگێڕانا کوردی", cont: "بەردەوامبوون", items: "زکر", done: "تەمام", back: "زڤڕین", prev: "یێ بەری", next: "یێ پاشتر", reset: "ژنوی", resetQ: "تو پشتڕاستی؟ دووبارە دابگرە", fav: "دلخواز", unfav: "ڕاکرن ژ دلخوازان", copy: "کۆپی", share: "پارڤەکرن", copied: "هاتە کۆپیکرن", tap: "بۆ هژمارتنێ دەستێ خۆ لێ بدە", tr: "وەرگێڕان و ڕوونکرن", src: "ژێدەر", grade: "پلە", quran: "قورئانا پیرۆز", favAdded: "هاتە زێدەکرن بۆ دلخوازان", favRemoved: "ژ دلخوازان هاتە ڕاکرن", catDone: "ئەڤ پشکە تەمام بوو", allDoneItem: "تەمام بوو", favs: "دلخوازێن وێردی", custom: "زکرێن تە یێن تایبەت", addPh: "زکرەکێ تایبەت بنڤیسە...", add: "زێدەکرن", remove: "ژێبرن", emptyX: "هێشتا چ ل ڤێرە نینن. ل هەر زکرەکێ دوگمێ «دلخواز» دابگرە، یان زکرەکێ تایبەت زێدە بکە.", target: "ژمارا ئارمانج", times: "جار", tasbih: "ڤەکرنا تەسبیحێ", font: "مەزناهیا نڤیسینێ", custNote: "تە ب خۆ ئەڤ زکرە زێدە کریە", srcNote: "ژێدەر: HadeethEnc.com (وەرگێڕانا کوردی v" + W.src.he.version + ")، دەقێ قورئانێ Tanzil، وەرگێڕانا قورئانێ QuranEnc (bamoki v1.1.1)، حصن المسلم. چ دەق نەهاتینە دەستکاریکرن. وەرگێڕانێن کوردی ب سۆرانی نە.", virtue: "فەرموودا گرێدای", lang: "زمان", of: "ژ", kun: "وەرگێڕانەکا کوردی یا پەسندکری بۆ ڤی زکری بەردەست نینە؛ بتنێ دەقێ عەرەبی و ژێدەرێ وی دهێنە نیشاندان.", edit: "دەستکاری", save: "پاشەکەفتکرن", cancel: "هەلوەشاندن", tyQ: "ئایەتێن قورئانێ", tyH: "فەرموودا پێغەمبەری ﷺ", tyN: "ژ حصن المسلم", tyC: "زکرێ تە یێ تایبەت" },
+    ar: { title: "الأوراد والأذكار", sub: "أذكار وأدعية صحيحة بنصها العربي", cont: "متابعة", items: "ذكر", done: "تم", back: "رجوع", prev: "السابق", next: "التالي", reset: "إعادة", resetQ: "متأكد؟ اضغط مرة أخرى", fav: "المفضلة", unfav: "إزالة من المفضلة", copy: "نسخ", share: "مشاركة", copied: "تم النسخ", tap: "اضغط للعد", tr: "الحديث", src: "المصدر", grade: "الدرجة", quran: "القرآن الكريم", favAdded: "أضيف إلى المفضلة", favRemoved: "أزيل من المفضلة", catDone: "اكتمل هذا القسم", allDoneItem: "اكتمل", favs: "أوراد المفضلة", custom: "أذكارك الخاصة", addPh: "اكتب ذكرا خاصا...", add: "إضافة", remove: "حذف", emptyX: "لا يوجد شيء هنا بعد. اضغط «المفضلة» في أي ذكر، أو أضف ذكرا خاصا.", target: "العدد المطلوب", times: "مرة", tasbih: "فتح المسبحة", font: "حجم الخط", custNote: "ذكر أضفته بنفسك", srcNote: "المصادر: موسوعة الأحاديث المترجمة HadeethEnc.com (الإصدار الكردي " + W.src.he.version + ")، نص المصحف من Tanzil، الترجمة الكردية للقرآن من QuranEnc، حصن المسلم. دون أي تعديل على النصوص.", virtue: "الحديث المتعلق", lang: "اللغة", of: "من", kun: "", edit: "تعديل", save: "حفظ", cancel: "إلغاء", tyQ: "آيات قرآنية", tyH: "حديث نبوي", tyN: "من حصن المسلم", tyC: "ذكر خاص أضفته" },
   };
+  // L(): content language (verified Kurdish Sorani or Arabic). UL(): interface language (Sorani, Badini or Arabic).
   const L = () => (typeof state !== "undefined" && state.lang === "ar" ? "ar" : "ku");
-  const t = (k) => T[L()][k];
+  const UL = () => (typeof state !== "undefined" && state.lang === "ar" ? "ar" : typeof state !== "undefined" && state.lang === "kmr" ? "kmr" : "ku");
+  const t = (k) => T[UL()][k];
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const br = (s) => esc(s).replace(/\n+/g, "<br>");
   const svg = (p, cls) => `<svg class="${cls || ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
@@ -54,22 +57,23 @@
   const font = () => Math.min(40, Math.max(18, Number(ls.get(K.font, 26)) || 26));
 
   let view = { v: "home", c: null, id: null };
-  let armed = null;
+  let armed = null, editing = null, lastTap = 0, holdUntil = 0;
   const toast = (m) => { try { showToast(m); } catch (e) {} };
   const vib = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 
-  function catTitle(c) { const x = CATS.find((k) => k.c === c); return x ? x[L()] : ""; }
+  function catTitle(c) { const x = CATS.find((k) => k.c === c); return x ? x[UL()] : ""; }
   function itemTitle(it) { return L() === "ar" ? it.ta : it.tk; }
 
   function langSwitch() {
-    return `<div class="rw-lang" role="group" aria-label="${t("lang")}"><button type="button" data-rw="lang" data-l="ckb" aria-pressed="${L() === "ku"}">کوردی</button><button type="button" data-rw="lang" data-l="ar" aria-pressed="${L() === "ar"}">العربية</button></div>`;
+    const cur = UL();
+    return `<div class="rw-lang" role="group" aria-label="${t("lang")}"><button type="button" data-rw="lang" data-l="ckb" lang="ckb" aria-pressed="${cur === "ku"}">سۆرانی</button><button type="button" data-rw="lang" data-l="kmr" lang="ku" aria-pressed="${cur === "kmr"}">بادینی</button><button type="button" data-rw="lang" data-l="ar" lang="ar" aria-pressed="${cur === "ar"}">العربية</button></div>`;
   }
 
   function renderHome() {
     const last = ls.get(K.last, null); const li = last && get(last.id);
     let h = `<div class="rw-head"><div><h2 class="rw-h">${t("title")}</h2><p class="rw-sub">${t("sub")}</p></div>${langSwitch()}</div>`;
     if (li) h += `<button type="button" class="rw-cont" data-rw="open" data-id="${esc(li.id)}" data-c="${esc(last.c || li.c)}"><span class="rw-ic">${svg(I.next)}</span><span><small>${t("cont")} · ${esc(catTitle(last.c || li.c))}</small><b>${esc(itemTitle(li))}</b></span><em>${cnt(li)}/${li.n}</em></button>`;
-    h += `<div class="rw-grid">` + CATS.map((k) => { const list = itemsOf(k.c); const d = list.filter(isDone).length; const pct = list.length ? Math.round((d / list.length) * 100) : 0; return `<button type="button" class="rw-cat" data-rw="cat" data-c="${k.c}"><span class="rw-ic">${svg(k.i)}</span><b>${esc(k[L()])}</b><small>${list.length} ${t("items")} · ${d}/${list.length} ${t("done")}</small><i class="rw-bar"><i style="width:${pct}%"></i></i></button>`; }).join("") + `</div>`;
+    h += `<div class="rw-grid">` + CATS.map((k) => { const list = itemsOf(k.c); const d = list.filter(isDone).length; const pct = list.length ? Math.round((d / list.length) * 100) : 0; return `<button type="button" class="rw-cat" data-rw="cat" data-c="${k.c}"><span class="rw-ic">${svg(k.i)}</span><b>${esc(k[UL()])}</b><small>${list.length} ${t("items")} · ${d}/${list.length} ${t("done")}</small><i class="rw-bar"><i style="width:${pct}%"></i></i></button>`; }).join("") + `</div>`;
     h += `<button type="button" class="rw-tasbih" data-rw="tasbih">${svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>')}<span>${t("tasbih")}</span></button>`;
     h += `<p class="rw-note">${esc(t("srcNote"))}</p>`;
     return h;
@@ -109,12 +113,15 @@
     const n = cnt(it), pct = it.n ? n / it.n : 0, R = 54, C = 2 * Math.PI * R;
     const fav = favs().includes(it.id);
     let h = `<div class="rw-top"><button type="button" class="rw-iconbtn" data-rw="cat" data-c="${c}" aria-label="${t("back")}">${svg(I.back)}</button><div class="rw-pos"><small>${esc(catTitle(c))}</small><b>${idx + 1} ${t("of")} ${list.length}</b></div>${langSwitch()}${it.custom ? "" : `<button type="button" class="rw-iconbtn rw-fav" data-rw="fav" data-id="${esc(it.id)}" aria-pressed="${fav}" aria-label="${fav ? t("unfav") : t("fav")}">${svg(I.heart)}</button>`}</div>`;
-    h += `<article class="rw-card"><h3 class="rw-title">${esc(itemTitle(it))}</h3>`;
+    const ty = it.custom ? t("tyC") : it.q ? t("tyQ") : it.h ? t("tyH") : t("tyN");
+    h += `<article class="rw-card"><div class="rw-meta"><span class="rw-ty">${esc(ty)}</span><span class="rw-times">${it.n} ${t("times")}</span></div><h3 class="rw-title">${esc(itemTitle(it))}</h3>`;
     h += it.q ? quranHTML(it) : `<p class="rw-ar" lang="ar" dir="rtl" style="font-size:${font()}px">${esc(it.ar)}</p>`;
     h += `<div class="rw-font" role="group" aria-label="${t("font")}"><button type="button" data-rw="font" data-d="-2" aria-label="${t("font")} −">A-</button><button type="button" data-rw="font" data-d="2" aria-label="${t("font")} +">A+</button></div>`;
     // translation / source
-    if (it.custom) h += `<p class="rw-src"><span>${t("custNote")}</span></p><div class="rw-targets" role="group" aria-label="${t("target")}">${[33, 99, 100].map((v) => `<button type="button" data-rw="ctarget" data-v="${v}" aria-pressed="${it.n === v}">${v}</button>`).join("")}</div>`;
+    if (it.custom && editing === it.id) h += `<div class="rw-edit"><label class="sr-only" for="rw-edit-input">${t("edit")}</label><input id="rw-edit-input" type="text" maxlength="200" dir="auto" value="${esc(it.ar)}"><button type="button" data-rw="saveedit">${t("save")}</button><button type="button" data-rw="canceledit" class="rw-sec">${t("cancel")}</button></div>`;
+    if (it.custom) h += `<p class="rw-src"><span>${t("custNote")}</span><button type="button" class="rw-mini" data-rw="edit">${t("edit")}</button></p><div class="rw-targets" role="group" aria-label="${t("target")}">${[33, 99, 100].map((v) => `<button type="button" data-rw="ctarget" data-v="${v}" aria-pressed="${it.n === v}">${v}</button>`).join("")}</div>`;
     else {
+      if (it.kun && L() === "ku") h += `<p class="rw-nok">${esc(t("kun"))}</p>`;
       h += `<details class="rw-det" ${L() === "ku" ? "open" : ""}><summary>${it.q ? (L() === "ku" ? t("tr") : t("src")) : t("tr")}</summary>`;
       if (it.q && L() === "ku") h += quranKu(it) + `<p class="rw-src"><span>Tanzil (CC BY 3.0) · QuranEnc kurdish_bamoki v1.1.1</span></p>`;
       if (it.q && L() === "ar") h += `<p class="rw-src"><span>Tanzil · ${t("quran")}</span></p>`;
@@ -131,10 +138,10 @@
 
   function render() {
     const el = root(); if (!el) return;
-    el.dir = "rtl"; el.lang = L() === "ar" ? "ar" : "ckb";
+    el.dir = "rtl"; el.lang = UL() === "ar" ? "ar" : UL() === "kmr" ? "ku" : "ckb";
     el.innerHTML = view.v === "item" ? renderItem(view.c, view.id) : view.v === "list" ? renderList(view.c) : renderHome();
   }
-  function go(v) { view = v; armed = null; render(); const el = root(); if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: "start" }); }
+  function go(v) { view = v; armed = null; editing = null; render(); const el = root(); if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: "start" }); }
 
   function textOf(it) {
     const ar = it.q ? previewAr(it) : it.ar; let s = itemTitle(it) + "\n\n" + ar;
@@ -164,13 +171,14 @@
     const it = get(view.id); if (!it) return;
     const list = itemsOf(view.c); const idx = list.findIndex((x) => x.id === it.id);
     if (a === "tap") {
+      const now = Date.now(); if (now - lastTap < 90 || now < holdUntil) return; lastTap = now;
       const n = cnt(it); if (n >= it.n) { vib(15); return; }
       setCount(it.id, n + 1); vib(12);
       if (n + 1 >= it.n) {
         vib([30, 40, 30]);
         if (list.filter(isDone).length === list.length) toast(t("catDone"));
         render();
-        if (idx >= 0 && idx < list.length - 1) { const nextId = list[idx + 1].id, cur = view.id; setTimeout(() => { if (view.v === "item" && view.id === cur) go({ v: "item", c: view.c, id: nextId }); }, 700); }
+        if (idx >= 0 && idx < list.length - 1) { const nextId = list[idx + 1].id, cur = view.id; setTimeout(() => { if (view.v === "item" && view.id === cur) { go({ v: "item", c: view.c, id: nextId }); holdUntil = Date.now() + 450; } }, 700); }
         return;
       }
       // light update without re-render jump
@@ -181,6 +189,16 @@
     if (a === "font") { ls.set(K.font, Math.min(40, Math.max(18, font() + Number(b.dataset.d)))); render(); return; }
     if (a === "copy") { copyText(textOf(it)); return; }
     if (a === "share") { const s = textOf(it); if (navigator.share) { navigator.share({ title: itemTitle(it), text: s }).catch((err) => { if (!err || err.name !== "AbortError") copyText(s); }); } else copyText(s); return; }
+    if (a === "edit" && it.custom) { editing = it.id; render(); setTimeout(() => document.getElementById("rw-edit-input")?.focus(), 0); return; }
+    if (a === "canceledit") { editing = null; render(); return; }
+    if (a === "saveedit" && it.custom) {
+      const txt = (document.getElementById("rw-edit-input")?.value || "").replace(/[<>]/g, "").trim();
+      if (!txt) { toast(t("addPh")); return; }
+      const v = custom(); if (v.some((x, i) => x === txt && i !== it.cidx)) { toast(UL() === "ar" ? "هذا الذكر موجود" : "ئەم زیکرە پێشتر زیادکراوە"); return; }
+      const old = v[it.cidx]; v[it.cidx] = txt; ls.set("regay_ramazan_custom_dhikr", v);
+      const tg = ctargets(); if (old in tg) { tg[txt] = tg[old]; delete tg[old]; ls.set(K.ctarget, tg); }
+      try { syncDhikrOptions(); } catch (err) {} editing = null; render(); return;
+    }
     if (a === "ctarget" && it.custom) { const tg = ctargets(); tg[it.ar] = Number(b.dataset.v); ls.set(K.ctarget, tg); render(); return; }
   }
 
@@ -195,7 +213,7 @@
   function init() {
     const el = root(); if (!el) return;
     el.addEventListener("click", onClick);
-    el.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target && e.target.id === "rw-add-input") { e.preventDefault(); el.querySelector('[data-rw="addcustom"]')?.click(); } });
+    el.addEventListener("keydown", (e) => { if (e.key !== "Enter" || !e.target) return; if (e.target.id === "rw-add-input") { e.preventDefault(); el.querySelector('[data-rw="addcustom"]')?.click(); } if (e.target.id === "rw-edit-input") { e.preventDefault(); el.querySelector('[data-rw="saveedit"]')?.click(); } });
     // Shortcuts that used the old tabs open the matching Wird category.
     if (typeof window.switchAdhkarTab === "function") { const orig = window.switchAdhkarTab; window.switchAdhkarTab = function (tab) { try { orig(tab); } catch (e) {} const m = { morning: "m", evening: "e", duas: "d" }[tab]; if (m) API.openCat(m); }; }
     if (typeof window.setLanguage === "function") { const origL = window.setLanguage; window.setLanguage = function (code) { origL(code); render(); }; }

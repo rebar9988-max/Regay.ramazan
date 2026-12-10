@@ -80,7 +80,7 @@ jobs:
           echo "url=${url:-$alias}" >> "$GITHUB_OUTPUT"
           echo "::notice title=preview-url::${url:-$alias}"
       - name: Install Playwright Chromium
-        run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+        run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium webkit
       - name: Mobile smoke test on preview
         env:
           BASE_URL: ${{ steps.upload.outputs.url }}
@@ -91,6 +91,10 @@ jobs:
           BASE_URL: ${{ steps.upload.outputs.url }}
           SHOTS_DIR: wird-shots
         run: node tests/e2e/wird.mjs
+      - name: Languages e2e on preview (Sorani, Badini, Arabic — Chrome Android + Safari iPhone engines)
+        env:
+          BASE_URL: ${{ steps.upload.outputs.url }}
+        run: node tests/e2e/i18n.mjs && ENGINE=webkit node tests/e2e/i18n.mjs && ENGINE=webkit node tests/e2e/wird.mjs
       - name: Report results as annotations
         if: always()
         run: |
@@ -158,7 +162,7 @@ jobs:
             echo "- Verified URLs: $URLS"
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Install Playwright Chromium
-        run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+        run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium webkit
       - name: Live Web Push and audio checks
         run: |
           set -u
@@ -181,12 +185,23 @@ jobs:
           BASE_URL: ${{ env.LIVE_URL }}
           SHOTS_DIR: wird-shots-live
         run: node tests/e2e/wird.mjs
+      - name: Live languages e2e (Sorani, Badini, Arabic — Chrome Android + Safari iPhone engines)
+        env:
+          BASE_URL: ${{ env.LIVE_URL }}
+        run: |
+          SHOTS_DIR=i18n-shots-live node tests/e2e/i18n.mjs
+          ENGINE=webkit SHOTS_DIR=i18n-shots-live-iphone node tests/e2e/i18n.mjs
+          ENGINE=webkit SHOTS_DIR=wird-shots-live-iphone node tests/e2e/wird.mjs
       - name: Upload Wird screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: wird-screenshots-live
-          path: wird-shots-live
+          path: |
+            wird-shots-live
+            wird-shots-live-iphone
+            i18n-shots-live
+            i18n-shots-live-iphone
           if-no-files-found: ignore
       - name: Report live results as annotations
         if: always()

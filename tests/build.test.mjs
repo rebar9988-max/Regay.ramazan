@@ -34,3 +34,23 @@ test('wird data: every item sourced, counts positive, no emoji in wird files', (
   for (const f of ['src/wird.js', 'src/wird-data.js']) assert.deepStrictEqual(fs.readFileSync(f, 'utf8').match(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{25A0}-\u{25FF}]/gu) || [], [], f);
   assert.ok(fs.readFileSync('src/app.html', 'utf8').includes('<!-- @inline src/wird.js -->'));
 });
+test('i18n table: every Arabic value is pure Arabic, every Badini value present, brand kept', () => {
+  const src = fs.readFileSync('src/i18n.js', 'utf8');
+  const body = src.slice(src.indexOf('const E = ['), src.indexOf('// Whole-string patterns'));
+  const E = new Function(body.replace('const E =', 'return'))();
+  assert.ok(E.length > 300, 'entries ' + E.length);
+  const KU = /[ڕێۆەڵپچژگڤ]/;
+  for (const [ku, ar, km] of E) {
+    assert.ok(typeof ar === 'string' && typeof km === 'string', ku);
+    if (!/ڕێگای ڕەمەزان|کوردی سۆرانی|کوردی بادینی/.test(ku)) assert.ok(!KU.test(ar), 'Kurdish letters in Arabic value for: ' + ku + ' => ' + ar);
+  }
+  const g = { state: { lang: 'ar' }, document: { readyState: 'loading', addEventListener() {} }, MutationObserver: class { observe() {} }, confirm() {}, alert() {}, prompt() {} };
+  g.window = g; new Function('window', 'document', 'MutationObserver', 'state', src.replace(/window\.confirm\.bind\(window\)/g, '(()=>{})').replace(/window\.alert\.bind\(window\)/g, '(()=>{})').replace(/window\.prompt\.bind\(window\)/g, '(()=>{})'))(g, g.document, g.MutationObserver, g.state);
+  const tr = g.RRI18n.tr;
+  assert.strictEqual(tr('ڕێکخستن', 'ar'), 'الإعدادات');
+  assert.strictEqual(tr('جوزئی 7', 'ar'), 'الجزء 7');
+  assert.strictEqual(tr('ئاگادارکردنەوەی نیوەڕۆ', 'ar'), 'تنبيه الظهر');
+  assert.strictEqual(tr('پێنجشەممە 10 کانوونی یەکەم 2026 • 1 ڕەجەب 1448', 'ar'), 'الخميس 10 كانون الأول 2026 • 1 رجب 1448');
+  assert.strictEqual(tr('ڕێگای ڕەمەزان', 'ar'), 'ڕێگای ڕەمەزان');
+  assert.strictEqual(tr('ڕێکخستن', 'ckb'), 'ڕێکخستن');
+});
