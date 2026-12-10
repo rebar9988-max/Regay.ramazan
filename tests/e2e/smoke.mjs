@@ -47,6 +47,11 @@ try {
   await page.evaluate(() => { const v = document.getElementById('reader-speed'); v.value = '1.25'; setQuranSpeed('1.25'); toggleQuranAudio(); });
   const qa = await page.waitForFunction(() => quranAudio && quranAudio.currentTime > 0.05 && document.querySelector('.rr-ayah-playing'), null, { timeout: 15000 }).then(() => page.evaluate(() => ({ t: +quranAudio.currentTime.toFixed(2), rate: quranAudio.playbackRate, ayah: document.querySelector('.rr-ayah-playing').id }))).catch(e => ({ err: e.message.slice(0, 80) }));
   ok('quran audio plays + speed + highlight', qa.t > 0.05 && qa.rate === 1.25 && qa.ayah === 'ayah-112-1', JSON.stringify(qa));
+  await page.evaluate(() => { localStorage.removeItem('regay_ramazan_quran_favs'); });
+  await page.click('[data-fav-ayah="112:1"]');
+  ok('quran ayah → favorites', await page.evaluate(() => isAyahFav(112, 1) && document.querySelector('[data-fav-ayah="112:1"]').getAttribute('aria-pressed') === 'true' && quranFavs()[0].ar.length > 5));
+  await page.evaluate(() => { const r = document.getElementById('reader-repeat'); r.value = '3'; setQuranRepeat('3'); });
+  ok('ayah repeat setting saved', await page.evaluate(() => quranAudioPrefs().repeat === 3));
   await page.evaluate(() => { toggleQuranAudio(); stopQuranAudio(); });
   await page.evaluate(() => markLastRead(112, 2, 30)); await page.evaluate(() => closeQuranReader());
   ok('continue reading bookmark', /ئایەتی 2/.test(await page.textContent('#continue-reading-text')));
@@ -61,7 +66,11 @@ try {
   ok('drawer → home', await page.evaluate(() => state.activeTab === 'home'));
   await page.evaluate(() => { state.duaFavs = [ADHKAR_DATA.morning[0].id]; });
   await page.click('.rr-drawer-btn'); await page.click('.rr-drawer-item[data-drawer="fav"]');
-  ok('favorites sheet lists saved dua', await page.evaluate(() => !document.getElementById('rr-fav-sheet').classList.contains('hidden') && document.querySelectorAll('#fav-list .rr-fav-item').length === 1));
+  ok('favorites: quran + dhikr, filter, search', await page.evaluate(() => { const all = document.querySelectorAll('#fav-list .rr-fav-item').length; setFavFilter('quran'); const qn = document.querySelectorAll('#fav-list .rr-fav-item').length; setFavFilter('dhikr'); const dn = document.querySelectorAll('#fav-list .rr-fav-item').length; return !document.getElementById('rr-fav-sheet').classList.contains('hidden') && all === 2 && qn === 1 && dn === 1; }));
+  await page.evaluate(() => { setFavFilter('quran'); document.querySelector('#fav-list .rr-fav-open').click(); });
+  await page.waitForFunction(() => document.querySelector('#ayah-112-1.is-marked'), null, { timeout: 15000 }).catch(() => {});
+  ok('favorite opens exact ayah', await page.evaluate(() => !document.getElementById('quran-reader').classList.contains('hidden') && !!document.querySelector('#ayah-112-1.is-marked')));
+  await page.evaluate(() => { closeQuranReader(); toggleAyahFav(112, 1); openFavorites(); setFavFilter('all'); });
   await page.click('#fav-list .rr-fav-remove');
   ok('favorite removed (empty state)', await page.evaluate(() => state.duaFavs.length === 0 && !!document.getElementById('fav-go-adhkar')));
   await page.evaluate(() => closeSheet('rr-fav-sheet'));
@@ -73,8 +82,10 @@ try {
   await page.click('.rr-drawer-btn'); await page.click('.rr-drawer-item[data-drawer="share"]'); await page.waitForTimeout(300);
   ok('share (fallback shows real link)', (await page.textContent('#toast-message')).includes(new URL(base).host), await page.textContent('#toast-message'));
   await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => typeof state !== 'undefined');
-  ok('dark emerald on white identity', await page.evaluate(() => document.documentElement.classList.contains('rr-light') && !document.getElementById('theme-switch') && getComputedStyle(document.querySelector('header')).backgroundColor === 'rgb(0, 61, 53)' && getComputedStyle(document.body).backgroundColor === 'rgb(245, 247, 246)'));
+  ok('dark emerald on white identity', await page.evaluate(() => document.documentElement.classList.contains('rr-light') && !document.getElementById('theme-switch') && getComputedStyle(document.querySelector('header')).backgroundColor === 'rgb(0, 61, 53)' && getComputedStyle(document.body).backgroundColor === 'rgb(250, 248, 243)'));
   const tb = await page.evaluate(() => { switchTab('qibla'); switchSpiritSubTab('tasbih'); state.tasbih.count = 0; incrementTasbih(); incrementTasbih(); incrementTasbih(); const a = state.tasbih.count; undoTasbih(); const b = state.tasbih.count; resetTasbih(); const c = state.tasbih.count; resetTasbih(); return { a, b, c, d: state.tasbih.count, beads: document.querySelectorAll('#tasbih-beads circle').length, today: +document.getElementById('tasbih-today').textContent }; });
+  const cd = await page.evaluate(() => { document.getElementById('custom-dhikr-input').value = 'CI dhikr'; addCustomDhikr(); const sel = document.getElementById('dhikr-selector'); const r = { opt: !!sel.querySelector('option[data-custom]'), cur: document.getElementById('dhikr-arabic').textContent, hist: document.querySelectorAll('#tasbih-history > div').length }; localStorage.removeItem('regay_ramazan_custom_dhikr'); state.tasbih.dhikrIndex = 0; renderTasbih(); return r; });
+  ok('custom dhikr + 7-day history', cd.opt && cd.cur === 'CI dhikr' && cd.hist === 7, JSON.stringify(cd));
   ok('tasbih count/undo/reset-confirm/beads/today', tb.a === 3 && tb.b === 2 && tb.c === 2 && tb.d === 0 && tb.beads >= 33 && tb.today >= 2, JSON.stringify(tb));
   await page.evaluate(() => switchTab('home'));
   // Daily reset of adhkar

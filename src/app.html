@@ -655,7 +655,7 @@ html body .rr-reader-source{margin-top:22px;font-size:10.5px;line-height:1.8;col
    REGAY RAMAZAN — SAGE GREEN & WHITE (default light theme). Dark mode = html:not(.rr-light).
    Sage #003D35 · Deep sage #003D35 · White cards · Soft gray page · No decorative motion.
    ========================================================================== */
-html.rr-light{color-scheme:light;--sg:#003D35;--sg-d:#003D35;--sg-dd:#002A25;--sg-l:#E6F0EE;--sg-ll:#F3F7F6;--ink:#13211E;--ink2:#4A5A56;--ink3:#6B7A76;--line:#E3E8E6;--card:#FFFFFF;--page:#F5F7F6;--gold:#A9802F}
+html.rr-light{color-scheme:light;--sg:#003D35;--sg-d:#003D35;--sg-dd:#002A25;--sg-l:#E6F0EE;--sg-ll:#F3F7F6;--ink:#13211E;--ink2:#4A5A56;--ink3:#6B7A76;--line:#E3E8E6;--card:#FFFFFF;--page:#FAF8F3;--gold:#A9802F}
 html.rr-light body,html.rr-light body.islamic-pattern{background:var(--page)!important;background-image:none!important;color:var(--ink)!important}
 html.rr-light body.islamic-pattern::before{content:"";display:block;position:fixed;inset:0;z-index:0;pointer-events:none;opacity:1!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%2396B36C' stroke-opacity='.10' stroke-width='1'%3E%3Cpath d='M48 6 58 38 90 48 58 58 48 90 38 58 6 48 38 38Z'/%3E%3Ccircle cx='48' cy='48' r='9'/%3E%3C/g%3E%3C/svg%3E")!important;background-size:96px 96px!important;-webkit-mask-image:linear-gradient(180deg,#000,transparent 70%);mask-image:linear-gradient(180deg,#000,transparent 70%)}
 html.rr-light body main{color:var(--ink)!important}
@@ -712,7 +712,8 @@ html.rr-light body .rr-home-hero{background:linear-gradient(150deg,#005B50 0%,#0
 html.rr-light body .rr-home-hero::after{background:radial-gradient(70% 60% at 15% 0%,rgba(255,255,255,.18),transparent 60%)!important}
 html.rr-light body .rr-home-hero *,html.rr-light body .rr-home-date,html.rr-light body .rr-home-title,html.rr-light body .rr-next-copy strong,html.rr-light body .rr-suhoor-iftar b{color:#fff!important;text-shadow:none!important}
 html.rr-light body .rr-home-location,html.rr-light body .rr-countdown,html.rr-light body .rr-prayer-interval,html.rr-light body .rr-suhoor-iftar span,html.rr-light body .rr-home-hero .rr-eyebrow{color:#E3EFEB!important}
-html.rr-light body .rr-eyebrow{color:var(--sg-d)!important}
+html.rr-light body .rr-eyebrow{color:#8A6A24!important}
+html.rr-light body .rr-eyebrow-old{color:var(--sg-d)!important}
 html.rr-light body .rr-home-hero p.rr-zone-note,html.rr-light body .rr-home-hero .rr-zone-note *{color:#E8F2EF!important}
 html.rr-light body .rr-countdown b{color:#fff!important}
 html.rr-light body .rr-home-hero .rr-zone-note{color:#E8F2EF!important;background:rgba(255,255,255,.14)!important;border-color:rgba(255,255,255,.3)!important}
@@ -861,6 +862,29 @@ html.rr-light body .rr-reader button:not(.rr-icon-button):not(.rr-plan-chip){bac
 html.rr-light body #adhan-now .glass-card{background:#fff!important}
 html.rr-light body #toast-message{background:#002A25!important;color:#fff!important}
 html.rr-light body #city-modal,html.rr-light body #monthly-modal,html.rr-light body .rr-sheet-backdrop,html.rr-light body .rr-drawer-backdrop,html.rr-light body #rr-more-menu>button,html.rr-light body .bg-black\/60{background:rgba(0,61,53,.22)!important}
+/* ---- Ivory · Emerald · Gold (owner-approved refinement) ---- */
+html.rr-light body .rr-section-head>span{color:#8A6A24!important}
+html.rr-light body .rr-home-hero{box-shadow:0 18px 34px -20px rgba(0,61,53,.75),inset 0 2px 0 rgba(212,175,95,.55)!important}
+html.rr-light body header.sticky{box-shadow:0 6px 18px -10px rgba(0,61,53,.55),inset 0 -2px 0 rgba(212,175,95,.55)!important}
+html.rr-light body .rr-reader .rr-ayah-num{color:#8A6A24!important;border-color:#D4AF5F!important}
+html.rr-light body .rr-reader .rr-reader-top{box-shadow:inset 0 -2px 0 rgba(212,175,95,.55)!important}
+html.rr-light body .rr-drawer-head{background:linear-gradient(180deg,#FBF7EC,#fff)!important}
+.rr-ayah-fav{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;padding:4px 8px;border-radius:8px;border:1px solid #D6DEDB;background:#fff;color:#4A5A56}
+.rr-ayah-fav[aria-pressed="true"]{color:#B4442F;border-color:#F0D3CC;background:#FFF6F3}
+.rr-ayah-fav[aria-pressed="true"] svg{fill:currentColor}
+.rr-fav-tabs{display:flex;gap:6px;margin-bottom:10px}
+.rr-fav-tabs button{flex:1;min-height:38px;border-radius:12px;border:1px solid #D6DEDB;background:#fff;color:#13211E;font-weight:700;font-size:13px}
+.rr-fav-tabs button[aria-pressed="true"]{background:#003D35;border-color:#003D35;color:#fff}
+.rr-fav-search{width:100%;min-height:42px;border-radius:12px;border:1px solid #D6DEDB;padding:0 12px;margin-bottom:12px;font-size:14px}
+.rr-fav-open{font-size:12px;font-weight:700;color:#003D35;border:1px solid #CFE0DC;background:#fff;border-radius:10px;padding:6px 10px}
+.rr-fav-kind{font-size:10.5px;font-weight:700;color:#8A6A24;background:#FBF4E4;border:1px solid #EAD9B0;border-radius:999px;padding:2px 8px}
+.rr-tasbih-hist{width:100%;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:84px;padding:8px 4px 0}
+.rr-tasbih-hist div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;font-size:10px;color:#6B7A76}
+.rr-tasbih-hist i{display:block;width:70%;min-height:2px;border-radius:6px 6px 2px 2px;background:#003D35;opacity:.85}
+.rr-tasbih-hist div.is-today i{background:#B8913A;opacity:1}
+.rr-custom-dhikr{display:flex;gap:8px;width:100%}
+.rr-custom-dhikr input{flex:1;min-height:42px;border-radius:12px;padding:0 12px;font-size:14px}
+.rr-custom-dhikr button{min-height:42px;padding:0 14px;border-radius:12px;font-weight:700;font-size:13px;background:#003D35;color:#fff;border:0}
 </style>
 <link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="/brand-logo.webp?v=3">
 <script>
@@ -1193,6 +1217,8 @@ window.__rrRestore=restore();const add=window.addEventListener.bind(window);wind
                         <span class="text-xs font-bold mt-1">کرتە بکە</span>
                     </button></div>
                     <div class="rr-tasbih-stats mt-4" aria-live="polite"><div><b id="tasbih-progress">0/33</b><span>ئەم خولە</span></div><div><b id="tasbih-today">0</b><span>زیکری ئەمڕۆ</span></div><div><b id="tasbih-total">0</b><span>کۆی گشتی</span></div></div>
+                    <div class="rr-custom-dhikr mt-4"><label class="sr-only" for="custom-dhikr-input">زیکری تایبەتی خۆت</label><input id="custom-dhikr-input" type="text" maxlength="80" placeholder="زیکری تایبەتی خۆت زیاد بکە..." dir="rtl"><button type="button" onclick="addCustomDhikr()">زیادکردن</button></div>
+                    <div class="w-full mt-4"><p class="text-xs font-bold mb-1">زیکری ٧ ڕۆژی ڕابردوو</p><div id="tasbih-history" class="rr-tasbih-hist" aria-label="مێژووی زیکر"></div></div>
                     <div class="rr-tasbih-actions mt-3"><button type="button" id="tasbih-undo" onclick="undoTasbih()" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>گەڕاندنەوەی دوایین</span></button><button type="button" id="tasbih-reset" onclick="resetTasbih()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>سفرکردنەوە</span></button></div>
 
                     <div class="w-full flex items-center justify-between mt-6 pt-4 border-t border-white/10">
@@ -1478,6 +1504,7 @@ window.__rrRestore=restore();const add=window.addEventListener.bind(window);wind
             </div>
             <div class="rr-audio-bar"><button type="button" id="reader-audio-btn" onclick="toggleQuranAudio()" class="rr-icon-button" aria-label="لێدانی دەنگی قورئان" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg></button>
                 <label class="sr-only" for="reader-reciter">قورئانخوێن</label><select id="reader-reciter" onchange="setQuranReciter(this.value)"><option value="ar.alafasy">مشاری العفاسی</option><option value="ar.husary">محمود خلیل الحصری</option><option value="ar.minshawi">محمد صدیق المنشاوی</option><option value="ar.abdulbasitmurattal">عبدالباسط عبدالصمد</option></select>
+                <label class="sr-only" for="reader-repeat">دووبارەکردنەوەی ئایەت</label><select id="reader-repeat" onchange="setQuranRepeat(this.value)"><option value="1">هەر ئایەتێک ١ جار</option><option value="3">٣ جار</option><option value="5">٥ جار</option><option value="0">بێکۆتا</option></select>
                 <label class="sr-only" for="reader-speed">خێرایی</label><select id="reader-speed" onchange="setQuranSpeed(this.value)"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></div>
             <p id="reader-audio-status" class="rr-audio-note" role="status">دەنگ: Islamic Network CDN</p>
         </div>
@@ -1496,7 +1523,7 @@ window.__rrRestore=restore();const add=window.addEventListener.bind(window);wind
     <!-- Favorites sheet -->
     <div id="rr-fav-sheet" class="rr-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="fav-title">
         <button type="button" class="rr-sheet-backdrop" onclick="closeSheet('rr-fav-sheet')" aria-label="داخستن"></button>
-        <div class="rr-sheet-card"><div class="flex items-center justify-between gap-3 mb-3"><h2 id="fav-title">دڵخوازەکان</h2><button type="button" class="rr-sheet-close" onclick="closeSheet('rr-fav-sheet')" aria-label="داخستن"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div id="fav-list" class="space-y-3"></div></div>
+        <div class="rr-sheet-card"><div class="flex items-center justify-between gap-3 mb-3"><h2 id="fav-title">دڵخوازەکان</h2><button type="button" class="rr-sheet-close" onclick="closeSheet('rr-fav-sheet')" aria-label="داخستن"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="rr-fav-tabs" role="group" aria-label="پۆلەکانی دڵخواز"><button type="button" data-f="all" aria-pressed="true" onclick="setFavFilter('all')">هەموو</button><button type="button" data-f="quran" aria-pressed="false" onclick="setFavFilter('quran')">قورئان</button><button type="button" data-f="dhikr" aria-pressed="false" onclick="setFavFilter('dhikr')">زیکر و دوعا</button></div><label class="sr-only" for="fav-search">گەڕان لە دڵخوازەکان</label><input id="fav-search" class="rr-fav-search" type="search" placeholder="گەڕان لە دڵخوازەکان..." oninput="renderFavorites()"><div id="fav-list" class="space-y-3"></div></div>
     </div>
     <!-- About sheet -->
     <div id="rr-about-sheet" class="rr-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="about-title">
@@ -2095,8 +2122,8 @@ function switchTab(tabName) {
         // ---- Quran recitation audio (AlQuran.cloud / Islamic Network CDN, per ayah) ----
         const QURAN_AUDIO_KEY = 'regay_ramazan_quran_audio';
         const RECITER_BITRATE = { 'ar.alafasy': 128, 'ar.husary': 128, 'ar.minshawi': 128, 'ar.abdulbasitmurattal': 192 };
-        let quranAudio = null, quranQueue = [], quranIdx = -1;
-        function quranAudioPrefs() { let p; try { p = JSON.parse(localStorage.getItem(QURAN_AUDIO_KEY) || '{}'); } catch (e) { p = {}; } return { reciter: RECITER_BITRATE[p.reciter] ? p.reciter : 'ar.alafasy', speed: [0.75, 1, 1.25, 1.5].includes(+p.speed) ? +p.speed : 1 }; }
+        let quranAudio = null, quranQueue = [], quranIdx = -1, quranRepeatDone = 0;
+        function quranAudioPrefs() { let p; try { p = JSON.parse(localStorage.getItem(QURAN_AUDIO_KEY) || '{}'); } catch (e) { p = {}; } return { reciter: RECITER_BITRATE[p.reciter] ? p.reciter : 'ar.alafasy', speed: [0.75, 1, 1.25, 1.5].includes(+p.speed) ? +p.speed : 1, repeat: [0, 1, 3, 5].includes(+p.repeat) ? +p.repeat : 1 }; }
         function saveQuranAudioPrefs(p) { try { localStorage.setItem(QURAN_AUDIO_KEY, JSON.stringify(p)); } catch (e) {} }
         function quranAyahUrl(g, reciter, br) { return 'https://cdn.islamic.network/quran/audio/' + (br || RECITER_BITRATE[reciter]) + '/' + reciter + '/' + g + '.mp3'; }
         function setQuranAudioUI(playing, msg) {
@@ -2107,10 +2134,10 @@ function switchTab(tabName) {
         function markPlayingAyah(el) { document.querySelectorAll('#reader-body .rr-ayah-playing').forEach(x => x.classList.remove('rr-ayah-playing')); if (el) { el.classList.add('rr-ayah-playing'); el.scrollIntoView({ block: 'center' }); } }
         function playQuranIndex(i) {
             const el = quranQueue[i]; if (!el) { stopQuranAudio(); setQuranAudioUI(false, 'خوێندنەوە تەواو بوو'); return; }
-            quranIdx = i; const p = quranAudioPrefs();
+            quranIdx = i; quranRepeatDone = 0; const p = quranAudioPrefs();
             if (!quranAudio) {
                 quranAudio = new Audio(); quranAudio.preload = 'auto'; quranAudio.setAttribute('playsinline', '');
-                quranAudio.addEventListener('ended', () => playQuranIndex(quranIdx + 1));
+                quranAudio.addEventListener('ended', () => { const rp = quranAudioPrefs().repeat; quranRepeatDone++; if (rp === 0 || quranRepeatDone < rp) { quranAudio.currentTime = 0; quranAudio.play().catch(() => {}); return; } playQuranIndex(quranIdx + 1); });
                 quranAudio.addEventListener('error', () => { if (quranIdx < 0) return; const pp = quranAudioPrefs(), g = quranQueue[quranIdx]?.dataset.g; if (g && !quranAudio.dataset.fallback) { quranAudio.dataset.fallback = '1'; quranAudio.src = quranAyahUrl(g, pp.reciter, 64); quranAudio.play().catch(() => {}); return; } setQuranAudioUI(false, 'دەنگ بار نەبوو — پەیوەندی ئینتەرنێت بپشکنە'); });
             }
             quranAudio.dataset.fallback = '';
@@ -2128,7 +2155,8 @@ function switchTab(tabName) {
         function stopQuranAudio() { quranIdx = -1; quranQueue = []; if (quranAudio) { quranAudio.pause(); quranAudio.removeAttribute('src'); try { quranAudio.load(); } catch (e) {} } markPlayingAyah(null); setQuranAudioUI(false); }
         function setQuranReciter(v) { const p = quranAudioPrefs(); p.reciter = RECITER_BITRATE[v] ? v : 'ar.alafasy'; saveQuranAudioPrefs(p); if (quranAudio && !quranAudio.paused && quranIdx >= 0) playQuranIndex(quranIdx); }
         function setQuranSpeed(v) { const p = quranAudioPrefs(); p.speed = [0.75, 1, 1.25, 1.5].includes(+v) ? +v : 1; saveQuranAudioPrefs(p); if (quranAudio) quranAudio.playbackRate = p.speed; }
-        (function initQuranAudioUI() { const p = quranAudioPrefs(), r = document.getElementById('reader-reciter'), sp = document.getElementById('reader-speed'); if (r) r.value = p.reciter; if (sp) sp.value = String(p.speed); })();
+        function setQuranRepeat(v) { const p = quranAudioPrefs(); p.repeat = [0, 1, 3, 5].includes(+v) ? +v : 1; saveQuranAudioPrefs(p); }
+        (function initQuranAudioUI() { const p = quranAudioPrefs(), r = document.getElementById('reader-reciter'), sp = document.getElementById('reader-speed'), rp = document.getElementById('reader-repeat'); if (r) r.value = p.reciter; if (sp) sp.value = String(p.speed); if (rp) rp.value = String(p.repeat); })();
 
         // ---- Drawer, favorites, about, share, theme ----
         function openDrawer() { const d = document.getElementById('rr-drawer'); if (!d) return; d.classList.remove('hidden'); document.querySelectorAll('.rr-drawer-item').forEach(b => b.removeAttribute('aria-current')); const key = state.activeTab === 'settings' ? 'settings' : state.activeTab === 'home' ? 'home' : ''; const cur = key && document.querySelector('.rr-drawer-item[data-drawer="' + key + '"]'); if (cur) cur.setAttribute('aria-current', 'page'); syncThemeSwitch(); setTimeout(() => d.querySelector('.rr-drawer-item')?.focus(), 0); }
@@ -2136,13 +2164,33 @@ function switchTab(tabName) {
         function drawerGo(tab) { closeDrawer(); switchTab(tab); window.scrollTo(0, 0); }
         function closeSheet(id) { document.getElementById(id)?.classList.add('hidden'); }
         function findAdhkarItem(id) { for (const k of Object.keys(ADHKAR_DATA)) { const it = (ADHKAR_DATA[k] || []).find(x => x.id === id); if (it) return it; } return null; }
-        function openFavorites() {
-            closeDrawer(); const list = document.getElementById('fav-list'); if (!list) return;
-            const items = state.duaFavs.map(findAdhkarItem).filter(Boolean);
-            list.innerHTML = items.length ? items.map(it => `<div class="rr-fav-item"><div class="flex items-center justify-between gap-2 mb-1"><b class="text-sm">${escapeHTML(it.title || '')}</b><button type="button" class="rr-fav-remove" data-fav="${escapeHTML(it.id)}" onclick="removeFavorite(this.dataset.fav)">لابردن</button></div><p class="arabic-text" lang="ar" dir="rtl">${escapeHTML(it.arabic || '')}</p>${it.kurdish ? `<p class="text-xs leading-6 mt-1">${escapeHTML(it.kurdish)}</p>` : ''}</div>`).join('') : '<p class="text-sm leading-7">هێشتا هیچ زیکر و دوعایەکت نەخستۆتە دڵخوازەکان. لە بەشی زیکر و دوعا، نیشانەی دڵ لەسەر هەر کارتێک دابگرە.</p><button type="button" id="fav-go-adhkar" class="rr-drawer-item" style="justify-content:center;background:#003D35;color:#fff;margin-top:8px" onclick="closeSheet(\'rr-fav-sheet\');switchTab(\'adhkar\')">چوون بۆ زیکر و دوعا</button>';
-            document.getElementById('rr-fav-sheet').classList.remove('hidden');
+        const QURAN_FAVS_KEY = 'regay_ramazan_quran_favs';
+        function quranFavs() { try { const v = JSON.parse(localStorage.getItem(QURAN_FAVS_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+        function saveQuranFavs(v) { try { localStorage.setItem(QURAN_FAVS_KEY, JSON.stringify(v.slice(0, 500))); } catch (e) {} }
+        function isAyahFav(s, a) { return quranFavs().some(x => x.s === s && x.a === a); }
+        function toggleAyahFav(s, a) {
+            let v = quranFavs(); const on = v.some(x => x.s === s && x.a === a);
+            if (on) v = v.filter(x => !(x.s === s && x.a === a));
+            else { const el = document.getElementById('ayah-' + s + '-' + a); v.unshift({ s, a, ar: el?.querySelector('.rr-ayah-ar')?.textContent?.trim() || '', ku: el?.querySelector('.rr-ayah-ku')?.textContent?.trim() || '', name: surahName(s), at: Date.now() }); }
+            saveQuranFavs(v);
+            document.querySelectorAll('[data-fav-ayah="' + s + ':' + a + '"]').forEach(b => b.setAttribute('aria-pressed', on ? 'false' : 'true'));
+            showToast(on ? 'لە دڵخوازەکان لابرا' : 'خرایە دڵخوازەکان');
         }
-        function removeFavorite(id) { state.duaFavs = state.duaFavs.filter(x => x !== id); localStorage.setItem(STORAGE_KEYS.DUA_FAVS, JSON.stringify(state.duaFavs)); renderAdhkarCards(); openFavorites(); }
+        let favFilter = 'all';
+        function setFavFilter(f) { favFilter = f; renderFavorites(); }
+        function renderFavorites() {
+            const list = document.getElementById('fav-list'); if (!list) return;
+            const q = (document.getElementById('fav-search')?.value || '').trim();
+            document.querySelectorAll('.rr-fav-tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === favFilter ? 'true' : 'false'));
+            const dua = favFilter === 'quran' ? [] : state.duaFavs.map(findAdhkarItem).filter(Boolean).map(it => ({ kind: 'dhikr', id: it.id, title: it.title || '', ar: it.arabic || '', ku: it.kurdish || '' }));
+            const qr = favFilter === 'dhikr' ? [] : quranFavs().map(x => ({ kind: 'quran', s: x.s, a: x.a, title: (x.name || surahName(x.s)) + ' ' + x.s + ':' + x.a, ar: x.ar, ku: x.ku }));
+            let items = [...qr, ...dua];
+            if (q) items = items.filter(x => (x.title + ' ' + x.ar + ' ' + x.ku).includes(q));
+            if (!items.length) { list.innerHTML = q ? '<p class="text-sm leading-7">هیچ ئەنجامێک نەدۆزرایەوە.</p>' : '<p class="text-sm leading-7">هێشتا هیچت نەخستۆتە دڵخوازەکان. لە خوێنەری قورئان دوگمەی «دڵخواز» لەسەر ئایەتێک، یان نیشانەی دڵ لەسەر زیکر و دوعایەک دابگرە.</p><button type="button" id="fav-go-adhkar" class="rr-drawer-item" style="justify-content:center;background:#003D35;color:#fff;margin-top:8px" onclick="closeSheet(\'rr-fav-sheet\');switchTab(\'adhkar\')">چوون بۆ زیکر و دوعا</button>'; return; }
+            list.innerHTML = items.map(x => `<div class="rr-fav-item"><div class="flex items-center justify-between gap-2 mb-1"><div class="flex items-center gap-2 min-w-0"><span class="rr-fav-kind">${x.kind === 'quran' ? 'قورئان' : 'زیکر و دوعا'}</span><b class="text-sm truncate">${escapeHTML(x.title)}</b></div><div class="flex items-center gap-1.5 shrink-0">${x.kind === 'quran' ? `<button type="button" class="rr-fav-open" onclick="closeSheet('rr-fav-sheet');openQuranReader({surah:${x.s},ayah:${x.a}})">کردنەوە</button><button type="button" class="rr-fav-remove" onclick="toggleAyahFav(${x.s},${x.a});renderFavorites()">لابردن</button>` : `<button type="button" class="rr-fav-remove" data-fav="${escapeHTML(x.id)}" onclick="removeFavorite(this.dataset.fav)">لابردن</button>`}</div></div><p class="arabic-text" lang="ar" dir="rtl">${escapeHTML(x.ar)}</p>${x.ku ? `<p class="text-xs leading-6 mt-1">${escapeHTML(x.ku)}</p>` : ''}</div>`).join('');
+        }
+        function openFavorites() { closeDrawer(); document.getElementById('rr-fav-sheet').classList.remove('hidden'); renderFavorites(); }
+        function removeFavorite(id) { state.duaFavs = state.duaFavs.filter(x => x !== id); localStorage.setItem(STORAGE_KEYS.DUA_FAVS, JSON.stringify(state.duaFavs)); renderAdhkarCards(); renderFavorites(); }
         function openNotificationsSettings() { closeDrawer(); switchTab('settings'); setTimeout(() => document.getElementById('adhan-sound-card')?.scrollIntoView({ block: 'start' }), 50); }
         async function openAbout() { closeDrawer(); document.getElementById('rr-about-sheet').classList.remove('hidden'); const v = document.getElementById('about-version'); try { const r = await fetch('/api/version', { cache: 'no-store' }); const j = await r.json(); if (v) v.textContent = String(j.sha || '').slice(0, 7) || '—'; } catch (e) { if (v) v.textContent = 'بێ ئینتەرنێت'; } }
         async function shareApp() {
@@ -2649,7 +2697,7 @@ function switchTab(tabName) {
                     html += `<div class="rr-ayah" id="ayah-${sNum}-${a.numberInSurah}" data-s="${sNum}" data-a="${a.numberInSurah}" data-j="${a.juz}" data-g="${a.number}">
                         <p class="arabic-text rr-ayah-ar" lang="ar" dir="rtl">${escapeHTML(text)} <span class="rr-ayah-num" aria-label="ئایەتی ${a.numberInSurah}">${toArabicDigits(a.numberInSurah)}</span></p>
                         ${t ? `<p class="rr-ayah-ku">${escapeHTML(t)}</p>` : ''}
-                        <div class="rr-ayah-actions"><span>${escapeHTML(surahName(sNum))} ${sNum}:${a.numberInSurah} • جوزئی ${a.juz} • لاپەڕە ${a.page}</span><button onclick="markLastRead(${sNum},${a.numberInSurah},${a.juz})" class="rr-ayah-mark">نیشانەکردنی شوێنی خوێندنەوە</button></div>
+                        <div class="rr-ayah-actions"><span>${escapeHTML(surahName(sNum))} ${sNum}:${a.numberInSurah} • جوزئی ${a.juz} • لاپەڕە ${a.page}</span><span class="flex items-center gap-1.5"><button type="button" onclick="toggleAyahFav(${sNum},${a.numberInSurah})" class="rr-ayah-fav" data-fav-ayah="${sNum}:${a.numberInSurah}" aria-pressed="${isAyahFav(sNum, a.numberInSurah)}" aria-label="خستنە دڵخوازەکان"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20s-7-4.4-9.2-9A5 5 0 0 1 12 6a5 5 0 0 1 9.2 5C19 15.6 12 20 12 20z"/></svg><span>دڵخواز</span></button><button onclick="markLastRead(${sNum},${a.numberInSurah},${a.juz})" class="rr-ayah-mark">نیشانەکردنی شوێنی خوێندنەوە</button></span></div>
                     </div>`;
                 }
                 html += `<p class="rr-reader-source">دەقی عەرەبی: ڕێنووسی عوسمانی (Tanzil) • وەرگێڕانی کوردی: تەفسیری ئاسان — بورهان محەممەد ئەمین • سەرچاوە: alquran.cloud</p>`;
@@ -2895,9 +2943,11 @@ function switchTab(tabName) {
             document.getElementById('tasbih-rounds').textContent = state.tasbih.rounds;
             renderTasbihBeads();
             const tasbihBadge=document.getElementById('settings-tasbih-badge');if(tasbihBadge)tasbihBadge.textContent=state.tasbih.count;
+            syncDhikrOptions(); renderTasbihHistory();
+            if (!allDhikr()[state.tasbih.dhikrIndex]) state.tasbih.dhikrIndex = 0;
             document.getElementById('dhikr-selector').value = state.tasbih.dhikrIndex;
 
-            const currentDhikr = DHIKR_PRESETS[state.tasbih.dhikrIndex] || DHIKR_PRESETS[0];
+            const currentDhikr = allDhikr()[state.tasbih.dhikrIndex] || DHIKR_PRESETS[0];
             document.getElementById('dhikr-arabic').textContent = currentDhikr.arabic;
             document.getElementById('dhikr-kurdish').textContent = currentDhikr.kurdish;
 
@@ -2926,7 +2976,29 @@ function switchTab(tabName) {
         const TASBIH_STATS_KEY = 'regay_ramazan_tasbih_stats';
         let tasbihUndo = [];
         function tasbihStats() { let st; try { st = JSON.parse(localStorage.getItem(TASBIH_STATS_KEY) || '{}'); } catch (e) { st = {}; } const d = todayKey(); if (st.day !== d) st = { day: d, today: 0, total: Number(st.total) || 0 }; return st; }
-        function saveTasbihStats(st) { try { localStorage.setItem(TASBIH_STATS_KEY, JSON.stringify(st)); } catch (e) {} }
+        function saveTasbihStats(st) { try { localStorage.setItem(TASBIH_STATS_KEY, JSON.stringify(st)); } catch (e) {} try { const h = JSON.parse(localStorage.getItem(TASBIH_HIST_KEY) || '{}'); h[st.day] = st.today; const keys = Object.keys(h).sort().slice(-30); const out = {}; keys.forEach(k => out[k] = h[k]); localStorage.setItem(TASBIH_HIST_KEY, JSON.stringify(out)); } catch (e) {} }
+        const TASBIH_HIST_KEY = 'regay_ramazan_tasbih_history', CUSTOM_DHIKR_KEY = 'regay_ramazan_custom_dhikr';
+        function renderTasbihHistory() {
+            const el = document.getElementById('tasbih-history'); if (!el) return;
+            let h = {}; try { h = JSON.parse(localStorage.getItem(TASBIH_HIST_KEY) || '{}'); } catch (e) {}
+            const today = todayKey(), days = []; for (let d = 6; d >= 0; d--) days.push(RRPrayer.addDays(today, -d));
+            const max = Math.max(1, ...days.map(k => +h[k] || 0));
+            el.innerHTML = days.map(k => { const n = +h[k] || 0; return `<div class="${k === today ? 'is-today' : ''}" title="${k}: ${n}"><span>${n}</span><i style="height:${Math.round((n / max) * 52)}px"></i><span>${k.slice(8)}</span></div>`; }).join('');
+        }
+        function customDhikrList() { try { const v = JSON.parse(localStorage.getItem(CUSTOM_DHIKR_KEY) || '[]'); return Array.isArray(v) ? v.filter(x => typeof x === 'string').slice(0, 20) : []; } catch (e) { return []; } }
+        function allDhikr() { return [...DHIKR_PRESETS, ...customDhikrList().map(t => ({ arabic: t, kurdish: 'زیکری تایبەتی خۆت', custom: true }))]; }
+        function syncDhikrOptions() {
+            const sel = document.getElementById('dhikr-selector'); if (!sel) return;
+            sel.querySelectorAll('option[data-custom]').forEach(o => o.remove());
+            customDhikrList().forEach((t, i) => { const o = document.createElement('option'); o.value = String(DHIKR_PRESETS.length + i); o.textContent = t + ' (تایبەت)'; o.dataset.custom = '1'; sel.appendChild(o); });
+        }
+        function addCustomDhikr() {
+            const inp = document.getElementById('custom-dhikr-input'); const t = (inp?.value || '').replace(/[<>]/g, '').trim();
+            if (!t) { showToast('دەقی زیکرەکە بنووسە'); return; }
+            const v = customDhikrList(); if (v.includes(t)) { showToast('ئەم زیکرە پێشتر زیادکراوە'); return; } if (v.length >= 20) { showToast('زۆرترین ٢٠ زیکری تایبەت'); return; }
+            v.push(t); try { localStorage.setItem(CUSTOM_DHIKR_KEY, JSON.stringify(v)); } catch (e) {}
+            inp.value = ''; syncDhikrOptions(); state.tasbih.dhikrIndex = DHIKR_PRESETS.length + v.length - 1; state.tasbih.count = 0; saveTasbihState(); renderTasbih(); showToast('زیکرەکەت زیادکرا');
+        }
         function renderTasbihBeads() {
             const svg = document.getElementById('tasbih-beads'); if (!svg) return;
             const N = 33, target = state.tasbih.target || 33, lit = Math.round((state.tasbih.count / target) * N);
