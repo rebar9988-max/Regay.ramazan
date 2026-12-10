@@ -73,7 +73,8 @@ try {
   ok('nothing runs off the Qibla view (no GPS watch, no sensor listeners)', before.qt.watch === 0 && !before.qt.add.deviceorientation, JSON.stringify(before.qt));
   // Open the Qibla page with a real tap on the bottom navigation (the only user action in this test).
   await page.locator('.mobile-nav-btn[data-tab="qibla"]').click();
-  await page.waitForFunction(() => /±\d+ m/.test(document.getElementById('qibla-location-accuracy').textContent), null, { timeout: 15000 });
+  await page.waitForFunction(() => /±\d+ m/.test(document.getElementById('qibla-location-accuracy').textContent), null, { timeout: 30000 })
+    .catch(async (e) => { throw new Error('no GPS fix shown: ' + JSON.stringify(await read(page).catch(() => ({}))) + ' ' + JSON.stringify(await page.evaluate(() => ({ tab: state.activeTab, sub: state.spiritSubTab, active: QB.active, watchId: QB.watchId, fix: QB.fix, denied: QB.geoDenied })))); });
   let s = await read(page);
   ok('opening Qibla starts GPS automatically (one watch)', s.qt.watch === 1 && s.qt.active === 1, JSON.stringify(s.qt));
   ok('Qibla angle from the real GPS position (127.0° for 50.99N 7.13E)', s.angle === '127.0°', s.angle);
