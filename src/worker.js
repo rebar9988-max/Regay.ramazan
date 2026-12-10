@@ -14,7 +14,7 @@ export const CSP = [
   "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com",
   "font-src 'self' https://fonts.gstatic.com data:",
-  "img-src 'self' data: blob: https://*.tile.openstreetmap.org https://unpkg.com",
+  "img-src 'self' data: blob: https://*.tile.openstreetmap.org https://*.basemaps.cartocdn.com https://unpkg.com",
   "connect-src 'self' https://api.aladhan.com https://api.alquran.cloud https://nominatim.openstreetmap.org",
   "media-src 'self' https://cdn.islamic.network",
   "worker-src 'self'",
