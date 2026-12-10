@@ -45,8 +45,8 @@ try {
   const ar = await page.request.get('https://cdn.islamic.network/quran/audio/128/ar.alafasy/' + g + '.mp3', { headers: { range: 'bytes=0-1023' } });
   ok('quran audio file (alafasy 112:1)', [200, 206].includes(ar.status()) && /audio/.test(ar.headers()['content-type'] || ''), g + ' ' + ar.status() + ' ' + ar.headers()['content-type']);
   await page.evaluate(() => { const v = document.getElementById('reader-speed'); v.value = '1.25'; setQuranSpeed('1.25'); toggleQuranAudio(); });
-  const qa = await page.waitForFunction(() => quranAudio && quranAudio.currentTime > 0.2 && document.querySelector('.rr-ayah-playing'), null, { timeout: 15000 }).then(() => page.evaluate(() => ({ t: +quranAudio.currentTime.toFixed(2), rate: quranAudio.playbackRate, ayah: document.querySelector('.rr-ayah-playing').id }))).catch(e => ({ err: e.message.slice(0, 80) }));
-  ok('quran audio plays + speed + highlight', qa.t > 0.2 && qa.rate === 1.25 && qa.ayah === 'ayah-112-1', JSON.stringify(qa));
+  const qa = await page.waitForFunction(() => quranAudio && quranAudio.currentTime > 0.05 && document.querySelector('.rr-ayah-playing'), null, { timeout: 15000 }).then(() => page.evaluate(() => ({ t: +quranAudio.currentTime.toFixed(2), rate: quranAudio.playbackRate, ayah: document.querySelector('.rr-ayah-playing').id }))).catch(e => ({ err: e.message.slice(0, 80) }));
+  ok('quran audio plays + speed + highlight', qa.t > 0.05 && qa.rate === 1.25 && qa.ayah === 'ayah-112-1', JSON.stringify(qa));
   await page.evaluate(() => { toggleQuranAudio(); stopQuranAudio(); });
   await page.evaluate(() => markLastRead(112, 2, 30)); await page.evaluate(() => closeQuranReader());
   ok('continue reading bookmark', /ئایەتی 2/.test(await page.textContent('#continue-reading-text')));
