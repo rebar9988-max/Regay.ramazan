@@ -46,7 +46,7 @@ try {
   ok('quran audio file (alafasy 112:1)', [200, 206].includes(ar.status()) && /audio/.test(ar.headers()['content-type'] || ''), g + ' ' + ar.status() + ' ' + ar.headers()['content-type']);
   await page.evaluate(() => { const v = document.getElementById('reader-speed'); v.value = '1.25'; setQuranSpeed('1.25'); toggleQuranAudio(); });
   const qa = await page.waitForFunction(() => quranAudio && quranAudio.currentTime > 0.05 && document.querySelector('.rr-ayah-playing'), null, { timeout: 15000 }).then(() => page.evaluate(() => ({ t: +quranAudio.currentTime.toFixed(2), rate: quranAudio.playbackRate, ayah: document.querySelector('.rr-ayah-playing').id }))).catch(e => ({ err: e.message.slice(0, 80) }));
-  ok('quran audio plays + speed + highlight', qa.t > 0.05 && qa.rate === 1.25 && qa.ayah === 'ayah-112-1', JSON.stringify(qa));
+  ok('quran audio plays + speed + highlight', qa.t >= 0.05 && qa.rate === 1.25 && qa.ayah === 'ayah-112-1', JSON.stringify(qa));
   await page.evaluate(() => { localStorage.removeItem('regay_ramazan_quran_favs'); });
   await page.click('[data-fav-ayah="112:1"]');
   ok('quran ayah → favorites', await page.evaluate(() => isAyahFav(112, 1) && document.querySelector('[data-fav-ayah="112:1"]').getAttribute('aria-pressed') === 'true' && quranFavs()[0].ar.length > 5));
