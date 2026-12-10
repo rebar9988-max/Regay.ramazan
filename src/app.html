@@ -1444,6 +1444,90 @@ html.rr-light body .rr-icard-bar>i{display:block;height:100%;background:linear-g
 html.rr-light body .rr-icard:focus-visible,html.rr-light body .rr-icard-wide:focus-visible{outline:3px solid #D5AE65;outline-offset:2px}
 html.rr-light body .rr-icard:active,html.rr-light body .rr-icard-wide:active{transform:scale(.99)}
 </style>
+<style id="rr-quality-2026-12">
+/* ==========================================================================
+   QUALITY PASS (Dec 2026): accessibility, RTL, touch targets, dialogs, progress.
+   Last layer, scoped like Emerald Serenity (html.rr-light.rr-es) so it wins without changing the identity.
+   ========================================================================== */
+/* Sticky header on every page: overflow-x:hidden on <body> made it a scroll box, which disabled position:sticky. */
+html,body{overflow-x:clip}
+@supports not (overflow:clip){body{overflow-x:visible}html{overflow-x:hidden}}
+html.rr-light.rr-es body header.sticky{position:sticky!important;top:0!important;z-index:30!important}
+/* Readable secondary text: WCAG AA (≥4.5:1 on the emerald cards) and nothing smaller than 11px. */
+html.rr-light.rr-es{--es-ink3:#A9C7BC;--cx-faint:#A9C7BC}
+html.rr-light.rr-es body .text-\[9px\],html.rr-light.rr-es body .text-\[10px\]{font-size:11px!important;line-height:1.6!important}
+html.rr-light.rr-es body .text-slate-500{color:#A9C7BC!important}
+html.rr-light.rr-es body .text-slate-400{color:#B7CFC6!important}
+html.rr-light.rr-es body .rr-eyebrow,html.rr-light.rr-es body .rr-prayer-interval,html.rr-light.rr-es body .rr-suhoor-iftar span,html.rr-light.rr-es body .rr-section-head>span,html.rr-light.rr-es body .rr-source-note,html.rr-light.rr-es body .rr-progress-copy,html.rr-light.rr-es body .rr-zone-note,html.rr-light.rr-es body .rr-week-dot small,html.rr-light.rr-es body .rr-tracker-note,html.rr-light.rr-es body .rr-shortcut small,html.rr-light.rr-es body .rr-more-item b,html.rr-light.rr-es body .qibla-stat span,html.rr-light.rr-es body .qibla-map-caption,html.rr-light.rr-es body .rr-audio-note{font-size:12px!important}
+html.rr-light.rr-es body .rr-icard-wide .rr-eyebrow{font-size:13px!important}
+html.rr-light.rr-es body .rr-icard-wide .rr-progress-copy{font-size:12.5px!important}
+html.rr-light.rr-es body .rr-more-item b{font-size:12.5px!important}
+html.rr-light.rr-es body .rr-bottom-nav .mobile-nav-btn span:last-child{font-size:11.5px!important}
+html.rr-light.rr-es body .rr-section-head>span,html.rr-light.rr-es body .rr-prayer-interval span{color:var(--es-gold)!important;opacity:1!important}
+html.rr-light.rr-es body .rr-prayer-interval{opacity:1!important}
+html.rr-light.rr-es body #daily-habits-list>button p:nth-child(2){font-size:12px!important;line-height:1.6!important}
+html.rr-light.rr-es body .rr-juz-read small,html.rr-light.rr-es body .rr-reader-sub,html.rr-light.rr-es body .rr-ayah-actions,html.rr-light.rr-es body .rr-ayah-mark,html.rr-light.rr-es body .rr-reader-source,html.rr-light.rr-es body .rr-ayah-fav,html.rr-light.rr-es body .rr-fav-kind,html.rr-light.rr-es body .rr-tasbih-hist div,html.rr-light.rr-es body .qibla-map-placeholder small,html.rr-light.rr-es body .qibla-chip{font-size:12px!important}
+/* Touch targets ≥44px. */
+html.rr-light.rr-es body .rr-bottom-nav .mobile-nav-btn{min-height:52px}
+html.rr-light.rr-es body .rr-prow-check,html.rr-light.rr-es body .rr-prow-sound,html.rr-light.rr-es body .rr-icon-button,html.rr-light.rr-es body .rr-drawer-btn{min-width:44px!important;min-height:44px!important}
+html.rr-light.rr-es body #section-settings select,html.rr-light.rr-es body #section-ai button,html.rr-light.rr-es body .rr-pill{min-height:44px}
+html.rr-light.rr-es body :focus-visible{outline:3px solid var(--es-gold)!important;outline-offset:2px!important}
+/* "Tomorrow" tag: after Isha the next Fajr is tomorrow's — said everywhere it is shown. */
+.rr-day-tag{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:800;line-height:1.7;vertical-align:middle;background:rgba(227,194,125,.18);color:#F4DDA0;border:1px solid rgba(227,194,125,.45)}
+.rr-day-tag[hidden]{display:none}
+html.rr-light.rr-es body .rr-suhoor-iftar .rr-day-tag{align-self:center;margin:2px 0 0;color:#F4DDA0!important;font-size:11px!important}
+html.rr-light.rr-es body #monthly-modal thead th{background:#0B4A3E!important;position:sticky;top:0;z-index:1}
+/* Dialogs: real close button, skeleton loading, error with retry. */
+html.rr-light.rr-es body .rr-close-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:44px;padding:0 14px;border-radius:14px;font-size:13px;font-weight:800;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22)}
+html.rr-light.rr-es body .rr-close-btn:active{transform:scale(.97)}
+html.rr-light.rr-es body #monthly-modal{-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important;background:rgba(1,14,11,.55)!important}
+html.rr-light.rr-es body #monthly-modal>.glass-card{min-height:min(60dvh,520px);padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))!important}
+.rr-modal-sub{font-size:12px;color:#B7CFC6}
+.rr-skel{display:grid;gap:10px;padding:8px 2px}
+.rr-skel i{display:block;height:30px;border-radius:10px;background:rgba(255,255,255,.08)}
+.rr-skel p{margin:0 0 4px;text-align:center;font-size:13px;color:#C4DAD2}
+.rr-month-table td,.rr-month-table th{font-size:13px}
+.rr-month-src{margin-top:12px;font-size:11.5px;line-height:1.8;text-align:center;color:#B7CFC6!important}
+.rr-month-err{display:flex;flex-direction:column;align-items:center;gap:12px;padding:32px 8px;text-align:center;font-size:14px;color:#F2F8F5}
+.rr-btn-retry{min-height:44px;padding:0 18px;border-radius:14px;font-weight:800;font-size:13px;color:#05302A;background:#E3C27D}
+/* Home source note: one isolated item per line part, no stray bullets. */
+html.rr-light.rr-es body .rr-source-note{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 0;line-height:1.9}
+.rr-src-item{white-space:nowrap}
+.rr-src-item+.rr-src-item::before{content:"•";margin:0 6px;opacity:.7}
+bdi{unicode-bidi:isolate}
+html.rr-light.rr-es body .rr-credits{text-align:left;unicode-bidi:isolate}
+/* Adhan volume slider: identical on iOS and Android; fill follows the value from the right (RTL). */
+.rr-range{-webkit-appearance:none;appearance:none;height:28px;background:transparent;cursor:pointer;direction:rtl}
+.rr-range::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(to left,#12896F 0,#7FE3C4 var(--v,90%),rgba(255,255,255,.16) var(--v,90%))}
+.rr-range::-moz-range-track{height:8px;border-radius:99px;background:rgba(255,255,255,.16)}
+.rr-range::-moz-range-progress{height:8px;border-radius:99px;background:#12896F}
+.rr-range::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:#fff;border:3px solid #12896F;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.rr-range::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #12896F}
+/* 7-day tracker: weekday + date under each bar. */
+.rr-week-title{margin-top:12px;font-size:12px;font-weight:700;color:#C4DAD2}
+html.rr-light.rr-es body .rr-week-dot small{display:flex;flex-direction:column;align-items:center;line-height:1.35}
+html.rr-light.rr-es body .rr-week-dot small em{font-style:normal;font-size:11px;font-weight:700;color:#C4DAD2}
+html.rr-light.rr-es body .rr-week-dot.is-today small,html.rr-light.rr-es body .rr-week-dot.is-today small em{color:var(--es-gold)!important}
+html.rr-light.rr-es body .rr-week-dot i{height:8px!important;background:linear-gradient(to left,#7FE3C4 calc(var(--p)*100%),rgba(255,255,255,.16) 0)!important}
+/* Progress bars visible even when empty (track + 2px marker). */
+html.rr-light.rr-es .rr-wird .rw-bar{height:7px!important;background:rgba(255,255,255,.16)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+html.rr-light.rr-es .rr-wird .rw-bar>i{min-width:3px}
+html.rr-light.rr-es body .rr-icard-bar{height:8px;background:rgba(255,255,255,.18)}
+html.rr-light.rr-es body .rr-icard-bar>i{min-width:3px}
+/* Wird: dua of the day says it opens in full; empty special-wird card is an "add" action spanning the row. */
+.rw-feat-more{display:inline-flex;align-items:center;gap:4px;align-self:flex-end;margin-top:4px;padding:6px 12px;min-height:36px;border-radius:999px;font-size:12.5px;font-weight:800;color:#05302A;background:#E3C27D}
+.rw-feat-more svg{width:16px;height:16px}
+html.rr-light.rr-es .rr-wird .rw-cat.is-custom{grid-column:1/-1;min-height:96px}
+html.rr-light.rr-es .rr-wird .rw-cat.is-empty{border-style:dashed!important;border-color:rgba(227,194,125,.55)!important}
+.rw-cta{color:#F4DDA0!important;font-weight:700}
+/* AI: the disclaimer is visible before the first question. */
+.rr-ai-disclaimer{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:16px;background:rgba(227,194,125,.12);border:1px solid rgba(227,194,125,.5);color:#F2F8F5;font-size:13px;line-height:1.8}
+.rr-ai-disclaimer svg{flex:none;margin-top:3px;color:#F4DDA0}
+.rr-ai-disclaimer b{color:#F4DDA0}
+.rr-row-hint{font-size:12px;color:#B7CFC6;margin-top:2px}
+/* Illustrated cards inside <picture> (AVIF with WebP fallback). */
+.rr-icard picture,.rr-icard-wide picture{display:contents}
+</style>
 </head>
 <body class="islamic-pattern flex flex-col selection:bg-gold-400/30 selection:text-gold-300">
 
@@ -1517,7 +1601,7 @@ html.rr-light body .rr-icard:active,html.rr-light body .rr-icard-wide:active{tra
    <p id="zone-note" class="rr-zone-note hidden"></p>
    <div class="rr-next-prayer rr-arc-wrap">
     <svg class="rr-arc" viewBox="0 0 300 165" aria-hidden="true" focusable="false"><path class="rr-arc-bg" d="M280 150 A130 130 0 0 0 20 150"/><path id="rr-arc-fg" class="rr-arc-fg" d="M280 150 A130 130 0 0 0 20 150" stroke-dasharray="408.4" stroke-dashoffset="408.4"/><g class="rr-arc-ticks"><circle cx="280" cy="150" r="5"/><circle cx="20" cy="150" r="5"/></g><circle id="rr-arc-dot" class="rr-arc-dot" cx="280" cy="150" r="7"/></svg>
-    <div class="rr-next-copy"><span class="rr-eyebrow">نوێژی داهاتوو</span><strong id="next-prayer-label">نیوەڕۆ 12:06</strong><span class="rr-countdown"><span data-i18n="remaining">ماوە</span> <b id="countdown-display" dir="ltr">00:00:00</b></span></div>
+    <div class="rr-next-copy"><span class="rr-eyebrow">نوێژی داهاتوو</span><strong id="next-prayer-label">نیوەڕۆ 12:06</strong><span id="next-day-tag" class="rr-day-tag" hidden>سبەی</span><span class="rr-countdown"><span data-i18n="remaining">ماوە</span> <b id="countdown-display" dir="ltr">00:00:00</b></span></div>
     
    </div>
    <svg class="rr-es-arch" viewBox="0 0 320 260" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><defs><linearGradient id="esArchG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4DDA0"/><stop offset=".55" stop-color="#C9A35A" stop-opacity=".75"/><stop offset="1" stop-color="#C9A35A" stop-opacity="0"/></linearGradient><linearGradient id="esArchF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".10"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".02"/></linearGradient></defs><path d="M20 258V112C20 70 70 52 110 40c26-8 42-20 50-38 8 18 24 30 50 38 40 12 90 30 90 72v146" fill="url(#esArchF)" stroke="url(#esArchG)" stroke-width="1.6"/><path d="M34 258V116c0-34 44-50 80-61 22-7 38-17 46-31 8 14 24 24 46 31 36 11 80 27 80 61v142" fill="none" stroke="url(#esArchG)" stroke-width=".8" stroke-opacity=".6"/><circle cx="160" cy="2.5" r="2.5" fill="#F4DDA0"/></svg>
@@ -1527,8 +1611,8 @@ html.rr-light body .rr-icard:active,html.rr-light body .rr-icard-wide:active{tra
    <div class="rr-prayer-progress"><div id="prayer-progress-bar" style="width:45%"></div></div>
    <div class="rr-prayer-interval"><span id="prev-prayer-label">بەیانی 05:49</span><span>کاتی نوێژ</span></div>
    <div class="rr-suhoor-iftar">
-    <div><span data-i18n="suhoor_label">نوێژی بەیانی (فەجر)</span><b id="suhoor-time" dir="ltr">05:49</b></div>
-    <div><span data-i18n="iftar_label">نوێژی مەغریب</span><b id="iftar-time" dir="ltr">16:56</b></div>
+    <div><span data-i18n="suhoor_label">نوێژی بەیانی (فەجر)</span><b id="suhoor-time" dir="ltr">05:49</b><span id="suhoor-tag" class="rr-day-tag" hidden>سبەی</span></div>
+    <div><span data-i18n="iftar_label">نوێژی مەغریب</span><b id="iftar-time" dir="ltr">16:56</b><span id="iftar-tag" class="rr-day-tag" hidden>سبەی</span></div>
    </div>
   </div>
 
@@ -1544,14 +1628,14 @@ html.rr-light body .rr-icard:active,html.rr-light body .rr-icard-wide:active{tra
 
   <div class="rr-section-head"><h2>خزمەتە گرنگەکانی ڕۆژانەت</h2><span>ڕێگای خێرا</span></div>
   <div class="rr-icards">
-   <button type="button" onclick="continueReading()" class="rr-icard is-primary"><img src="/img/cards/continue.webp" alt="" width="430" height="230" decoding="async" class="rr-icard-img"><b>بەردەوامبوون لە خوێندنەوە</b><small>قورئانی پیرۆز</small><span class="rr-icard-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></button>
-   <button type="button" onclick="switchTab('qibla');switchSpiritSubTab('tasbih')" class="rr-icard"><img src="/img/cards/tasbih.webp" alt="" width="430" height="230" decoding="async" class="rr-icard-img"><b>تەسبیح</b><small>ژماردنی زیکر</small><span class="rr-icard-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></button>
-   <button type="button" onclick="switchTab('adhkar');switchAdhkarTab('morning')" class="rr-icard"><img src="/img/cards/wird.webp" alt="" width="430" height="230" decoding="async" class="rr-icard-img"><b>وێردی بەیانی و ئێوارە</b><small>وێرد و ئەذکار</small><span class="rr-icard-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></button>
-   <button type="button" onclick="openMonthlyModal()" class="rr-icard"><img src="/img/cards/monthly.webp" alt="" width="430" height="230" decoding="async" class="rr-icard-img"><b>خشتەی مانگانە</b><small>کاتەکانی بانگ</small><span class="rr-icard-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></button>
+   <button type="button" onclick="continueReading()" class="rr-icard is-primary"><picture><source srcset="/img/cards/continue.avif" type="image/avif"><img src="/img/cards/continue.webp" alt="" width="430" height="230" loading="lazy" decoding="async" class="rr-icard-img"></picture><b>بەردەوامبوون لە خوێندنەوە</b><small>قورئانی پیرۆز</small><span class="rr-icard-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></button>
+   <button type="button" onclick="switchTab('qibla');switchSpiritSubTab('tasbih')" class="rr-icard"><picture><source srcset="/img/cards/tasbih.avif" type="image/avif"><img src="/img/cards/tasbih.webp" alt="" width="430" height="230" loading="lazy" decoding="async" class="rr-icard-img"></picture><b>تەسبیح</b><small>ژماردنی زیکر</small><span class="rr-icard-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></button>
+   <button type="button" onclick="switchTab('adhkar');switchAdhkarTab('morning')" class="rr-icard"><picture><source srcset="/img/cards/wird.avif" type="image/avif"><img src="/img/cards/wird.webp" alt="" width="430" height="230" loading="lazy" decoding="async" class="rr-icard-img"></picture><b>وێردی بەیانی و ئێوارە</b><small>وێرد و ئەذکار</small><span class="rr-icard-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></button>
+   <button type="button" onclick="openMonthlyModal()" class="rr-icard"><picture><source srcset="/img/cards/monthly.avif" type="image/avif"><img src="/img/cards/monthly.webp" alt="" width="430" height="230" loading="lazy" decoding="async" class="rr-icard-img"></picture><b>خشتەی مانگانە</b><small>کاتەکانی بانگ</small><span class="rr-icard-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></button>
   </div>
 
   <button type="button" onclick="continueReading()" class="rr-icard-wide">
-   <img src="/img/cards/quran-wide.webp" alt="" width="442" height="345" decoding="async" class="rr-icard-wide-img">
+   <picture><source srcset="/img/cards/quran-wide.avif" type="image/avif"><img src="/img/cards/quran-wide.webp" alt="" width="442" height="345" loading="lazy" decoding="async" class="rr-icard-wide-img"></picture>
    <div class="rr-icard-wide-copy"><span class="rr-eyebrow">بەردەوام بە لە خوێندنەوە</span><strong class="arabic-text" lang="ar">قُرْآنُ الْكَرِيم</strong><small id="continue-reading-text">دەست بکە بە خوێندنەوەی قورئانی پیرۆز</small><span class="rr-progress-copy" id="continue-reading-progress">بەردەوام بە لە گەشتەکەت لەگەڵ قورئان</span><span class="rr-icard-bar" role="progressbar" aria-label="خەتم" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" id="continue-reading-bar"><i style="width:0%"></i></span></div>
   </button>
 
@@ -1808,6 +1892,10 @@ html.rr-light body .rr-icard:active,html.rr-light body .rr-icard-wide:active{tra
                     </button>
                 </div>
 
+                <div class="rr-ai-disclaimer" role="note">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+                    <p><b>تێبینیی گرنگ:</b> ئەم یاریدەدەرە زیرەکیی دەستکردە و دەکرێت هەڵە بکات. وەڵامەکانی فەتوا نین؛ بۆ بڕیاری شەرعی و مەسەلەی تایبەت بگەڕێوە بۆ زانایەکی متمانەپێکراو و سەرچاوەکان بپشکنە.</p>
+                </div>
                 <!-- Security & بەستەری سێرڤەر Status Banner -->
                 <div id="ai-security-notice" class="mt-3.5 p-3 rounded-2xl bg-navy-950/80 border border-gold-400/25 flex items-center justify-between gap-2 text-xs">
                     <div class="flex items-center gap-2 text-gold-300">
@@ -1875,12 +1963,12 @@ html.rr-light body .rr-icard:active,html.rr-light body .rr-icard-wide:active{tra
             <p class="text-xs font-semibold text-gold-300/80 px-1">پێداویستییە سەرەکییەکان</p>
             <div class="glass-card rounded-3xl divide-y divide-white/10 overflow-hidden">
                 <!-- Change City / Location -->
-                <button onclick="openCityModal()" class="w-full p-4 flex items-center justify-between hover:bg-white/5 transition-colors text-right">
+                <button type="button" onclick="openCityModal()" class="w-full p-4 flex items-center justify-between hover:bg-white/5 transition-colors text-right" aria-describedby="settings-city-hint">
                     <div class="flex items-center gap-3">
                         <div class="w-9 h-9 rounded-xl bg-gold-400/15 text-gold-400 flex items-center justify-center">
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
                         </div>
-                        <span class="text-sm font-bold text-white">گۆڕینی شار و شوێن</span>
+                        <span class="flex flex-col"><span class="text-sm font-bold text-white">شوێنی ئێستا (&#x2068;GPS&#x2069;)</span><span id="settings-city-hint" class="rr-row-hint">خۆکار دیاری دەکرێت • هەمان شوێنی سەرەوەی پەڕە</span></span>
                     </div>
                     <div class="flex items-center gap-2">
                         <span id="settings-city-badge" class="text-xs font-semibold bg-gold-400/15 text-gold-300 px-3 py-1 rounded-full">هەولێر</span>
@@ -1933,26 +2021,26 @@ html.rr-light body .rr-icard:active,html.rr-light body .rr-icard-wide:active{tra
                     <select id="asr-school-select" onchange="handleAsrSchoolChange()" class="bg-navy-950 border border-white/15 rounded-xl px-3 py-2 text-xs font-semibold text-gold-300"><option value="0">شافیعی، مالیکی، حەنبەلی</option><option value="1">حەنەفی</option></select></div>
                 <div class="flex items-center justify-between gap-3"><label for="hijri-adj-select" class="text-sm font-bold text-white">ڕاستکردنەوەی ڕێکەوتی کۆچی</label>
                     <select id="hijri-adj-select" onchange="handleHijriAdjChange()" class="bg-navy-950 border border-white/15 rounded-xl px-3 py-2 text-xs font-semibold text-gold-300"><option value="-2">-٢ ڕۆژ</option><option value="-1">-١ ڕۆژ</option><option value="0">بێ گۆڕان (ئومولقورا)</option><option value="1">+١ ڕۆژ</option><option value="2">+٢ ڕۆژ</option></select></div>
-                <p class="text-[11px] text-slate-400 leading-5">کاتەکان بە هەژمارکردنی فەلەکی دیاری دەکرێن (بە ئینتەرنێت لە Aladhan API، بێ ئینتەرنێت لەناو ئەپەکە). ئاگادارکردنەوەی بانگ تەنها کاتێک کار دەکات کە ئەپەکە کراوە بێت یان لە پاشبنەمادا چالاک بێت؛ لە iPhone پێویستە ئەپەکە بخرێتە سەر Home Screen.</p>
+                <p class="text-[11px] text-slate-400 leading-5">کاتەکان بە هەژمارکردنی فەلەکی دیاری دەکرێن (بە ئینتەرنێت لە &#x2068;Aladhan&nbsp;API&#x2069;، بێ ئینتەرنێت لەناو ئەپەکە). ئاگادارکردنەوەی بانگ تەنها کاتێک کار دەکات کە ئەپەکە کراوە بێت یان لە پاشبنەمادا چالاک بێت؛ لە &#x2068;iPhone&#x2069; پێویستە ئەپەکە بخرێتە سەر &#x2068;Home&nbsp;Screen&#x2069;.</p>
             </div>
             <div class="glass-card rounded-3xl p-4 space-y-3" id="adhan-sound-card">
                 <div><h3 class="text-sm font-bold text-gold-400">دەنگی بانگ</h3><p class="text-xs text-slate-400 mt-1">لە کاتی هەر پێنج فەرزەکە بانگ لێدەدرێت بۆ ئەو نوێژانەی زەنگەکەیان چالاکە؛ بۆ بەیانی بانگی بەیانی.</p></div>
-                <div class="flex items-center gap-3"><span class="text-gold-300 shrink-0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span><label for="adhan-volume" class="sr-only">ئاستی دەنگی بانگ</label><input id="adhan-volume" type="range" min="0" max="100" step="5" value="90" oninput="setAdhanVolume(this.value)" class="w-full"><b id="adhan-volume-label" class="text-xs text-white w-9 text-left">90%</b></div>
+                <div class="flex items-center gap-3"><span class="text-gold-300 shrink-0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span><label for="adhan-volume" class="sr-only">ئاستی دەنگی بانگ</label><input id="adhan-volume" type="range" min="0" max="100" step="5" value="90" oninput="setAdhanVolume(this.value)" class="rr-range w-full" style="--v:90%"><b id="adhan-volume-label" class="text-xs text-white w-10 text-left tabular-nums" dir="ltr" aria-hidden="true">90%</b></div>
                 <div class="grid grid-cols-3 gap-2">
                     <button onclick="playAdhan('regular','بانگ')" class="rounded-xl bg-gold-400 text-navy-950 font-bold text-xs py-3 inline-flex items-center justify-center gap-1.5"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z"/></svg><span>بانگ</span></button>
                     <button onclick="playAdhan('fajr','بانگی بەیانی')" class="rounded-xl bg-gold-400 text-navy-950 font-bold text-xs py-3 inline-flex items-center justify-center gap-1.5"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z"/></svg><span>بانگی بەیانی</span></button>
                     <button onclick="stopAdhan()" class="rounded-xl border border-gold-400/40 text-gold-300 font-bold text-xs py-3 inline-flex items-center justify-center gap-1.5"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg><span>وەستاندن</span></button>
                 </div>
-                <p class="text-[11px] text-slate-400 leading-5">کاتێک ئەپەکە کراوەیە بانگ بە دەنگ لێدەدرێت. کاتێک داخراوە، وێبگەڕ (بە تایبەتی iPhone) ڕێگە بە دەنگی تایبەت نادات و تەنها ئاگادارکردنەوە بە دەنگی سیستەم دێت. لە iPhone ئەپەکە بخە سەر Home Screen و جارێک لێرە دوگمەی بانگ تاقی بکەرەوە.</p>
-                <p class="text-[10px] text-slate-500 leading-4" dir="ltr">Adhan audio: “Adhan, Great Mosque of Mecca – Jan 21, 2013” by Seyfula Islam; “Eid al-Fitr Fajr azan at Malmö Mosque” (muezzin Besim Azemi) by Islamic Center Malmö — both via Wikimedia Commons, licensed <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener" class="underline">CC BY 3.0</a>. Audio extracted, converted to mono MP3 and loudness-normalised. <a href="/audio/CREDITS.txt" target="_blank" rel="noopener" class="underline">Credits</a></p>
+                <p class="text-[11px] text-slate-400 leading-5">کاتێک ئەپەکە کراوەیە بانگ بە دەنگ لێدەدرێت. کاتێک داخراوە، وێبگەڕ (بە تایبەتی &#x2068;iPhone&#x2069;) ڕێگە بە دەنگی تایبەت نادات و تەنها ئاگادارکردنەوە بە دەنگی سیستەم دێت. لە &#x2068;iPhone&#x2069; ئەپەکە بخە سەر &#x2068;Home&nbsp;Screen&#x2069; و جارێک لێرە دوگمەی بانگ تاقی بکەرەوە.</p>
+                <p class="rr-credits text-[10px] text-slate-500 leading-4" dir="ltr" lang="en" style="text-align:left">Adhan audio: “Adhan, Great Mosque of Mecca – Jan 21, 2013” by Seyfula Islam; “Eid al-Fitr Fajr azan at Malmö Mosque” (muezzin Besim Azemi) by Islamic Center Malmö — both via Wikimedia Commons, licensed <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener" class="underline">CC BY 3.0</a>. Audio extracted, converted to mono MP3 and loudness-normalised. <a href="/audio/CREDITS.txt" target="_blank" rel="noopener" class="underline">Credits</a></p>
             </div>
             <div class="glass-card rounded-3xl p-4 space-y-3"><div><h3 class="text-sm font-bold text-gold-400">پاراستن و گەڕاندنەوەی داتا</h3><p class="text-xs text-slate-400 mt-1">پاشەکەوتی خەتم، ویرد، تەسبیح و ڕێکخستنەکان بە JSON</p></div><div class="grid grid-cols-2 gap-2"><button onclick="exportAppBackup()" class="rounded-xl bg-gold-400 text-navy-950 font-bold text-xs py-3">هەناردەکردنی پاشەکەوت</button><button onclick="document.getElementById('backup-import-file').click()" class="rounded-xl border border-gold-400/40 text-gold-300 font-bold text-xs py-3">هاوردەکردنی پاشەکەوت</button></div><input id="backup-import-file" type="file" accept="application/json,.json" class="hidden" onchange="importAppBackup(event)"></div>
 
             <!-- About & Privacy -->
             <div class="glass-card rounded-3xl p-4 text-xs text-slate-300 space-y-1.5">
-                <p class="font-bold text-gold-400">دەربارەی ڕێگای ڕەمەزان (Regay Ramazan)</p>
+                <p class="font-bold text-gold-400">دەربارەی ڕێگای ڕەمەزان (&#x2068;Regay&nbsp;Ramazan&#x2069;)</p>
                 <p class="leading-relaxed">
-                    ئەپڵیکەیشنێکی ئیسلامیی مۆدێرن و بێبەرامبەرە بۆ خزمەتکردنی موسڵمانان لە کوردستان و هەموو جیهان. سەرجەم زانیارییەکانی خەتم، زیکر و عیبادەتەکانت تەنها لە ناو ئامێرەکەی خۆتدا (LocalStorage) پارێزراون.
+                    ئەپڵیکەیشنێکی ئیسلامیی مۆدێرن و بێبەرامبەرە بۆ خزمەتکردنی موسڵمانان لە کوردستان و هەموو جیهان. سەرجەم زانیارییەکانی خەتم، زیکر و عیبادەتەکانت تەنها لە ناو ئامێرەکەی خۆتدا (&#x2068;LocalStorage&#x2069;) پارێزراون.
                 </p>
             </div>
         </section>
@@ -1960,16 +2048,16 @@ html.rr-light body .rr-icard:active,html.rr-light body .rr-icard-wide:active{tra
     </main>
 
     <!-- Mobile Bottom Navigation Bar (Inspired by Screenshots 2-7) -->
-    <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 pb-safe-nav rr-bottom-nav">
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 pb-safe-nav rr-bottom-nav" aria-label="ڕێڕەوی سەرەکی">
   <div class="grid grid-cols-5 h-16 items-center px-2">
-   <button onclick="switchTab('home')" data-tab="home" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 py-1 text-gold-400"><span class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span><span>سەرەتا</span></button>
-   <button onclick="switchTab('quran')" data-tab="quran" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 py-1"><span class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M4 17h16"/></svg></span><span>قورئان</span></button>
-   <button onclick="openMonthlyModal()" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 py-1"><span class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span>نوێژ</span></button>
-   <button onclick="switchTab('qibla')" data-tab="qibla" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 py-1"><span class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><span>قیبلە</span></button>
-   <button onclick="openMoreMenu()" id="rr-more-button" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 py-1"><span class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></span><span>زیاتر</span></button>
+   <button type="button" onclick="switchTab('home')" data-tab="home" data-nav="home" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 py-1 text-gold-400"><span class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span><span>سەرەتا</span></button>
+   <button type="button" onclick="switchTab('quran')" data-tab="quran" data-nav="quran" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 py-1"><span class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M4 17h16"/></svg></span><span>قورئان</span></button>
+   <button type="button" onclick="openMonthlyModal()" data-nav="prayer" aria-haspopup="dialog" aria-controls="monthly-modal" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 py-1"><span class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span>نوێژ</span></button>
+   <button type="button" onclick="switchTab('qibla')" data-tab="qibla" data-nav="qibla" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 py-1"><span class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><span>قیبلە</span></button>
+   <button type="button" onclick="openMoreMenu()" id="rr-more-button" data-nav="more" aria-haspopup="dialog" aria-expanded="false" aria-controls="rr-more-menu" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 py-1"><span class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></span><span>زیاتر</span></button>
   </div>
  </nav>
- <div id="rr-more-menu" class="hidden fixed inset-0 z-40">
+ <div id="rr-more-menu" class="hidden fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label="زیاتر لە ڕێگای ڕەمەزان">
   <button onclick="closeMoreMenu()" class="absolute inset-0 w-full h-full bg-black/60" aria-label="داخستن"></button>
   <div class="absolute bottom-20 left-4 right-4 rounded-3xl p-4 rr-more-sheet">
    <div class="flex items-center justify-between mb-3"><strong>زیاتر لە ڕێگای ڕەمەزان</strong><button onclick="closeMoreMenu()" aria-label="داخستن" class="rr-icon-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div>
@@ -2017,14 +2105,14 @@ html.rr-light body .rr-icard:active,html.rr-light body .rr-icard-wide:active{tra
 
     <!-- MODAL 2: MONTHLY PRAYER TIMETABLE                         -->
     <!-- ========================================================= -->
-    <div id="monthly-modal" role="dialog" aria-modal="true" aria-labelledby="monthly-modal-title" class="fixed inset-0 z-50 hidden bg-navy-950/85 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="monthly-modal" role="dialog" aria-modal="true" aria-labelledby="monthly-modal-title" class="fixed inset-0 z-50 hidden bg-navy-950/85 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this)closeMonthlyModal()">
         <div class="glass-card w-full max-w-2xl rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[88dvh] flex flex-col border-gold-400/30">
             <div class="flex items-center justify-between border-b border-white/10 pb-3 shrink-0">
                 <div>
                     <h3 id="monthly-modal-title" class="text-base font-bold text-gold-400">کاتەکانی بانگ</h3>
-                    <p class="text-[11px] text-slate-400">خشتەی مانگانە بەپێی شار و شێوازی هەژمارکردن</p>
+                    <p class="rr-modal-sub">خشتەی مانگانە بەپێی شار و شێوازی هەژمارکردن</p>
                 </div>
-                <button onclick="closeMonthlyModal()" class="text-xs font-bold text-slate-300 hover:text-white bg-navy-950 px-3 py-1.5 rounded-xl border border-white/10">داخستن</button>
+                <button type="button" id="monthly-close" onclick="closeMonthlyModal()" class="rr-close-btn" aria-label="داخستنی خشتەی مانگانە"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg><span>داخستن</span></button>
             </div>
             <div id="monthly-table-wrapper" class="overflow-y-auto flex-1">
                 <!-- Populated via JS -->
@@ -2387,8 +2475,21 @@ html.rr-light body .rr-icard:active,html.rr-light body .rr-icard-wide:active{tra
         }
 
 
-        function openMoreMenu(){const m=document.getElementById('rr-more-menu');if(m)m.classList.remove('hidden');const b=document.getElementById('rr-more-button');if(b)b.classList.add('text-gold-400')}
-function closeMoreMenu(){const m=document.getElementById('rr-more-menu');if(m)m.classList.add('hidden');const b=document.getElementById('rr-more-button');if(b)b.classList.remove('text-gold-400')}
+        // Bottom navigation: exactly one item is marked active. Sections reached from «زیاتر» mark «زیاتر».
+        const NAV_MORE_TABS = ['adhkar', 'ai', 'settings'];
+        function setNavActive(key) {
+            const item = ['home', 'quran', 'prayer', 'qibla'].includes(key) ? key : (NAV_MORE_TABS.includes(key) || key === 'more' ? 'more' : 'home');
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                const on = btn.dataset.nav === item;
+                btn.classList.toggle('text-gold-400', on); btn.classList.toggle('active', on); btn.classList.toggle('text-slate-400', !on);
+                if (on) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
+                const wrap = btn.querySelector('.nav-icon-wrap');
+                if (wrap) wrap.className = on ? 'nav-icon-wrap w-9 h-9 rounded-full flex items-center justify-center bg-gold-400 text-navy-950 shadow-lg -translate-y-1 transition-all' : 'nav-icon-wrap w-8 h-8 rounded-full flex items-center justify-center text-turq-300/80 transition-all';
+            });
+        }
+        let moreOpener = null;
+        function openMoreMenu(){const m=document.getElementById('rr-more-menu');if(!m)return;moreOpener=document.activeElement;m.classList.remove('hidden');setNavActive('more');const b=document.getElementById('rr-more-button');if(b)b.setAttribute('aria-expanded','true');m.querySelector('.rr-more-item')?.focus({preventScroll:true})}
+function closeMoreMenu(){const m=document.getElementById('rr-more-menu');if(!m||m.classList.contains('hidden'))return;m.classList.add('hidden');const b=document.getElementById('rr-more-button');if(b)b.setAttribute('aria-expanded','false');setNavActive(state.activeTab);try{moreOpener&&moreOpener.focus&&moreOpener.focus({preventScroll:true})}catch(e){}moreOpener=null}
 function switchTab(tabName) {
             state.activeTab = tabName;
             document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
@@ -2403,18 +2504,7 @@ function switchTab(tabName) {
                 }
             });
 
-            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
-                const wrap = btn.querySelector('.nav-icon-wrap');
-                if (btn.dataset.tab === tabName) {
-                    btn.classList.add('text-gold-400');
-                    btn.classList.remove('text-slate-400');
-                    wrap.className = 'nav-icon-wrap w-9 h-9 rounded-full flex items-center justify-center bg-gold-400 text-navy-950 shadow-lg -translate-y-1 transition-all';
-                } else {
-                    btn.classList.remove('text-gold-400');
-                    btn.classList.add('text-slate-400');
-                    wrap.className = 'nav-icon-wrap w-8 h-8 rounded-full flex items-center justify-center text-turq-300/80 transition-all';
-                }
-            });
+            setNavActive(tabName);
             qiblaSync();
         }
 
@@ -2457,6 +2547,7 @@ function switchTab(tabName) {
         const PRAYER_ORDER = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
         const KU_MONTHS = ['کانوونی دووەم','شوبات','ئازار','نیسان','ئایار','حوزەیران','تەممووز','ئاب','ئەیلوول','تشرینی یەکەم','تشرینی دووەم','کانوونی یەکەم'];
         const KU_DAYS = ['یەکشەممە','دووشەممە','سێشەممە','چوارشەممە','پێنجشەممە','هەینی','شەممە'];
+        const KU_DAYS_SHORT = ['یەکش','دووش','سێش','چوارش','پێنجش','هەینی','شەممە'];
         const HIJRI_MONTHS = ['موحەڕڕەم','سەفەر','ڕەبیعی یەکەم','ڕەبیعی دووەم','جومادای یەکەم','جومادای دووەم','ڕەجەب','شەعبان','ڕەمەزان','شەوال','زولقەعدە','زولحیججە'];
         function getActiveZone() {
             const c = getActiveCityObj();
@@ -2484,7 +2575,7 @@ function switchTab(tabName) {
         function ensureTimes() {
             const day = todayKey(), key = locationKey();
             if (!state.times || state.times.day !== day || state.times.key !== key) {
-                state.times = { day, key, source: 'local', today: computeLocalTimes(day) };
+                state.times = { day, key, source: 'local', today: computeLocalTimes(day), tomorrow: computeLocalTimes(RRPrayer.addDays(day, 1)) };
             }
             return state.times;
         }
@@ -2509,8 +2600,15 @@ function switchTab(tabName) {
                     return { prev: label(prev), next: label(seq[i]) };
                 }
             }
-            const tomorrow = computeLocalTimes(RRPrayer.addDays(t.day, 1));
-            return { prev: label(seq[seq.length - 1]), next: label({ key: 'fajr', name: PRAYER_NAMES.fajr, at: tomorrow.fajr }) };
+            const tomorrow = t.tomorrow || computeLocalTimes(RRPrayer.addDays(t.day, 1));
+            return { prev: label(seq[seq.length - 1]), next: { ...label({ key: 'fajr', name: PRAYER_NAMES.fajr, at: tomorrow.fajr }), tomorrow: true } };
+        }
+        // The next occurrence of one prayer (today's, or tomorrow's once today's has passed). Every card uses this.
+        function upcomingPrayer(key, now = Date.now()) {
+            const t = ensureTimes(), tz = getActiveZone();
+            const isTomorrow = !(t.today[key] != null && now < t.today[key]);
+            const at = isTomorrow ? (t.tomorrow || computeLocalTimes(RRPrayer.addDays(t.day, 1)))[key] : t.today[key];
+            return { at, time: RRPrayer.formatHM(at, tz), tomorrow: isTomorrow };
         }
 
         function updateLiveClockAndDate() {
@@ -2539,12 +2637,11 @@ function switchTab(tabName) {
             if (!navigator.onLine) return;
             const reqKey = locationKey();
             try {
-                const day = todayKey(), [yy, mm, dd] = day.split('-');
-                const url = `https://api.aladhan.com/v1/timings/${dd}-${mm}-${yy}?latitude=${cityObj.lat}&longitude=${cityObj.lng}&method=${encodeURIComponent(state.method)}&school=${state.asrSchool === '1' ? 1 : 0}&latitudeAdjustmentMethod=3`;
-                const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 10000);
-                const res = await fetch(url, { signal: ctrl.signal }); clearTimeout(timer);
-                if (!res.ok) return;
-                const data = await res.json();
+                const day = todayKey(), tmr = RRPrayer.addDays(day, 1);
+                const urlFor = k => { const [yy, mm, dd] = k.split('-'); return `https://api.aladhan.com/v1/timings/${dd}-${mm}-${yy}?latitude=${cityObj.lat}&longitude=${cityObj.lng}&method=${encodeURIComponent(state.method)}&school=${state.asrSchool === '1' ? 1 : 0}&latitudeAdjustmentMethod=3`; };
+                const getJSON = async u => { const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 10000); try { const r = await fetch(u, { signal: ctrl.signal }); return r.ok ? await r.json() : null; } catch (e) { return null; } finally { clearTimeout(timer); } };
+                const [data, dataT] = await Promise.all([getJSON(urlFor(day)), getJSON(urlFor(tmr))]);
+                if (!data) return;
                 const t = data?.data?.timings, tz = data?.data?.meta?.timezone;
                 if (!t || reqKey !== locationKey()) return;
                 // Learn the location's real time zone (searched cities, GPS while travelling).
@@ -2555,10 +2652,15 @@ function switchTab(tabName) {
                 }
                 const zone = getActiveZone(), today = todayKey();
                 if (today !== day) return;
-                const map = { fajr: t.Fajr, sunrise: t.Sunrise, dhuhr: t.Dhuhr, asr: t.Asr, maghrib: t.Maghrib, isha: t.Isha };
-                const instants = {};
-                for (const [k, v] of Object.entries(map)) { if (!/^\d{1,2}:\d{2}/.test(String(v))) return; instants[k] = RRPrayer.zonedToEpoch(day, String(v).slice(0, 5), zone); }
-                state.times = { day, key: locationKey(), source: 'aladhan', today: instants };
+                const toInstants = (tm, k) => {
+                    const map = { fajr: tm.Fajr, sunrise: tm.Sunrise, dhuhr: tm.Dhuhr, asr: tm.Asr, maghrib: tm.Maghrib, isha: tm.Isha }, out = {};
+                    for (const [p, v] of Object.entries(map)) { if (!/^\d{1,2}:\d{2}/.test(String(v))) return null; out[p] = RRPrayer.zonedToEpoch(k, String(v).slice(0, 5), zone); }
+                    return out;
+                };
+                const instants = toInstants(t, day); if (!instants) return;
+                // Tomorrow comes from the same source as today, so Fajr after Isha matches the monthly table.
+                const tomorrow = (dataT?.data?.timings && toInstants(dataT.data.timings, tmr)) || computeLocalTimes(tmr);
+                state.times = { day, key: locationKey(), source: 'aladhan', today: instants, tomorrow };
                 renderPrayerList(); updateCountdown(); renderMethodNote(); updateLiveClockAndDate();
             } catch (err) { /* offline: the local astronomical calculation stays on screen */ }
         }
@@ -2567,7 +2669,8 @@ function switchTab(tabName) {
             const note = document.getElementById('calc-source-note'); if (!note) return;
             const m = RRPrayer.METHODS[state.method] || RRPrayer.METHODS[3];
             const src = state.times?.source === 'aladhan' ? 'Aladhan API' : 'هەژمارکردنی ناوخۆیی (ئۆفلاین)';
-            note.textContent = 'شێواز: ' + m.name + ' • عەسر: ' + (state.asrSchool === '1' ? 'حەنەفی' : 'شافیعی/جومهوور') + ' • سەرچاوە: ' + src + ' • ناوچەی کات: ' + getActiveZone();
+            // Each value is isolated (<bdi>) so Latin names and slashes cannot reorder the Kurdish sentence.
+            note.innerHTML = ['شێواز: <bdi>' + escapeHTML(m.name) + '</bdi>', 'عەسر: <bdi>' + (state.asrSchool === '1' ? 'حەنەفی' : 'شافیعی/جومهوور') + '</bdi>', 'سەرچاوە: <bdi>' + escapeHTML(src) + '</bdi>', 'ناوچەی کات: <bdi dir="ltr">' + escapeHTML(getActiveZone()) + '</bdi>'].map(x => '<span class="rr-src-item">' + x + '</span>').join('');
         }
 
         // ---- Adhan audio (recordings in /audio, see /audio/CREDITS.txt) ----
@@ -2597,6 +2700,7 @@ function switchTab(tabName) {
             const v = Math.min(100, Math.max(0, parseInt(pct, 10) || 0));
             localStorage.setItem(ADHAN_VOL_KEY, String(v / 100));
             const l = document.getElementById('adhan-volume-label'); if (l) l.textContent = v + '%';
+            paintAdhanVolume(v);
             if (adhanAudio) applyAdhanVolume();
         }
         // Call inside a tap: lets iOS/Android play the adhan later in this session without another tap.
@@ -2627,7 +2731,9 @@ function switchTab(tabName) {
         function showAdhanBar(label, pendingKind) { const b = document.getElementById('adhan-now'), l = document.getElementById('adhan-now-label'), pb = document.getElementById('adhan-now-play'); adhanPending = pendingKind || null; if (pb) pb.classList.toggle('hidden', !adhanPending); if (l) l.textContent = label; if (b) b.classList.remove('hidden'); }
         function playPendingAdhan() { const k = adhanPending, l = document.getElementById('adhan-now-label'); adhanPending = null; if (k) playAdhan(k, l ? l.textContent : 'بانگ'); }
         function hideAdhanBar() { const b = document.getElementById('adhan-now'); if (b) b.classList.add('hidden'); }
-        (function initAdhanVolumeUI() { const v = Math.round(adhanVolume() * 100), r = document.getElementById('adhan-volume'), l = document.getElementById('adhan-volume-label'); if (r) r.value = v; if (l) l.textContent = v + '%'; })();
+        // One rendering on every engine: the filled part of the track always equals the value (RTL: from the right).
+        function paintAdhanVolume(v) { const r = document.getElementById('adhan-volume'); if (!r) return; r.style.setProperty('--v', v + '%'); r.setAttribute('aria-valuetext', v + '%'); }
+        (function initAdhanVolumeUI() { const v = Math.round(adhanVolume() * 100), r = document.getElementById('adhan-volume'), l = document.getElementById('adhan-volume-label'); if (r) r.value = v; if (l) l.textContent = v + '%'; paintAdhanVolume(v); })();
 
         // ---- Web Push: prayer notifications even when the app is closed ----
         const PUSH_STATE_KEY = 'regay_push_state';
@@ -2814,9 +2920,11 @@ function switchTab(tabName) {
 
         function renderPrayerList() {
             if (anyAlertOn() && pushSupported() && typeof Notification !== 'undefined' && Notification.permission === 'granted') schedulePushSync(false);
-            const times = getActiveTimes();
             const sEl = document.getElementById('suhoor-time'), iEl = document.getElementById('iftar-time');
-            if (sEl) sEl.textContent = times.fajr; if (iEl) iEl.textContent = times.maghrib;
+            const upF = upcomingPrayer('fajr'), upM = upcomingPrayer('maghrib');
+            if (sEl) { sEl.textContent = upF.time; sEl.dataset.tomorrow = upF.tomorrow ? '1' : ''; }
+            if (iEl) { iEl.textContent = upM.time; iEl.dataset.tomorrow = upM.tomorrow ? '1' : ''; }
+            { const a = document.getElementById('suhoor-tag'), b = document.getElementById('iftar-tag'); if (a) a.hidden = !upF.tomorrow; if (b) b.hidden = !upM.tomorrow; }
             const { next } = getNextAndPrevPrayer();
             const dict = I18N[state.lang] || I18N.ckb;
             const allowed = notificationsAllowed();
@@ -2832,7 +2940,7 @@ function switchTab(tabName) {
                 const bellActive = !!state.alerts[p.key] && allowed;
                 return `<div class="rr-prow ${isNext ? 'is-next' : ''}" ${isNext ? 'aria-current="time"' : ''}>
                     ${isFard ? `<button type="button" onclick="togglePrayerDone('${p.key}')" role="checkbox" aria-checked="${!!rec[p.key]}" aria-label="${p.name}" class="rr-prow-check ${rec[p.key] ? 'is-done' : ''}">${CHECK}</button>` : '<span class="rr-prow-check is-empty" aria-hidden="true"></span>'}
-                    <div class="rr-prow-mid"><b>${p.name}</b><span dir="ltr" class="rr-prow-time">${p.time}</span>${isNext ? `<small class="rr-prow-left"><span dir="ltr">${remain}</span> ماوە بۆ نوێژکردن</small>` : ''}</div>
+                    <div class="rr-prow-mid"><b>${p.name}</b><span dir="ltr" class="rr-prow-time">${isNext ? next.time : p.time}</span>${isNext && next.tomorrow ? '<span class="rr-day-tag">سبەی</span>' : ''}${isNext ? `<small class="rr-prow-left"><span dir="ltr">${remain}</span> ماوە بۆ نوێژکردن</small>` : ''}</div>
                     ${p.hasBell ? `<button type="button" onclick="toggleAdhanAlert('${p.key}')" aria-pressed="${bellActive}" aria-label="ئاگادارکردنەوەی ${p.name}" class="rr-prow-sound ${bellActive ? 'is-on' : ''}">${bellActive ? ICON_ON : ICON_OFF}</button>` : '<span class="rr-prow-sound is-empty" aria-hidden="true"></span>'}
                 </div>`;
             }).join('');
@@ -2846,7 +2954,9 @@ function switchTab(tabName) {
             const bar = document.getElementById('prayer-progress-bar'); if (bar) bar.style.width = pct + '%';
             { const fg = document.getElementById('rr-arc-fg'), dot = document.getElementById('rr-arc-dot'), f = pct / 100; if (fg) fg.setAttribute('stroke-dashoffset', (408.4 * (1 - f)).toFixed(1)); if (dot) { dot.setAttribute('cx', (150 + 130 * Math.cos(Math.PI * f)).toFixed(1)); dot.setAttribute('cy', (150 - 130 * Math.sin(Math.PI * f)).toFixed(1)); } }
             const pl = document.getElementById('prev-prayer-label'); if (pl) pl.textContent = prev.name + ' ' + prev.time;
-            const nl = document.getElementById('next-prayer-label'); if (nl) nl.textContent = next.name + ' ' + next.time;
+            const nl = document.getElementById('next-prayer-label'); if (nl) { const txt = next.name + ' ' + next.time; if (nl.textContent !== txt) nl.textContent = txt; nl.dataset.tomorrow = next.tomorrow ? '1' : ''; }
+            { const tag = document.getElementById('next-day-tag'); if (tag) tag.hidden = !next.tomorrow; }
+            { const up = upcomingPrayer('fajr'), s = document.getElementById('suhoor-time'); if (s && s.textContent !== up.time) renderPrayerList(); }
             const diffSec = Math.max(0, Math.floor((next.at - now) / 1000));
             const pad = n => String(n).padStart(2, '0');
             const cd = document.getElementById('countdown-display'); if (cd) cd.textContent = pad(Math.floor(diffSec / 3600)) + ':' + pad(Math.floor((diffSec % 3600) / 60)) + ':' + pad(diffSec % 60);
@@ -2892,7 +3002,7 @@ function switchTab(tabName) {
             let target, label;
             if (now < t.fajr) { target = t.fajr; label = 'ماوە بۆ کۆتایی پارشێو'; }
             else if (now < t.maghrib) { target = t.maghrib; label = 'ماوە بۆ بەربانگ'; }
-            else { target = computeLocalTimes(RRPrayer.addDays(ensureTimes().day, 1)).fajr; label = 'ماوە بۆ کۆتایی پارشێوی سبەی'; }
+            else { target = upcomingPrayer('fajr', now).at; label = 'ماوە بۆ کۆتایی پارشێوی سبەی'; }
             const s = Math.max(0, Math.floor((target - now) / 1000));
             el.textContent = pad(Math.floor(s / 3600)) + ':' + pad(Math.floor((s % 3600) / 60)) + ':' + pad(s % 60);
             const lb = document.getElementById('ramadan-countdown-label'); if (lb && lb.textContent !== label) lb.textContent = label;
@@ -3098,35 +3208,65 @@ function switchTab(tabName) {
         }
 
         // ---- Monthly timetable (Aladhan, with offline local fallback) ----
-        async function openMonthlyModal() {
-            const cityObj = getActiveCityObj(), zone = getActiveZone(), today = todayKey();
-            const [year, month] = today.split('-').map(Number);
-            document.getElementById('monthly-modal-title').textContent = `خشتەی بانگی ${KU_MONTHS[month - 1]} ${year} — ${cityObj.name}`;
-            const wrapper = document.getElementById('monthly-table-wrapper');
-            wrapper.innerHTML = '<p class="text-xs text-slate-300 text-center py-8" role="status">بارکردنی خشتەی مانگانە...</p>';
-            document.getElementById('monthly-modal').classList.remove('hidden');
-            const days = new Date(Date.UTC(year, month, 0)).getUTCDate();
-            let rows = null, source = 'هەژمارکردنی ناوخۆیی (ئۆفلاین)';
-            try {
-                if (!navigator.onLine) throw new Error('offline');
-                const res = await fetch(`https://api.aladhan.com/v1/calendar/${year}/${month}?latitude=${cityObj.lat}&longitude=${cityObj.lng}&method=${encodeURIComponent(state.method)}&school=${state.asrSchool === '1' ? 1 : 0}&latitudeAdjustmentMethod=3`);
-                const data = await res.json();
-                const list = data?.data || [];
-                if (list.length !== days) throw new Error('rows');
-                const clip = v => String(v).slice(0, 5);
-                rows = list.map(r => ({ day: Number(r.date.gregorian.day), fajr: clip(r.timings.Fajr), sunrise: clip(r.timings.Sunrise), dhuhr: clip(r.timings.Dhuhr), asr: clip(r.timings.Asr), maghrib: clip(r.timings.Maghrib), isha: clip(r.timings.Isha) }));
-                source = 'Aladhan API';
-            } catch (e) {
-                rows = [];
-                for (let d = 1; d <= days; d++) {
-                    const key = year + '-' + String(month).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-                    const t = RRPrayer.computeForZone(cityObj.lat, cityObj.lng, key, zone, state.method, state.asrSchool, false);
-                    const row = { day: d }; PRAYER_ORDER.forEach(k => { row[k] = RRPrayer.formatHM(t[k], zone); }); rows.push(row);
-                }
+        // The request has a hard timeout and every failure falls back to the on-device calculation,
+        // so the sheet can never stay on "loading". Results are cached per month, place and method.
+        const MONTHLY_CACHE = new Map();
+        let monthlyReq = 0, monthlyOpener = null;
+        function monthlyRowsLocal(cityObj, zone, year, month, days) {
+            const rows = [];
+            for (let d = 1; d <= days; d++) {
+                const key = year + '-' + String(month).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+                const t = RRPrayer.computeForZone(cityObj.lat, cityObj.lng, key, zone, state.method, state.asrSchool, false);
+                const row = { day: d }; PRAYER_ORDER.forEach(k => { row[k] = RRPrayer.formatHM(t[k], zone); }); rows.push(row);
             }
+            return rows;
+        }
+        async function openMonthlyModal() {
+            const modal = document.getElementById('monthly-modal'), wrapper = document.getElementById('monthly-table-wrapper');
+            if (!modal || !wrapper) return;
+            if (modal.classList.contains('hidden')) monthlyOpener = document.activeElement;
+            const req = ++monthlyReq;
+            let cityObj, zone, today, year, month, days;
+            try {
+                cityObj = getActiveCityObj(); zone = getActiveZone(); today = todayKey();
+                [year, month] = today.split('-').map(Number);
+                days = new Date(Date.UTC(year, month, 0)).getUTCDate();
+            } catch (e) { cityObj = null; }
+            document.getElementById('monthly-modal-title').textContent = cityObj ? `خشتەی بانگی ${KU_MONTHS[month - 1]} ${year} — ${cityObj.name}` : 'خشتەی بانگی مانگانە';
+            wrapper.setAttribute('aria-busy', 'true');
+            wrapper.innerHTML = '<div class="rr-skel" role="status" aria-live="polite"><p>بارکردنی خشتەی مانگانە...</p>' + '<i></i>'.repeat(8) + '</div>';
+            modal.classList.remove('hidden');
+            setNavActive('prayer');
+            document.getElementById('monthly-close')?.focus({ preventScroll: true });
+            if (!cityObj) { renderMonthlyError(wrapper); return; }
+            const cacheKey = [year, month, locationKey(), zone].join('|');
+            let rows = null, source = 'هەژمارکردنی ناوخۆیی (ئۆفلاین)';
+            const cached = MONTHLY_CACHE.get(cacheKey);
+            if (cached) ({ rows, source } = cached);
+            else {
+                try {
+                    if (!navigator.onLine) throw new Error('offline');
+                    const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 8000);
+                    let data;
+                    try { const res = await fetch(`https://api.aladhan.com/v1/calendar/${year}/${month}?latitude=${cityObj.lat}&longitude=${cityObj.lng}&method=${encodeURIComponent(state.method)}&school=${state.asrSchool === '1' ? 1 : 0}&latitudeAdjustmentMethod=3`, { signal: ctrl.signal }); if (!res.ok) throw new Error('http ' + res.status); data = await res.json(); }
+                    finally { clearTimeout(timer); }
+                    const list = data?.data || [];
+                    if (list.length !== days) throw new Error('rows');
+                    const clip = v => { const m = String(v).match(/^(\d{1,2}):(\d{2})/); if (!m) throw new Error('time'); return m[1].padStart(2, '0') + ':' + m[2]; };
+                    rows = list.map(r => ({ day: Number(r.date.gregorian.day), fajr: clip(r.timings.Fajr), sunrise: clip(r.timings.Sunrise), dhuhr: clip(r.timings.Dhuhr), asr: clip(r.timings.Asr), maghrib: clip(r.timings.Maghrib), isha: clip(r.timings.Isha) }));
+                    source = 'Aladhan API';
+                } catch (e) {
+                    try { rows = monthlyRowsLocal(cityObj, zone, year, month, days); } catch (e2) { rows = null; }
+                }
+                if (rows) MONTHLY_CACHE.set(cacheKey, { rows, source });
+            }
+            if (req !== monthlyReq || modal.classList.contains('hidden')) return;
+            if (!rows || !rows.length) { renderMonthlyError(wrapper); return; }
+            // Today's row always shows exactly what the home screen shows.
             const todayNum = Number(today.split('-')[2]);
+            try { const live = getActiveTimes(); const r = rows.find(x => x.day === todayNum); if (r) PRAYER_ORDER.forEach(k => { if (live[k]) r[k] = live[k]; }); } catch (e) {}
             wrapper.innerHTML = `
-                <table class="w-full text-xs text-center border-collapse">
+                <table class="w-full text-xs text-center border-collapse rr-month-table">
                     <caption class="sr-only">کاتەکانی نوێژی مانگانە</caption>
                     <thead class="bg-navy-950 text-gold-400 sticky top-0">
                         <tr><th scope="col" class="py-2.5 px-1">ڕۆژ</th><th scope="col" class="py-2.5 px-1">فەجر</th><th scope="col" class="py-2.5 px-1">خۆرهەڵات</th><th scope="col" class="py-2.5 px-1">نیوەڕۆ</th><th scope="col" class="py-2.5 px-1">عەسر</th><th scope="col" class="py-2.5 px-1">مەغریب</th><th scope="col" class="py-2.5 px-1">خەوتنان</th></tr>
@@ -3135,10 +3275,21 @@ function switchTab(tabName) {
                         ${rows.map(r => `<tr class="${r.day === todayNum ? 'bg-gold-400/20 text-gold-300 font-bold' : 'text-slate-200'}" ${r.day === todayNum ? 'aria-current="date" id="monthly-today-row"' : ''}><th scope="row" class="py-2 px-1 font-bold">${r.day}</th>${PRAYER_ORDER.map(k => `<td class="py-2 px-1" dir="ltr">${escapeHTML(r[k])}</td>`).join('')}</tr>`).join('')}
                     </tbody>
                 </table>
-                <p class="text-[10px] text-slate-400 text-center mt-3">سەرچاوە: ${source} • شێواز: ${escapeHTML((RRPrayer.METHODS[state.method] || RRPrayer.METHODS[3]).name)} • ناوچەی کات: ${escapeHTML(zone)}</p>`;
+                <p class="rr-month-src">سەرچاوە: <bdi>${escapeHTML(source)}</bdi> • شێواز: <bdi>${escapeHTML((RRPrayer.METHODS[state.method] || RRPrayer.METHODS[3]).name)}</bdi> • ناوچەی کات: <bdi dir="ltr">${escapeHTML(zone)}</bdi></p>`;
+            wrapper.removeAttribute('aria-busy');
             document.getElementById('monthly-today-row')?.scrollIntoView({ block: 'center' });
         }
-        function closeMonthlyModal() { document.getElementById('monthly-modal').classList.add('hidden'); }
+        function renderMonthlyError(wrapper) {
+            wrapper.removeAttribute('aria-busy');
+            wrapper.innerHTML = '<div class="rr-month-err" role="alert"><p>خشتەی مانگانە بار نەبوو.</p><button type="button" onclick="openMonthlyModal()" class="rr-btn-retry">دووبارە هەوڵبدەوە</button></div>';
+        }
+        function closeMonthlyModal() {
+            const modal = document.getElementById('monthly-modal'); if (!modal || modal.classList.contains('hidden')) return;
+            modal.classList.add('hidden'); monthlyReq++;
+            setNavActive(state.activeTab);
+            try { monthlyOpener && monthlyOpener.focus && monthlyOpener.focus({ preventScroll: true }); } catch (e) {}
+            monthlyOpener = null;
+        }
         // ---- Daily reset helpers (habits & adhkar restart every day in the location's time zone) ----
         function ensureDaily(obj, storageKey) {
             const day = todayKey();
@@ -3211,7 +3362,8 @@ function switchTab(tabName) {
             box.innerHTML = `
                 <div class="rr-stepper-card"><p class="rr-stepper-q">ئایا هەموو نوێژە فەرزەکانت ئەنجامداوە؟</p><span class="rr-stepper-count">${done}/5</span>
                 <div class="rr-stepper">${FARD.map((k, i) => `<button onclick="togglePrayerDone('${k}')" role="checkbox" aria-checked="${!!rec[k]}" class="rr-step ${rec[k] ? 'is-done' : ''} ${i < 4 && rec[k] && rec[FARD[i + 1]] ? 'link-done' : ''}"><b>${PRAYER_NAMES[k].replace(' (فەجر)', '')}</b><span class="rr-step-dot" aria-hidden="true">${rec[k] ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>' : ''}</span></button>`).join('')}</div></div>
-                <div class="rr-week" aria-label="کۆی نوێژەکانی ٧ ڕۆژی ڕابردوو">${week.map(w => `<span title="${w.k}: ${w.n}/5" class="rr-week-dot" style="--p:${w.n / 5}"><i></i><small>${Number(w.k.slice(8))}</small></span>`).join('')}</div>
+                <p class="rr-week-title">هەفتەی ڕابردوو</p>
+                <div class="rr-week" role="list" aria-label="کۆی نوێژەکانی ٧ ڕۆژی ڕابردوو">${week.map(w => { const [yy, mm, dd] = w.k.split('-').map(Number), wd = KU_DAYS[new Date(Date.UTC(yy, mm - 1, dd)).getUTCDay()], isToday = w.k === day; return `<span role="listitem" aria-label="${isToday ? 'ئەمڕۆ' : wd} ${dd}: ${w.n} لە 5 نوێژ" class="rr-week-dot${isToday ? ' is-today' : ''}${w.n === 5 ? ' is-full' : ''}" style="--p:${w.n / 5}"><i></i><small aria-hidden="true"><em>${isToday ? 'ئەمڕۆ' : KU_DAYS_SHORT[new Date(Date.UTC(yy, mm - 1, dd)).getUTCDay()]}</em>${dd}</small></span>`; }).join('')}</div>
                 <p class="rr-tracker-note">زنجیرەی ڕۆژانی تەواو: <b>${streak}</b> ڕۆژ</p>`;
         }
 

@@ -32,11 +32,11 @@ const SECURITY = {
   "strict-transport-security": "max-age=31536000"
 };
 
-const SW_VERSION = "regay-ramazan-shell-v37";
+const SW_VERSION = "regay-ramazan-shell-v38";
 const SW = `const C=${JSON.stringify(SW_VERSION)},Q="rr-quran-v1",P="rr-prayer-api-v1";
 self.addEventListener("push",e=>{let d={title:"ڕێگای ڕەمەزان",body:"ئاگادارکردنەوەی نوێ"};try{if(e.data)d={...d,...e.data.json()}}catch(_){}const url=d.url||"/";e.waitUntil(self.registration.showNotification(d.title,{body:d.body,icon:d.icon||"/brand-logo.webp",badge:d.badge||"/brand-logo.webp",tag:d.tag||"regay-push",renotify:true,requireInteraction:true,silent:false,vibrate:[400,200,400,200,400],data:{url,kind:d.kind||"",prayer:d.prayer||""}}))});
 self.addEventListener("notificationclick",e=>{e.notification.close();const d=e.notification.data||{},url=d.url||"/";e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(a=>{for(const c of a)if("focus"in c){if(d.kind)c.postMessage({type:"adhan",kind:d.kind,prayer:d.prayer});return c.focus()}return clients.openWindow(url)}))});
-self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(async c=>{for(const u of ["/","/manifest.webmanifest","/brand-logo.webp","/apple-touch-icon.png","/img/cards/continue.webp","/img/cards/tasbih.webp","/img/cards/wird.webp","/img/cards/monthly.webp","/img/cards/quran-wide.webp"]){try{const r=await fetch(u,{cache:"no-cache"});if(r.ok)await c.put(u,r)}catch(_){}}}).then(()=>self.skipWaiting())));
+self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(async c=>{for(const u of ["/","/manifest.webmanifest","/brand-logo.webp","/apple-touch-icon.png","/img/cards/continue.webp","/img/cards/tasbih.webp","/img/cards/wird.webp","/img/cards/monthly.webp","/img/cards/quran-wide.webp","/img/cards/continue.avif","/img/cards/tasbih.avif","/img/cards/wird.avif","/img/cards/monthly.avif","/img/cards/quran-wide.avif"]){try{const r=await fetch(u,{cache:"no-cache"});if(r.ok)await c.put(u,r)}catch(_){}}}).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(Promise.all([caches.keys().then(a=>Promise.all(a.filter(x=>x!==C&&x!==Q&&x!==P).map(x=>caches.delete(x)))),self.clients.claim()])));
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);
  if(u.origin==="https://api.alquran.cloud"){e.respondWith(caches.open(Q).then(async c=>{const hit=await c.match(r);if(hit)return hit;const res=await fetch(r);if(res.ok)c.put(r,res.clone());return res}));return}
