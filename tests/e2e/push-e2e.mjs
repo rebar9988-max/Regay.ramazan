@@ -39,7 +39,7 @@ try {
   }
 } catch (e) { out('error', String(e && e.message || e).slice(0, 300)); }
 finally {
-  try { await page.evaluate(async () => { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub) { await fetch('/api/push/unsubscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }) }); await sub.unsubscribe(); } }); out('cleanup', 'test subscription removed'); } catch (e) {}
+  if (!ok) out('cleanup', 'kept test subscription for diagnosis (meta.last in D1)'); else try { await page.evaluate(async () => { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub) { await fetch('/api/push/unsubscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }) }); await sub.unsubscribe(); } }); out('cleanup', 'test subscription removed'); } catch (e) {}
   await browser.close();
 }
 process.exit(ok ? 0 : 1);
