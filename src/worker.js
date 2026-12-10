@@ -32,7 +32,7 @@ const SECURITY = {
   "strict-transport-security": "max-age=31536000"
 };
 
-const SW_VERSION = "regay-ramazan-shell-v29";
+const SW_VERSION = "regay-ramazan-shell-v30";
 const SW = `const C=${JSON.stringify(SW_VERSION)},Q="rr-quran-v1",P="rr-prayer-api-v1";
 self.addEventListener("push",e=>{let d={title:"ڕێگای ڕەمەزان",body:"ئاگادارکردنەوەی نوێ"};try{if(e.data)d={...d,...e.data.json()}}catch(_){}const url=d.url||"/";e.waitUntil(self.registration.showNotification(d.title,{body:d.body,icon:d.icon||"/brand-logo.webp",badge:d.badge||"/brand-logo.webp",tag:d.tag||"regay-push",renotify:true,requireInteraction:true,silent:false,vibrate:[400,200,400,200,400],data:{url,kind:d.kind||"",prayer:d.prayer||""}}))});
 self.addEventListener("notificationclick",e=>{e.notification.close();const d=e.notification.data||{},url=d.url||"/";e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(a=>{for(const c of a)if("focus"in c){if(d.kind)c.postMessage({type:"adhan",kind:d.kind,prayer:d.prayer});return c.focus()}return clients.openWindow(url)}))});
@@ -135,7 +135,7 @@ export default { async scheduled(event, env, ctx) { ctx.waitUntil(sendDuePushes(
  if (url.pathname === "/brand-logo.webp") return bin(LOGO, "image/webp");
  if (url.pathname === "/apple-touch-icon.png" || url.pathname === "/apple-touch-icon-precomposed.png") return bin(APPLE, "image/png");
  if (url.pathname === "/icon-192.png") return bin(ICON192, "image/png");
- if (url.pathname === "/manifest.webmanifest") return new Response(JSON.stringify({ id: "/", name: "ڕێگای ڕەمەزان | Regay Ramazan", short_name: "ڕێگای ڕەمەزان", description: "کاتی نوێژ، قورئانی پیرۆز، قیبلە، ویرد و تەسبیح", start_url: "/", scope: "/", display: "standalone", orientation: "portrait", background_color: "#F3F5F0", theme_color: "#96B36C", lang: "ckb", dir: "rtl", categories: ["lifestyle", "education"], icons: [{ src: "/brand-logo.webp", sizes: "512x512", type: "image/webp", purpose: "any maskable" }, { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" }, { src: "/apple-touch-icon.png", sizes: "180x180", type: "image/png", purpose: "any" }] }), { headers: { "content-type": "application/manifest+json; charset=utf-8", "cache-control": "no-cache" } });
+ if (url.pathname === "/manifest.webmanifest") return new Response(JSON.stringify({ id: "/", name: "ڕێگای ڕەمەزان | Regay Ramazan", short_name: "ڕێگای ڕەمەزان", description: "کاتی نوێژ، قورئانی پیرۆز، قیبلە، ویرد و تەسبیح", start_url: "/", scope: "/", display: "standalone", orientation: "portrait", background_color: "#F5F7F6", theme_color: "#003D35", lang: "ckb", dir: "rtl", categories: ["lifestyle", "education"], icons: [{ src: "/brand-logo.webp", sizes: "512x512", type: "image/webp", purpose: "any maskable" }, { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" }, { src: "/apple-touch-icon.png", sizes: "180x180", type: "image/png", purpose: "any" }] }), { headers: { "content-type": "application/manifest+json; charset=utf-8", "cache-control": "no-cache" } });
  if (url.pathname === "/sw.js") return new Response(SW, { headers: { "content-type": "application/javascript; charset=utf-8", "cache-control": "no-cache", "service-worker-allowed": "/" } });
  if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method Not Allowed", { status: 405, headers: { allow: "GET, HEAD" } });
  if (url.pathname === "/api/version") return Response.json({ app: "regay-ramazn", sha: env.BUILD_SHA || "unknown" }, { headers });

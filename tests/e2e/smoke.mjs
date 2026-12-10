@@ -73,7 +73,7 @@ try {
   await page.click('.rr-drawer-btn'); await page.click('.rr-drawer-item[data-drawer="share"]'); await page.waitForTimeout(300);
   ok('share (fallback shows real link)', (await page.textContent('#toast-message')).includes(new URL(base).host), await page.textContent('#toast-message'));
   await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => typeof state !== 'undefined');
-  ok('sage & white identity (light only)', await page.evaluate(() => document.documentElement.classList.contains('rr-light') && !document.getElementById('theme-switch') && getComputedStyle(document.querySelector('header')).backgroundColor === 'rgb(150, 179, 108)' && getComputedStyle(document.body).backgroundColor === 'rgb(243, 245, 240)'));
+  ok('dark emerald on white identity', await page.evaluate(() => document.documentElement.classList.contains('rr-light') && !document.getElementById('theme-switch') && getComputedStyle(document.querySelector('header')).backgroundColor === 'rgb(0, 61, 53)' && getComputedStyle(document.body).backgroundColor === 'rgb(245, 247, 246)'));
   const tb = await page.evaluate(() => { switchTab('qibla'); switchSpiritSubTab('tasbih'); state.tasbih.count = 0; incrementTasbih(); incrementTasbih(); incrementTasbih(); const a = state.tasbih.count; undoTasbih(); const b = state.tasbih.count; resetTasbih(); const c = state.tasbih.count; resetTasbih(); return { a, b, c, d: state.tasbih.count, beads: document.querySelectorAll('#tasbih-beads circle').length, today: +document.getElementById('tasbih-today').textContent }; });
   ok('tasbih count/undo/reset-confirm/beads/today', tb.a === 3 && tb.b === 2 && tb.c === 2 && tb.d === 0 && tb.beads >= 33 && tb.today >= 2, JSON.stringify(tb));
   await page.evaluate(() => switchTab('home'));
