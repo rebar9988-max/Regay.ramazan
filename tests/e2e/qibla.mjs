@@ -147,6 +147,20 @@ try {
     await g.ctx.close();
   }
 
+  // ---------- Qibla opened during start-up (slow state restore) must stay open ----------
+  {
+    const ctx2 = await browser.newContext({ ...devices[ios ? 'iPhone 13' : 'Pixel 7'], locale: 'ckb', timezoneId: 'Europe/Berlin', permissions: ['geolocation'], geolocation: HOME });
+    await ctx2.addInitScript(instrument, ios);
+    const p2 = await ctx2.newPage();
+    await p2.route('**/api/state', async r => { if (r.request().method() !== 'GET') return r.fulfill({ json: { ok: true } }); await new Promise(x => setTimeout(x, 2000)); r.continue().catch(() => {}); });
+    await p2.goto(url, { waitUntil: 'domcontentloaded' });
+    await p2.locator('.mobile-nav-btn[data-tab="qibla"]').click();
+    await p2.evaluate(async () => { try { await window.__rrRestore; } catch (e) {} await new Promise(r => setTimeout(r, 600)); });
+    const st = await p2.evaluate(() => ({ tab: state.activeTab, visible: !document.getElementById('section-qibla').classList.contains('hidden'), active: QB.active }));
+    ok('Qibla tapped during start-up stays open and active', st.tab === 'qibla' && st.visible && st.active, JSON.stringify(st));
+    await ctx2.close();
+  }
+
   // ---------- Location permission denied ----------
   const d = await newPage({ permissions: [] });
   await d.page.locator('.mobile-nav-btn[data-tab="qibla"]').click();

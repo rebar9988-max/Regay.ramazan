@@ -3839,7 +3839,8 @@ async function importAppBackup(event){const file=event.target.files&&event.targe
             const asrSel = document.getElementById('asr-school-select'); if (asrSel) asrSel.value = state.asrSchool;
             const adjSel = document.getElementById('hijri-adj-select'); if (adjSel) adjSel.value = String(Number(localStorage.getItem(STORAGE_KEYS.HIJRI_ADJ) || 0) || 0);
             setLanguage(state.lang);
-            switchTab('home');
+            // Start-up waits for the cloud-state restore (≤2.5 s); keep the screen the user already opened meanwhile.
+            switchTab(state.activeTab || 'home');
             updateLiveClockAndDate();
             fetchLivePrayerTimesForCity();
             setInterval(() => { if (!document.hidden) { updateLiveClockAndDate(); updateCountdown(); } }, 1000);
