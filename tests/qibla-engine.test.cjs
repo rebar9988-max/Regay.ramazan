@@ -53,6 +53,7 @@ test('device events: iOS, Android absolute, relative-only, screen rotation', () 
   assert.strictEqual(Q.screenAngle({ screen: { orientation: { angle: 90 } } }), 90);
   assert.strictEqual(Q.screenAngle({ orientation: -90 }), 270);
   assert.strictEqual(Q.screenAngle({}), 0);
+  assert.strictEqual(Q.screenAngle({ orientation: 0, navigator: { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)' }, screen: { orientation: { angle: 90 } } }), 0, 'iOS prefers window.orientation');
 });
 
 test('smoother: crossing north never averages to south', () => {

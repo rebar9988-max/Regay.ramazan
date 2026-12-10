@@ -25,6 +25,8 @@ const instrument = (iosMode) => {
   window.addEventListener = function (t, ...r) { if (/deviceorientation/.test(t)) __qt.add[t] = (__qt.add[t] || 0) + 1; return oa.call(this, t, ...r); };
   window.removeEventListener = function (t, ...r) { if (/deviceorientation/.test(t)) __qt.remove[t] = (__qt.remove[t] || 0) + 1; return orr.call(this, t, ...r); };
   if (iosMode) {
+    // Safari on iPhone exposes window.orientation (0 in portrait); desktop WebKit builds do not.
+    if (!Number.isFinite(window.orientation)) Object.defineProperty(window, 'orientation', { configurable: true, get: () => 0 });
     if (typeof window.DeviceOrientationEvent === 'undefined') window.DeviceOrientationEvent = function () {};
     window.DeviceOrientationEvent.requestPermission = () => { __qt.perm++; return Promise.resolve('granted'); };
   }
@@ -126,7 +128,9 @@ try {
     await g.page.waitForTimeout(400);
     let t = await read(g.page);
     ok('iOS without gesture: asks for a single tap, button offered', /iPhone/.test(t.guide) && !t.btnHidden, t.guide);
-    await g.page.locator('#qibla-facing-status').click(); await g.page.waitForTimeout(300);
+    // A tap anywhere on the page (not on a button).
+    const box = await g.page.evaluate(() => { const el = document.getElementById('qibla-facing-status'); el.scrollIntoView({ block: 'center' }); const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+    await g.page.touchscreen.tap(box.x, box.y); await g.page.waitForTimeout(300);
     await feed(g.page, Array(30).fill(200), true);
     t = await read(g.page);
     ok('iOS: one tap anywhere enables the compass', t.qt.perm === 2 && /\d+°/.test(t.heading) && t.btnHidden, `${t.qt.perm} ${t.heading}`);

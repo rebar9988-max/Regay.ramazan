@@ -148,8 +148,10 @@
     if (Math.hypot(E, Nn) < 1e-3) return null;
     return norm360(Math.atan2(E, Nn) * R2D);
   }
+  // iOS Safari: window.orientation is the native value; elsewhere the Screen Orientation API.
   function screenAngle(win) {
     try {
+      if (win && Number.isFinite(win.orientation) && /iP(hone|ad|od)/.test((win.navigator && win.navigator.userAgent) || '')) return norm360(win.orientation);
       var so = win && win.screen && win.screen.orientation;
       if (so && Number.isFinite(so.angle)) return norm360(so.angle);
       if (win && Number.isFinite(win.orientation)) return norm360(win.orientation);
