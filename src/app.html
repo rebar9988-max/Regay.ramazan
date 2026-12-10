@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="theme-color" content="#003D35">
+    <meta name="theme-color" content="#96B36C" id="theme-color-meta">
+    <script>try{if(localStorage.getItem("regay_ramazan_theme")!=="dark")document.documentElement.classList.add("rr-light")}catch(e){document.documentElement.classList.add("rr-light")}</script>
     <title>ڕێگای ڕەمەزان | Regay Ramazan</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -88,7 +89,7 @@
         .typing-dot:nth-child(2) { animation-delay: 0.2s; }
         .typing-dot:nth-child(3) { animation-delay: 0.4s; }
         .fade-in {
-            animation: fadeIn 0.22s ease-out;
+            animation: none;
         }
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(4px); }
@@ -117,7 +118,7 @@ input,select,textarea{border-color:rgba(208,235,219,.17)!important;box-shadow:in
 input:focus,select:focus,textarea:focus{border-color:rgba(25,135,84,.58)!important;box-shadow:0 0 0 3px rgba(25,135,84,.1),inset 0 2px 6px rgba(0,0,0,.12)!important}
 .mobile-nav-btn .nav-icon-wrap{transition:background .22s ease,color .22s ease,transform .22s ease,box-shadow .22s ease}
 .qibla-dial{backface-visibility:hidden;transform:translateZ(0)}
-.tab-section{animation:rrSectionIn .28s cubic-bezier(.2,.7,.2,1)}
+.tab-section{animation:none}
 @keyframes rrSectionIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 @media(hover:hover){.glass-card:hover,.glass-card-gold:hover{border-color:rgba(25,135,84,.22)!important;box-shadow:0 22px 48px -24px rgba(0,0,0,.78),inset 0 1px rgba(255,255,255,.1)!important}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
@@ -650,6 +651,185 @@ html body .rr-ayah-actions{display:flex;flex-wrap:wrap;align-items:center;justif
 html body .rr-ayah-mark{font-size:10.5px;font-weight:700;color:var(--cx-emerald-hi);padding:4px 8px;border-radius:8px;border:1px solid rgba(0,184,137,.3)}
 html body .rr-reader-source{margin-top:22px;font-size:10.5px;line-height:1.8;color:var(--cx-faint);text-align:center}
 @media(prefers-reduced-motion:reduce){html body .rr-reader-body{scroll-behavior:auto}}
+/* ==========================================================================
+   REGAY RAMAZAN — SAGE GREEN & WHITE (default light theme). Dark mode = html:not(.rr-light).
+   Sage #96B36C · Deep sage #5F8236 · White cards · Soft gray page · No decorative motion.
+   ========================================================================== */
+html.rr-light{color-scheme:light;--sg:#96B36C;--sg-d:#5F8236;--sg-dd:#46632A;--sg-l:#EEF4E6;--sg-ll:#F6F9F1;--ink:#1E2A18;--ink2:#4E5E45;--ink3:#6D7B65;--line:#E2E9D8;--card:#FFFFFF;--page:#F3F5F0;--gold:#A9802F}
+html.rr-light body,html.rr-light body.islamic-pattern{background:var(--page)!important;background-image:none!important;color:var(--ink)!important}
+html.rr-light body.islamic-pattern::before{content:"";display:block;position:fixed;inset:0;z-index:0;pointer-events:none;opacity:1!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%2396B36C' stroke-opacity='.10' stroke-width='1'%3E%3Cpath d='M48 6 58 38 90 48 58 58 48 90 38 58 6 48 38 38Z'/%3E%3Ccircle cx='48' cy='48' r='9'/%3E%3C/g%3E%3C/svg%3E")!important;background-size:96px 96px!important;-webkit-mask-image:linear-gradient(180deg,#000,transparent 70%);mask-image:linear-gradient(180deg,#000,transparent 70%)}
+html.rr-light body main{color:var(--ink)!important}
+/* header */
+html.rr-light body header.sticky{background:var(--sg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-bottom:0!important;box-shadow:0 6px 18px -10px rgba(70,99,42,.55)!important;border-radius:0 0 22px 22px}
+html.rr-light body header.sticky::after{display:none}
+html.rr-light body header.sticky #app-title,html.rr-light body header.sticky span,html.rr-light body header.sticky #header-city-label{color:#fff!important}
+html.rr-light body header.sticky p,html.rr-light body header.sticky .tracking-wide{color:#F4F8EC!important}
+html.rr-light body header button[onclick="openCityModal()"],html.rr-light body header .rr-drawer-btn{background:rgba(255,255,255,.18)!important;border:1px solid rgba(255,255,255,.45)!important;box-shadow:none!important;color:#fff!important}
+html.rr-light body header button[onclick="openCityModal()"] svg{color:#fff!important}
+html.rr-light body header img[src*="brand-logo"]{box-shadow:0 2px 8px rgba(0,0,0,.18),0 0 0 2px rgba(255,255,255,.7)!important}
+html.rr-light body nav.hidden.md\:block,html.rr-light body nav[class~="md:block"]{background:#fff!important;border-bottom:1px solid var(--line)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.rr-light body .nav-btn{color:var(--ink2)!important}
+html.rr-light body .nav-btn:hover{background:var(--sg-ll)!important;color:var(--ink)!important}
+html.rr-light body .nav-btn.active,html.rr-light body .nav-btn.bg-gold-400,html.rr-light body .nav-btn.bg-emerald-800{background:var(--sg-l)!important;color:var(--sg-dd)!important;border-color:var(--sg)!important;box-shadow:none!important}
+html.rr-light body .nav-btn.active *,html.rr-light body .nav-btn.bg-gold-400 *,html.rr-light body .nav-btn.bg-emerald-800 *{color:var(--sg-dd)!important}
+html.rr-light body nav.rr-bottom-nav{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-top:1px solid var(--line)!important;box-shadow:0 -6px 20px -12px rgba(30,42,24,.25)!important}
+html.rr-light body .rr-bottom-nav .mobile-nav-btn{color:var(--ink3)!important}
+html.rr-light body .rr-bottom-nav .mobile-nav-btn.text-gold-400,html.rr-light body .rr-bottom-nav .mobile-nav-btn.active,html.rr-light body .rr-bottom-nav .mobile-nav-btn.text-gold-400 span,html.rr-light body .rr-bottom-nav .mobile-nav-btn.active span{color:var(--sg-dd)!important}
+html.rr-light body .rr-bottom-nav .mobile-nav-btn.text-gold-400 .nav-icon-wrap,html.rr-light body .rr-bottom-nav .mobile-nav-btn.active .nav-icon-wrap{background:var(--sg-l)!important;box-shadow:inset 0 0 0 1px var(--sg)!important;transform:none!important;color:var(--sg-dd)!important}
+html.rr-light body .rr-bottom-nav .mobile-nav-btn.text-gold-400 .nav-icon-wrap *,html.rr-light body .rr-bottom-nav .mobile-nav-btn.active .nav-icon-wrap *{color:var(--sg-dd)!important}
+/* cards */
+html.rr-light body .glass-card,html.rr-light body .glass-card-gold,html.rr-light body .rr-habits-card,html.rr-light body .rr-continue-card,html.rr-light body .rr-shortcut,html.rr-light body .rr-monthly-trigger,html.rr-light body .rr-more-sheet,html.rr-light body #section-quran .glass-card,html.rr-light body #section-adhkar .glass-card,html.rr-light body #section-qibla .glass-card,html.rr-light body #section-ai .glass-card,html.rr-light body #section-settings .glass-card,html.rr-light body #monthly-modal .glass-card,html.rr-light body #city-modal .glass-card,html.rr-light body .qibla-pro{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:0 8px 22px -14px rgba(46,66,26,.28),0 1px 2px rgba(46,66,26,.06)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.rr-light body .glass-card-gold{border-color:var(--sg)!important;background:linear-gradient(0deg,var(--sg-ll),#fff)!important}
+html.rr-light body .glass-card h1,html.rr-light body .glass-card h2,html.rr-light body .glass-card h3,html.rr-light body .glass-card h4,html.rr-light body .glass-card strong,html.rr-light body .glass-card-gold h1,html.rr-light body .glass-card-gold h2,html.rr-light body .glass-card-gold h3,html.rr-light body .glass-card-gold strong,html.rr-light body .tab-section h1,html.rr-light body .tab-section h2,html.rr-light body .tab-section h3,html.rr-light body .tab-section h4{color:var(--ink)!important}
+html.rr-light body .tab-section p,html.rr-light body .tab-section small,html.rr-light body .tab-section label{color:var(--ink2)!important}
+/* utility remap */
+html.rr-light body [class*="text-white"],html.rr-light body [class*="text-slate-50"],html.rr-light body [class*="text-slate-100"],html.rr-light body [class*="text-gray-100"]{color:var(--ink)!important}
+html.rr-light body [class*="text-slate-200"],html.rr-light body [class*="text-slate-300"],html.rr-light body [class*="text-gray-200"],html.rr-light body [class*="text-gray-300"]{color:var(--ink2)!important}
+html.rr-light body .text-slate-400,html.rr-light body .text-slate-500,html.rr-light body .text-gray-400,html.rr-light body .text-gray-500{color:var(--ink3)!important}
+html.rr-light body [class*="text-gold"]{color:var(--sg-d)!important}
+html.rr-light body [class*="text-turq"],html.rr-light body .text-emerald-300{color:var(--sg-d)!important}
+html.rr-light body .text-amber-300{color:var(--gold)!important}
+html.rr-light body .text-red-300{color:#B4442F!important}
+html.rr-light body [class*="bg-navy-950"],html.rr-light body [class*="bg-navy-900"],html.rr-light body [class*="bg-navy-850"],html.rr-light body [class*="bg-navy-800"],html.rr-light body [class*="bg-navy-700"]{background:var(--sg-ll)!important;color:var(--ink)!important}
+html.rr-light body .bg-white{background:#fff!important;color:var(--ink)!important}
+html.rr-light body .border-slate-200,html.rr-light body [class*="border-white"]{border-color:var(--line)!important}
+html.rr-light body [class*="border-gold"],html.rr-light body [class*="border-turq"],html.rr-light body .border-emerald-800{border-color:#C9D9B2!important}
+html.rr-light body .text-emerald-900{color:var(--ink)!important}
+html.rr-light body [class*="bg-gold-400/"],html.rr-light body [class*="bg-turq-400/"]{background:var(--sg-l)!important;color:var(--sg-dd)!important}
+/* buttons */
+html.rr-light body button.bg-gold-400,html.rr-light body button.bg-yellow-400,html.rr-light body button.bg-turq-400,html.rr-light body button.bg-emerald-800,html.rr-light body .qibla-primary-btn,html.rr-light body #gps-detect-btn,html.rr-light body #adhtab-morning.bg-gold-400,html.rr-light body #adhtab-evening.bg-gold-400,html.rr-light body #adhtab-duas.bg-gold-400,html.rr-light body #qsub-khatmah.bg-gold-400,html.rr-light body #qsub-surahs.bg-gold-400,html.rr-light body #ssub-qibla.bg-gold-400,html.rr-light body #ssub-tasbih.bg-gold-400,html.rr-light body [id^="lang-btn-"].bg-gold-400,html.rr-light body [id^="lang-btn-"].bg-emerald-800,html.rr-light body .target-btn.bg-gold-400{background:var(--sg-d)!important;color:#fff!important;border:1px solid var(--sg-d)!important;box-shadow:0 6px 14px -8px rgba(70,99,42,.7)!important}
+html.rr-light body button.bg-gold-400 *,html.rr-light body button.bg-yellow-400 *,html.rr-light body button.bg-turq-400 *,html.rr-light body button.bg-emerald-800 *,html.rr-light body .qibla-primary-btn *,html.rr-light body #gps-detect-btn *,html.rr-light body [id^="lang-btn-"].bg-gold-400 *,html.rr-light body [id^="lang-btn-"].bg-emerald-800 *{color:#fff!important}
+html.rr-light body #lang-btn-ckb,html.rr-light body #lang-btn-kmr,html.rr-light body #lang-btn-ar,html.rr-light body .qibla-secondary-btn,html.rr-light body .rr-icon-button{background:#fff!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+html.rr-light body button:focus-visible,html.rr-light body input:focus-visible,html.rr-light body select:focus-visible,html.rr-light body textarea:focus-visible,html.rr-light body a:focus-visible{outline:2px solid var(--sg-d)!important}
+/* forms */
+html.rr-light body input,html.rr-light body select,html.rr-light body textarea{background:#fff!important;color:var(--ink)!important;border:1px solid #D5DFC8!important;box-shadow:none!important}
+html.rr-light body input::placeholder,html.rr-light body textarea::placeholder{color:#8A9682!important}
+html.rr-light body input:focus,html.rr-light body select:focus,html.rr-light body textarea:focus{border-color:var(--sg-d)!important;box-shadow:0 0 0 3px rgba(150,179,108,.25)!important}
+html.rr-light body select option{background:#fff;color:var(--ink)}
+html.rr-light body input[type="checkbox"],html.rr-light body input[type="radio"],html.rr-light body input[type="range"]{accent-color:var(--sg-d)}
+/* home hero */
+html.rr-light body .rr-home-hero{background:linear-gradient(150deg,#9DBA73 0%,#7E9F52 45%,#5F8236 100%)!important;border:0!important;color:#fff!important;box-shadow:0 18px 34px -20px rgba(70,99,42,.75)!important}
+html.rr-light body .rr-home-hero::after{background:radial-gradient(70% 60% at 15% 0%,rgba(255,255,255,.18),transparent 60%)!important}
+html.rr-light body .rr-home-hero *,html.rr-light body .rr-home-date,html.rr-light body .rr-home-title,html.rr-light body .rr-next-copy strong,html.rr-light body .rr-suhoor-iftar b{color:#fff!important;text-shadow:none!important}
+html.rr-light body .rr-home-location,html.rr-light body .rr-countdown,html.rr-light body .rr-prayer-interval,html.rr-light body .rr-suhoor-iftar span,html.rr-light body .rr-home-hero .rr-eyebrow{color:#F1F6E8!important}
+html.rr-light body .rr-eyebrow{color:var(--sg-d)!important}
+html.rr-light body .rr-home-hero p.rr-zone-note,html.rr-light body .rr-home-hero .rr-zone-note *{color:#F4F8EC!important}
+html.rr-light body .rr-countdown b{color:#fff!important}
+html.rr-light body .rr-home-hero .rr-zone-note{color:#F4F8EC!important;background:rgba(255,255,255,.14)!important;border-color:rgba(255,255,255,.3)!important}
+html.rr-light body .rr-live-clock{background:rgba(255,255,255,.18)!important;border:1px solid rgba(255,255,255,.4)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.rr-light body .rr-next-prayer{border-top-color:rgba(255,255,255,.3)!important}
+html.rr-light body .rr-prayer-progress{background:rgba(255,255,255,.28)!important;box-shadow:none!important}
+html.rr-light body .rr-prayer-progress>div{background:#fff!important;box-shadow:none!important}
+html.rr-light body .rr-suhoor-iftar>div{background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.35)!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none!important}
+/* home blocks */
+html.rr-light body .rr-section-head h2{color:var(--ink)!important}
+html.rr-light body .rr-section-head>span{color:var(--sg-d)!important}
+html.rr-light body .rr-section-head p,html.rr-light body .rr-shortcut small,html.rr-light body .rr-continue-card small,html.rr-light body .rr-progress-copy,html.rr-light body .rr-source-note{color:var(--ink3)!important}
+html.rr-light body .rr-shortcut,html.rr-light body .rr-shortcut b,html.rr-light body .rr-monthly-trigger,html.rr-light body .rr-monthly-trigger span{color:var(--ink)!important}
+html.rr-light body .rr-shortcut-icon,html.rr-light body .rr-continue-icon{background:var(--sg-l)!important;border:1px solid #D3E2BF!important;color:var(--sg-dd)!important;box-shadow:none!important}
+html.rr-light body .rr-monthly-trigger .rr-monthly-icon,html.rr-light body .rr-monthly-trigger>span:last-child,html.rr-light body .rr-monthly-trigger svg{color:var(--sg-d)!important}
+html.rr-light body .rr-continue-card{border-color:var(--line)!important}
+html.rr-light body .rr-continue-card strong,html.rr-light body .rr-continue-card .arabic-text{color:var(--sg-dd)!important}
+html.rr-light body .rr-habits-card #habits-badge{background:var(--sg-l)!important;color:var(--sg-dd)!important;border:1px solid #D3E2BF!important}
+html.rr-light body #daily-habits-list>button{background:var(--sg-ll)!important;border:1px solid var(--line)!important;color:var(--ink)!important}
+html.rr-light body #daily-habits-list>button p:first-child{color:var(--ink)!important}
+html.rr-light body #daily-habits-list>button p:nth-child(2){color:var(--ink3)!important}
+html.rr-light body #daily-habits-list>button>span{color:var(--sg-d)!important}
+/* prayer rows */
+html.rr-light body #prayer-list-container>div{background:#fff!important;border:1px solid var(--line)!important;box-shadow:0 6px 16px -12px rgba(46,66,26,.3)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.rr-light body #prayer-list-container>div>div:first-child>span:first-child,html.rr-light body #prayer-list-container>div>div:last-child>span:first-child{color:var(--ink)!important}
+html.rr-light body #prayer-list-container>div.glass-card-gold{background:var(--sg-d)!important;border-color:var(--sg-d)!important;box-shadow:0 10px 22px -12px rgba(70,99,42,.8)!important}
+html.rr-light body #prayer-list-container>div.glass-card-gold *{color:#fff!important}
+html.rr-light body #prayer-list-container>div button{background:var(--sg-ll)!important;border:1px solid var(--line)!important;color:var(--sg-d)!important}
+html.rr-light body #prayer-list-container>div.glass-card-gold button{background:rgba(255,255,255,.18)!important;border-color:rgba(255,255,255,.4)!important}
+html.rr-light body #prayer-list-container>div button.text-slate-400{color:var(--ink3)!important}
+/* more sheet, qibla, modals */
+html.rr-light body .rr-more-item{background:var(--sg-ll)!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+html.rr-light body .rr-more-item span,html.rr-light body .rr-more-item svg{color:var(--sg-d)!important}
+html.rr-light body #rr-more-menu>button{background:rgba(30,42,24,.35)!important}
+html.rr-light body .rr-adhkar-tasbih-shortcut{background:var(--sg-l)!important;color:var(--ink)!important;border:1px solid #D3E2BF!important}
+html.rr-light body .rr-adhkar-tasbih-shortcut b{background:#fff!important;border-color:var(--line)!important;color:var(--sg-d)!important}
+html.rr-light body .arabic-text{color:var(--ink)!important;text-shadow:none!important}
+html.rr-light body .rr-bismillah{color:var(--sg-dd)!important}
+html.rr-light body .qibla-chip,html.rr-light body .qibla-alert,html.rr-light body .qibla-instruction,html.rr-light body .qibla-stat{background:var(--sg-ll)!important;border:1px solid var(--line)!important;color:var(--ink2)!important}
+html.rr-light body .qibla-accuracy,html.rr-light body .qibla-degree{color:var(--sg-d)!important}
+html.rr-light body .qibla-facing,html.rr-light body .qibla-stat b{color:var(--ink)!important}
+html.rr-light body .qibla-stat span{color:var(--ink3)!important}
+html.rr-light body .qibla-map-card{background:#EEF2E8!important;border:1px solid var(--line)!important;box-shadow:none!important}
+html.rr-light body .qibla-map-card .leaflet-tile{filter:saturate(.75)!important}
+html.rr-light body #qibla-live-map::after{display:none}
+html.rr-light body .qibla-map-card .leaflet-control-attribution{background:rgba(255,255,255,.85)!important;color:var(--ink2)!important}
+html.rr-light body .qibla-map-card .leaflet-control-attribution a{color:var(--sg-d)!important}
+html.rr-light body #city-modal,html.rr-light body #monthly-modal,html.rr-light body .rr-sheet-backdrop{background:rgba(30,42,24,.38)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.rr-light body #monthly-modal .glass-card,html.rr-light body #city-modal .glass-card{background:#fff!important}
+html.rr-light body #monthly-modal table,html.rr-light body #monthly-modal th,html.rr-light body #monthly-modal td,html.rr-light body #monthly-modal tbody tr{color:var(--ink)!important;border-color:var(--line)!important}
+html.rr-light body #monthly-modal thead,html.rr-light body #monthly-modal thead th{background:var(--sg-l)!important;color:var(--sg-dd)!important}
+html.rr-light body #monthly-modal tbody tr:nth-child(even){background:var(--sg-ll)!important}
+html.rr-light body #monthly-modal tbody tr.bg-gold-400\/20{background:var(--sg-d)!important;color:#fff!important;box-shadow:none}
+html.rr-light body #monthly-modal tbody tr.bg-gold-400\/20 td{color:#fff!important}
+html.rr-light body #monthly-modal p{color:var(--ink3)!important}
+html.rr-light body #toast-message{background:var(--ink)!important;color:#fff!important;border:0!important;box-shadow:0 10px 24px -10px rgba(0,0,0,.45)!important}
+/* ---- shared: drawer, sheets, tasbih beads, reader (both themes) ---- */
+.rr-drawer-btn{width:40px;height:40px;border-radius:999px;display:inline-grid;place-items:center;flex:none}
+html:not(.rr-light) body header .rr-drawer-btn{background:rgba(244,245,240,.07);border:1px solid rgba(244,245,240,.2);color:#F4F5F0}
+.rr-drawer{position:fixed;inset:0;z-index:95}
+.rr-drawer.hidden,.rr-sheet.hidden{display:none}
+.rr-drawer-backdrop,.rr-sheet-backdrop{position:absolute;inset:0;width:100%;height:100%;background:rgba(10,20,12,.45);border:0}
+.rr-drawer-panel{position:absolute;top:0;bottom:0;right:0;width:min(86vw,340px);background:#fff;color:#1E2A18;display:flex;flex-direction:column;border-radius:22px 0 0 22px;box-shadow:-12px 0 36px rgba(0,0,0,.25);padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);overflow-y:auto}
+.rr-drawer-head{display:flex;align-items:center;gap:12px;padding:20px 18px;border-bottom:1px solid #E2E9D8;background:linear-gradient(180deg,#F6F9F1,#fff)}
+.rr-drawer-head img{width:56px;height:56px;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.rr-drawer-head b{display:block;font-size:17px;color:#1E2A18}.rr-drawer-head small{display:block;font-size:11.5px;color:#6D7B65;margin-top:2px}
+.rr-drawer-nav{padding:10px 10px;display:flex;flex-direction:column;gap:2px}
+.rr-drawer-item{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:10px 14px;border-radius:14px;color:#1E2A18;font-weight:700;font-size:15px;text-align:right;background:transparent;border:0}
+.rr-drawer-item svg{flex:none;color:#5F8236}
+.rr-drawer-item:hover,.rr-drawer-item:focus-visible{background:#F1F6EA}
+.rr-drawer-item[aria-current="page"]{background:#96B36C;color:#fff}.rr-drawer-item[aria-current="page"] svg{color:#fff}
+.rr-drawer-sep{height:1px;background:#E2E9D8;margin:8px 14px}
+.rr-drawer-foot{margin-top:auto;border-top:1px solid #E2E9D8;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700;color:#1E2A18}
+.rr-switch{position:relative;width:52px;height:30px;border-radius:999px;background:#D7DFCD;border:0;flex:none}
+.rr-switch::after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.rr-switch[aria-checked="true"]{background:#5F8236}.rr-switch[aria-checked="true"]::after{right:auto;left:3px}
+.rr-sheet{position:fixed;inset:0;z-index:96;display:flex;align-items:flex-end;justify-content:center}
+.rr-sheet-card{position:relative;width:min(100%,560px);max-height:86vh;overflow:auto;background:#fff;color:#1E2A18;border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -12px 36px rgba(0,0,0,.25)}
+@media(min-width:640px){.rr-sheet{align-items:center}.rr-sheet-card{border-radius:24px}}
+.rr-sheet-card h2{font-size:17px;font-weight:800;color:#1E2A18}.rr-sheet-card p{color:#4E5E45}
+.rr-sheet-close{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;border:1px solid #E2E9D8;background:#fff;color:#1E2A18;flex:none}
+.rr-fav-item{border:1px solid #E2E9D8;border-radius:16px;padding:12px 14px;background:#F8FAF5}
+.rr-fav-item .arabic-text{color:#1E2A18!important;font-size:19px;line-height:2}
+.rr-fav-remove{font-size:12px;font-weight:700;color:#B4442F;border:1px solid #F0D3CC;background:#fff;border-radius:10px;padding:6px 10px}
+.rr-link{color:#5F8236;text-decoration:underline}
+/* tasbih beads */
+.rr-tasbih-ring{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:0 auto;display:grid;place-items:center}
+.rr-tasbih-ring svg.rr-beads{position:absolute;inset:0;width:100%;height:100%}
+.rr-tasbih-ring #tasbih-tap-btn{position:relative;width:58%!important;height:58%!important;border-radius:50%!important;background:radial-gradient(circle at 35% 30%,#FFF8E6,#F3E2B4 55%,#D9B866)!important;border:2px solid #B88E35!important;color:#3B2A08!important;box-shadow:0 10px 24px -10px rgba(120,86,20,.65),inset 0 2px 0 rgba(255,255,255,.7)!important;transition:none!important}
+.rr-tasbih-ring #tasbih-tap-btn *{color:#3B2A08!important}
+.rr-tasbih-ring #tasbih-tap-btn:active{transform:scale(.98)}
+.rr-tasbih-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.rr-tasbih-stats>div{border-radius:14px;padding:10px 6px;text-align:center;border:1px solid var(--line,#E2E9D8)}
+.rr-tasbih-stats b{display:block;font-size:18px;font-variant-numeric:tabular-nums}.rr-tasbih-stats span{font-size:11px;opacity:.8}
+html:not(.rr-light) .rr-tasbih-stats>div{border-color:rgba(244,245,240,.14);background:rgba(0,29,26,.45)}
+html.rr-light .rr-tasbih-stats>div{background:#F6F9F1}
+.rr-tasbih-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.rr-tasbih-actions button{min-height:42px;padding:8px 14px;border-radius:12px;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+html.rr-light .rr-tasbih-actions button{background:#fff;border:1px solid #D5DFC8;color:#1E2A18}
+html:not(.rr-light) .rr-tasbih-actions button{background:rgba(0,29,26,.55);border:1px solid rgba(244,245,240,.18);color:#F4F5F0}
+.rr-tasbih-actions button[data-confirm="1"]{background:#B4442F!important;border-color:#B4442F!important;color:#fff!important}
+/* Quran reader: dark navy + gold (both themes) */
+html body .rr-reader{background:#0D1530!important;color:#F3EBD3!important}
+html body .rr-reader .rr-reader-top{background:#111B3D!important;border-bottom:1px solid rgba(212,175,95,.35)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .rr-reader .rr-reader-title{color:#E6C77A!important}html body .rr-reader .rr-reader-sub{color:#B9B39F!important}
+html body .rr-reader .rr-icon-button,html body .rr-reader .rr-plan-chip,html body .rr-reader select,html body .rr-reader input{background:#16224A!important;border:1px solid rgba(212,175,95,.35)!important;color:#F3EBD3!important;box-shadow:none!important}
+html body .rr-reader .rr-ayah-ar,html body .rr-reader .arabic-text{color:#E9CF8C!important;text-shadow:none!important}
+html body .rr-reader .rr-ayah-ku{color:#CFC9B6!important}
+html body .rr-reader .rr-reader-bismillah,html body .rr-reader .rr-reader-surah{color:#E6C77A!important}
+html body .rr-reader .rr-ayah{border-color:rgba(212,175,95,.18)!important}
+html body .rr-reader .rr-ayah.rr-ayah-playing{background:rgba(212,175,95,.12)!important;border-radius:14px;box-shadow:inset 3px 0 0 #E6C77A}
+.rr-audio-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;padding:6px 12px 10px;max-width:48rem;margin:0 auto}
+.rr-audio-bar select{height:38px;border-radius:10px;padding:0 8px;font-size:12px}
+.rr-audio-bar .rr-icon-button{min-width:44px}
+.rr-audio-note{font-size:10px;color:#9E9886;text-align:center;padding:0 12px 6px}
+/* no decorative motion */
+html body .tab-section,html body #section-home>*{animation:none!important}
 </style>
 <link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="/brand-logo.webp?v=3">
 <script>
@@ -692,6 +872,7 @@ window.__rrRestore=restore();const add=window.addEventListener.bind(window);wind
                     <polyline points="6 9 12 15 18 9"/>
                 </svg>
             </button>
+            <button type="button" class="rr-drawer-btn" onclick="openDrawer()" aria-label="لیستی سەرەکی" aria-haspopup="dialog" aria-controls="rr-drawer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
         </div>
     </header>
 
@@ -971,6 +1152,7 @@ window.__rrRestore=restore();const add=window.addEventListener.bind(window);wind
                 </div>
 
                 <div class="flex flex-col items-center pt-1">
+                    <div class="rr-tasbih-ring"><svg class="rr-beads" id="tasbih-beads" viewBox="0 0 300 300" aria-hidden="true"></svg>
                     <button
                         onclick="incrementTasbih()"
                         id="tasbih-tap-btn"
@@ -978,15 +1160,15 @@ window.__rrRestore=restore();const add=window.addEventListener.bind(window);wind
                     >
                         <span id="tasbih-count" class="text-5xl font-extrabold tabular-nums">0</span>
                         <span class="text-xs font-bold mt-1">کرتە بکە</span>
-                    </button>
+                    </button></div>
+                    <div class="rr-tasbih-stats mt-4" aria-live="polite"><div><b id="tasbih-progress">0/33</b><span>ئەم خولە</span></div><div><b id="tasbih-today">0</b><span>زیکری ئەمڕۆ</span></div><div><b id="tasbih-total">0</b><span>کۆی گشتی</span></div></div>
+                    <div class="rr-tasbih-actions mt-3"><button type="button" id="tasbih-undo" onclick="undoTasbih()" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>گەڕاندنەوەی دوایین</span></button><button type="button" id="tasbih-reset" onclick="resetTasbih()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>سفرکردنەوە</span></button></div>
 
                     <div class="w-full flex items-center justify-between mt-6 pt-4 border-t border-white/10">
                         <div class="text-xs text-slate-300">
                             خولی تەواوکراو: <span id="tasbih-rounds" class="font-bold text-gold-400 text-sm">0</span>
                         </div>
-                        <button onclick="resetTasbih()" class="flex items-center gap-1.5 text-xs font-semibold text-slate-300 hover:text-white bg-navy-950/80 border border-white/10 px-3.5 py-2 rounded-xl transition-colors">
-                            <span>سفرکردنەوە</span>
-                        </button>
+
                     </div>
                 </div>
             </div>
@@ -1263,8 +1445,43 @@ window.__rrRestore=restore();const add=window.addEventListener.bind(window);wind
                 <form class="rr-goto" onsubmit="event.preventDefault();readerGoTo()"><input id="reader-goto-surah" type="number" min="1" max="114" inputmode="numeric" placeholder="سوورەت" aria-label="ژمارەی سوورەت"><input id="reader-goto-ayah" type="number" min="1" max="286" inputmode="numeric" placeholder="ئایەت" aria-label="ژمارەی ئایەت"><button class="rr-plan-chip" type="submit">بڕۆ</button></form>
                 <button id="reader-next" onclick="readerStep(1)" class="rr-plan-chip">داهاتوو ←</button>
             </div>
+            <div class="rr-audio-bar"><button type="button" id="reader-audio-btn" onclick="toggleQuranAudio()" class="rr-icon-button" aria-label="لێدانی دەنگی قورئان" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg></button>
+                <label class="sr-only" for="reader-reciter">قورئانخوێن</label><select id="reader-reciter" onchange="setQuranReciter(this.value)"><option value="ar.alafasy">مشاری العفاسی</option><option value="ar.husary">محمود خلیل الحصری</option><option value="ar.minshawi">محمد صدیق المنشاوی</option><option value="ar.abdulbasitmurattal">عبدالباسط عبدالصمد</option></select>
+                <label class="sr-only" for="reader-speed">خێرایی</label><select id="reader-speed" onchange="setQuranSpeed(this.value)"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></div>
+            <p id="reader-audio-status" class="rr-audio-note" role="status">دەنگ: Islamic Network CDN</p>
         </div>
         <div id="reader-body" class="rr-reader-body" tabindex="-1"></div>
+    </div>
+
+    <!-- Navigation drawer -->
+    <div id="rr-drawer" class="rr-drawer hidden" role="dialog" aria-modal="true" aria-label="لیستی سەرەکی">
+        <button type="button" class="rr-drawer-backdrop" onclick="closeDrawer()" aria-label="داخستنی لیست"></button>
+        <aside class="rr-drawer-panel">
+            <div class="rr-drawer-head"><img src="/brand-logo.webp?v=3" alt="Regay Ramazan" width="56" height="56"><div class="min-w-0"><b>ڕێگای ڕەمەزان</b><small>ئایمان • زانست • عیبادەت</small></div><button type="button" class="rr-sheet-close" style="margin-inline-start:auto" onclick="closeDrawer()" aria-label="داخستن"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+            <nav class="rr-drawer-nav" aria-label="لیستی سەرەکی"><button type="button" class="rr-drawer-item" data-drawer="home" onclick="drawerGo('home')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>سەرەکی</span></button><button type="button" class="rr-drawer-item" data-drawer="fav" onclick="openFavorites()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20s-7-4.4-9.2-9A5 5 0 0 1 12 6a5 5 0 0 1 9.2 5C19 15.6 12 20 12 20z"/></svg><span>دڵخوازەکان</span></button><button type="button" class="rr-drawer-item" data-drawer="settings" onclick="drawerGo('settings')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span>ڕێکخستنەکان</span></button><button type="button" class="rr-drawer-item" data-drawer="notif" onclick="openNotificationsSettings()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span>ئاگادارکردنەوەکان</span></button><div class="rr-drawer-sep" role="separator"></div><button type="button" class="rr-drawer-item" data-drawer="about" onclick="openAbout()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>دەربارەی ئەپ</span></button><button type="button" class="rr-drawer-item" data-drawer="share" onclick="shareApp()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>هاوبەشکردنی ئەپ</span></button></nav>
+            <div class="rr-drawer-foot"><span id="theme-label">باری تاریکی</span><button type="button" id="theme-switch" class="rr-switch" role="switch" aria-checked="false" aria-labelledby="theme-label" onclick="toggleTheme()"></button></div>
+        </aside>
+    </div>
+    <!-- Favorites sheet -->
+    <div id="rr-fav-sheet" class="rr-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="fav-title">
+        <button type="button" class="rr-sheet-backdrop" onclick="closeSheet('rr-fav-sheet')" aria-label="داخستن"></button>
+        <div class="rr-sheet-card"><div class="flex items-center justify-between gap-3 mb-3"><h2 id="fav-title">دڵخوازەکان</h2><button type="button" class="rr-sheet-close" onclick="closeSheet('rr-fav-sheet')" aria-label="داخستن"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div id="fav-list" class="space-y-3"></div></div>
+    </div>
+    <!-- About sheet -->
+    <div id="rr-about-sheet" class="rr-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="about-title">
+        <button type="button" class="rr-sheet-backdrop" onclick="closeSheet('rr-about-sheet')" aria-label="داخستن"></button>
+        <div class="rr-sheet-card space-y-3">
+            <div class="flex items-center justify-between gap-3"><div class="flex items-center gap-3"><img src="/brand-logo.webp?v=3" alt="" width="48" height="48" style="border-radius:14px"><h2 id="about-title">دەربارەی ڕێگای ڕەمەزان</h2></div><button type="button" class="rr-sheet-close" onclick="closeSheet('rr-about-sheet')" aria-label="داخستن"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+            <p class="text-sm leading-7">ئەپێکی بێبەرامبەری ئیسلامییە بۆ کاتەکانی نوێژ، بانگ، قورئانی پیرۆز، زیکر و تەسبیح، قیبلە و ئامرازەکانی ڕەمەزان.</p>
+            <div class="text-xs leading-6 space-y-1" style="color:#4E5E45">
+                <p><b>کاتەکانی نوێژ:</b> Aladhan API، لەگەڵ هەژمارکردنی ناوخۆیی بۆ کاتی بێ ئینتەرنێت.</p>
+                <p><b>دەقی قورئان و وەرگێڕان:</b> AlQuran.cloud (دەقی عوسمانی، وەرگێڕانی کوردی).</p>
+                <p><b>دەنگی قورئان:</b> Islamic Network CDN (AlQuran.cloud).</p>
+                <p><b>دەنگی بانگ:</b> Wikimedia Commons، CC BY 3.0 — <a class="rr-link" href="/audio/CREDITS.txt" target="_blank" rel="noopener">سەرچاوەکان</a>.</p>
+                <p><b>نەخشە:</b> © OpenStreetMap contributors.</p>
+                <p><b>وەشان:</b> <span id="about-version" dir="ltr">—</span></p>
+            </div>
+        </div>
     </div>
 
     <!-- Adhan now playing -->
@@ -1836,6 +2053,70 @@ function switchTab(tabName) {
         }
         if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'adhan') handleAdhanRequest(e.data.kind, e.data.prayer); });
 
+        // ---- Quran recitation audio (AlQuran.cloud / Islamic Network CDN, per ayah) ----
+        const QURAN_AUDIO_KEY = 'regay_ramazan_quran_audio';
+        const RECITER_BITRATE = { 'ar.alafasy': 128, 'ar.husary': 128, 'ar.minshawi': 128, 'ar.abdulbasitmurattal': 192 };
+        let quranAudio = null, quranQueue = [], quranIdx = -1;
+        function quranAudioPrefs() { let p; try { p = JSON.parse(localStorage.getItem(QURAN_AUDIO_KEY) || '{}'); } catch (e) { p = {}; } return { reciter: RECITER_BITRATE[p.reciter] ? p.reciter : 'ar.alafasy', speed: [0.75, 1, 1.25, 1.5].includes(+p.speed) ? +p.speed : 1 }; }
+        function saveQuranAudioPrefs(p) { try { localStorage.setItem(QURAN_AUDIO_KEY, JSON.stringify(p)); } catch (e) {} }
+        function quranAyahUrl(g, reciter, br) { return 'https://cdn.islamic.network/quran/audio/' + (br || RECITER_BITRATE[reciter]) + '/' + reciter + '/' + g + '.mp3'; }
+        function setQuranAudioUI(playing, msg) {
+            const b = document.getElementById('reader-audio-btn'), st = document.getElementById('reader-audio-status');
+            if (b) { b.setAttribute('aria-pressed', playing ? 'true' : 'false'); b.setAttribute('aria-label', playing ? 'وەستاندنی دەنگ' : 'لێدانی دەنگی قورئان'); b.innerHTML = playing ? '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>' : '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>'; }
+            if (st && msg) st.textContent = msg;
+        }
+        function markPlayingAyah(el) { document.querySelectorAll('#reader-body .rr-ayah-playing').forEach(x => x.classList.remove('rr-ayah-playing')); if (el) { el.classList.add('rr-ayah-playing'); el.scrollIntoView({ block: 'center' }); } }
+        function playQuranIndex(i) {
+            const el = quranQueue[i]; if (!el) { stopQuranAudio(); setQuranAudioUI(false, 'خوێندنەوە تەواو بوو'); return; }
+            quranIdx = i; const p = quranAudioPrefs();
+            if (!quranAudio) {
+                quranAudio = new Audio(); quranAudio.preload = 'auto'; quranAudio.setAttribute('playsinline', '');
+                quranAudio.addEventListener('ended', () => playQuranIndex(quranIdx + 1));
+                quranAudio.addEventListener('error', () => { if (quranIdx < 0) return; const pp = quranAudioPrefs(), g = quranQueue[quranIdx]?.dataset.g; if (g && !quranAudio.dataset.fallback) { quranAudio.dataset.fallback = '1'; quranAudio.src = quranAyahUrl(g, pp.reciter, 64); quranAudio.play().catch(() => {}); return; } setQuranAudioUI(false, 'دەنگ بار نەبوو — پەیوەندی ئینتەرنێت بپشکنە'); });
+            }
+            quranAudio.dataset.fallback = '';
+            quranAudio.src = quranAyahUrl(el.dataset.g, p.reciter); quranAudio.playbackRate = p.speed;
+            markPlayingAyah(el);
+            quranAudio.play().then(() => setQuranAudioUI(true, 'ئایەتی ' + el.dataset.a + ' — ' + (document.querySelector('#reader-reciter option:checked')?.textContent || ''))).catch(() => setQuranAudioUI(false, 'وێبگەڕ ڕێگەی بە دەنگ نەدا — دووبارە کرتە بکە'));
+        }
+        function toggleQuranAudio() {
+            if (quranAudio && !quranAudio.paused) { quranAudio.pause(); setQuranAudioUI(false, 'وەستێنرا'); return; }
+            if (quranAudio && quranIdx >= 0 && quranQueue[quranIdx] && document.body.contains(quranQueue[quranIdx])) { quranAudio.play().then(() => setQuranAudioUI(true)).catch(() => {}); return; }
+            quranQueue = [...document.querySelectorAll('#reader-body .rr-ayah[data-g]')];
+            if (!quranQueue.length) { setQuranAudioUI(false, 'هێشتا دەق بار نەبووە'); return; }
+            playQuranIndex(0);
+        }
+        function stopQuranAudio() { quranIdx = -1; quranQueue = []; if (quranAudio) { quranAudio.pause(); quranAudio.removeAttribute('src'); try { quranAudio.load(); } catch (e) {} } markPlayingAyah(null); setQuranAudioUI(false); }
+        function setQuranReciter(v) { const p = quranAudioPrefs(); p.reciter = RECITER_BITRATE[v] ? v : 'ar.alafasy'; saveQuranAudioPrefs(p); if (quranAudio && !quranAudio.paused && quranIdx >= 0) playQuranIndex(quranIdx); }
+        function setQuranSpeed(v) { const p = quranAudioPrefs(); p.speed = [0.75, 1, 1.25, 1.5].includes(+v) ? +v : 1; saveQuranAudioPrefs(p); if (quranAudio) quranAudio.playbackRate = p.speed; }
+        (function initQuranAudioUI() { const p = quranAudioPrefs(), r = document.getElementById('reader-reciter'), sp = document.getElementById('reader-speed'); if (r) r.value = p.reciter; if (sp) sp.value = String(p.speed); })();
+
+        // ---- Drawer, favorites, about, share, theme ----
+        function openDrawer() { const d = document.getElementById('rr-drawer'); if (!d) return; d.classList.remove('hidden'); document.querySelectorAll('.rr-drawer-item').forEach(b => b.removeAttribute('aria-current')); const key = state.activeTab === 'settings' ? 'settings' : state.activeTab === 'home' ? 'home' : ''; const cur = key && document.querySelector('.rr-drawer-item[data-drawer="' + key + '"]'); if (cur) cur.setAttribute('aria-current', 'page'); syncThemeSwitch(); setTimeout(() => d.querySelector('.rr-drawer-item')?.focus(), 0); }
+        function closeDrawer() { document.getElementById('rr-drawer')?.classList.add('hidden'); }
+        function drawerGo(tab) { closeDrawer(); switchTab(tab); window.scrollTo(0, 0); }
+        function closeSheet(id) { document.getElementById(id)?.classList.add('hidden'); }
+        function findAdhkarItem(id) { for (const k of Object.keys(ADHKAR_DATA)) { const it = (ADHKAR_DATA[k] || []).find(x => x.id === id); if (it) return it; } return null; }
+        function openFavorites() {
+            closeDrawer(); const list = document.getElementById('fav-list'); if (!list) return;
+            const items = state.duaFavs.map(findAdhkarItem).filter(Boolean);
+            list.innerHTML = items.length ? items.map(it => `<div class="rr-fav-item"><div class="flex items-center justify-between gap-2 mb-1"><b class="text-sm">${escapeHTML(it.title || '')}</b><button type="button" class="rr-fav-remove" data-fav="${escapeHTML(it.id)}" onclick="removeFavorite(this.dataset.fav)">لابردن</button></div><p class="arabic-text" lang="ar" dir="rtl">${escapeHTML(it.arabic || '')}</p>${it.kurdish ? `<p class="text-xs leading-6 mt-1">${escapeHTML(it.kurdish)}</p>` : ''}</div>`).join('') : '<p class="text-sm leading-7">هێشتا هیچ زیکر و دوعایەکت نەخستۆتە دڵخوازەکان. لە بەشی زیکر و دوعا، نیشانەی دڵ لەسەر هەر کارتێک دابگرە.</p><button type="button" id="fav-go-adhkar" class="rr-drawer-item" style="justify-content:center;background:#96B36C;color:#fff;margin-top:8px" onclick="closeSheet(\'rr-fav-sheet\');switchTab(\'adhkar\')">چوون بۆ زیکر و دوعا</button>';
+            document.getElementById('rr-fav-sheet').classList.remove('hidden');
+        }
+        function removeFavorite(id) { state.duaFavs = state.duaFavs.filter(x => x !== id); localStorage.setItem(STORAGE_KEYS.DUA_FAVS, JSON.stringify(state.duaFavs)); renderAdhkarCards(); openFavorites(); }
+        function openNotificationsSettings() { closeDrawer(); switchTab('settings'); setTimeout(() => document.getElementById('adhan-sound-card')?.scrollIntoView({ block: 'start' }), 50); }
+        async function openAbout() { closeDrawer(); document.getElementById('rr-about-sheet').classList.remove('hidden'); const v = document.getElementById('about-version'); try { const r = await fetch('/api/version', { cache: 'no-store' }); const j = await r.json(); if (v) v.textContent = String(j.sha || '').slice(0, 7) || '—'; } catch (e) { if (v) v.textContent = 'بێ ئینتەرنێت'; } }
+        async function shareApp() {
+            closeDrawer(); const data = { title: 'ڕێگای ڕەمەزان', text: 'ڕێگای ڕەمەزان — کاتەکانی نوێژ، بانگ، قورئان، زیکر و قیبلە', url: location.origin + '/' };
+            if (navigator.share) { try { await navigator.share(data); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+            try { await navigator.clipboard.writeText(data.url); showToast('لینکی ئەپ کۆپی کرا: ' + data.url); } catch (e) { showToast('لینکی ئەپ: ' + data.url); }
+        }
+        function isLightTheme() { return document.documentElement.classList.contains('rr-light'); }
+        function syncThemeSwitch() { const sw = document.getElementById('theme-switch'); if (sw) sw.setAttribute('aria-checked', isLightTheme() ? 'false' : 'true'); const m = document.getElementById('theme-color-meta'); if (m) m.setAttribute('content', isLightTheme() ? '#96B36C' : '#003D35'); }
+        function toggleTheme() { const light = !isLightTheme(); document.documentElement.classList.toggle('rr-light', light); try { localStorage.setItem('regay_ramazan_theme', light ? 'light' : 'dark'); } catch (e) {} syncThemeSwitch(); }
+        syncThemeSwitch();
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDrawer(); closeSheet('rr-fav-sheet'); closeSheet('rr-about-sheet'); } });
+
         function notificationsAllowed() { return ('Notification' in window) && Notification.permission === 'granted'; }
         async function toggleAdhanAlert(key) {
             unlockAdhanAudio();
@@ -2326,7 +2607,7 @@ function switchTab(tabName) {
                     text = String(text).replace(/^\uFEFF/, '');
                     if (a.numberInSurah === 1 && sNum !== 1 && sNum !== 9) text = stripLeadingBismillah(text);
                     const t = tMap.get(a.number);
-                    html += `<div class="rr-ayah" id="ayah-${sNum}-${a.numberInSurah}" data-s="${sNum}" data-a="${a.numberInSurah}" data-j="${a.juz}">
+                    html += `<div class="rr-ayah" id="ayah-${sNum}-${a.numberInSurah}" data-s="${sNum}" data-a="${a.numberInSurah}" data-j="${a.juz}" data-g="${a.number}">
                         <p class="arabic-text rr-ayah-ar" lang="ar" dir="rtl">${escapeHTML(text)} <span class="rr-ayah-num" aria-label="ئایەتی ${a.numberInSurah}">${toArabicDigits(a.numberInSurah)}</span></p>
                         ${t ? `<p class="rr-ayah-ku">${escapeHTML(t)}</p>` : ''}
                         <div class="rr-ayah-actions"><span>${escapeHTML(surahName(sNum))} ${sNum}:${a.numberInSurah} • جوزئی ${a.juz} • لاپەڕە ${a.page}</span><button onclick="markLastRead(${sNum},${a.numberInSurah},${a.juz})" class="rr-ayah-mark">نیشانەکردنی شوێنی خوێندنەوە</button></div>
@@ -2342,8 +2623,9 @@ function switchTab(tabName) {
                 body.innerHTML = `<div class="rr-reader-status" role="alert"><p>دەقی قورئان بارنەبوو. پەیوەندی ئینتەرنێت بپشکنە.</p><p class="text-[11px] mt-2 opacity-80">هەر بەشێک جارێک بخوێنرێتەوە، دواتر بێ ئینتەرنێتیش بەردەستە.</p><button onclick='openQuranReader(${JSON.stringify(target)})' class="rr-plan-cta mt-4">دووبارە هەوڵدانەوە</button></div>`;
             }
         }
-        function closeQuranReader() { document.getElementById('quran-reader')?.classList.add('hidden'); document.body.classList.remove('rr-no-scroll'); state.reader = null; renderContinueCard(); }
+        function closeQuranReader() { stopQuranAudio(); document.getElementById('quran-reader')?.classList.add('hidden'); document.body.classList.remove('rr-no-scroll'); state.reader = null; renderContinueCard(); }
         function readerStep(delta) {
+            stopQuranAudio();
             const t = state.reader?.target; if (!t) return;
             if (t.juz) openQuranReader({ juz: Math.min(30, Math.max(1, t.juz + delta)) });
             else openQuranReader({ surah: Math.min(114, Math.max(1, t.surah + delta)) });
@@ -2572,6 +2854,7 @@ function switchTab(tabName) {
         function renderTasbih() {
             document.getElementById('tasbih-count').textContent = state.tasbih.count;
             document.getElementById('tasbih-rounds').textContent = state.tasbih.rounds;
+            renderTasbihBeads();
             const tasbihBadge=document.getElementById('settings-tasbih-badge');if(tasbihBadge)tasbihBadge.textContent=state.tasbih.count;
             document.getElementById('dhikr-selector').value = state.tasbih.dhikrIndex;
 
@@ -2601,7 +2884,28 @@ function switchTab(tabName) {
             renderTasbih();
         }
 
+        const TASBIH_STATS_KEY = 'regay_ramazan_tasbih_stats';
+        let tasbihUndo = [];
+        function tasbihStats() { let st; try { st = JSON.parse(localStorage.getItem(TASBIH_STATS_KEY) || '{}'); } catch (e) { st = {}; } const d = todayKey(); if (st.day !== d) st = { day: d, today: 0, total: Number(st.total) || 0 }; return st; }
+        function saveTasbihStats(st) { try { localStorage.setItem(TASBIH_STATS_KEY, JSON.stringify(st)); } catch (e) {} }
+        function renderTasbihBeads() {
+            const svg = document.getElementById('tasbih-beads'); if (!svg) return;
+            const N = 33, target = state.tasbih.target || 33, lit = Math.round((state.tasbih.count / target) * N);
+            let h = '<defs><radialGradient id="bg-on" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#FFF6D8"/><stop offset=".45" stop-color="#E8C66E"/><stop offset="1" stop-color="#9C7224"/></radialGradient><radialGradient id="bg-off" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#F3E6C4"/><stop offset=".5" stop-color="#C9A961"/><stop offset="1" stop-color="#7E6128"/></radialGradient></defs><circle cx="150" cy="150" r="128" fill="none" stroke="#9C7A36" stroke-opacity=".45" stroke-width="1.5"/>';
+            for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2 - Math.PI / 2, x = 150 + 128 * Math.cos(a), y = 150 + 128 * Math.sin(a), on = i < lit; h += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${on ? 10.5 : 9.5}" fill="url(#${on ? 'bg-on' : 'bg-off'})" opacity="${on ? 1 : .55}" stroke="#7A5A1C" stroke-opacity=".35" stroke-width=".8"/>`; }
+            svg.innerHTML = h;
+            const st = tasbihStats(), pr = document.getElementById('tasbih-progress'), td = document.getElementById('tasbih-today'), tt = document.getElementById('tasbih-total'), u = document.getElementById('tasbih-undo');
+            if (pr) pr.textContent = state.tasbih.count + '/' + target; if (td) td.textContent = st.today; if (tt) tt.textContent = st.total; if (u) u.disabled = !tasbihUndo.length;
+        }
+        function undoTasbih() {
+            const prev = tasbihUndo.pop(); if (!prev) return;
+            state.tasbih.count = prev.count; state.tasbih.rounds = prev.rounds;
+            const st = tasbihStats(); st.today = Math.max(0, st.today - 1); st.total = Math.max(0, st.total - 1); saveTasbihStats(st);
+            saveTasbihState(); renderTasbih();
+        }
         function incrementTasbih() {
+            tasbihUndo.push({ count: state.tasbih.count, rounds: state.tasbih.rounds }); if (tasbihUndo.length > 50) tasbihUndo.shift();
+            { const st = tasbihStats(); st.today += 1; st.total += 1; saveTasbihStats(st); }
             state.tasbih.count += 1;
             if (navigator.vibrate) navigator.vibrate(20);
             if (state.tasbih.count >= state.tasbih.target) {
@@ -2613,7 +2917,12 @@ function switchTab(tabName) {
             renderTasbih();
         }
 
+        let tasbihResetTimer = null;
         function resetTasbih() {
+            const b = document.getElementById('tasbih-reset');
+            if (b && b.dataset.confirm !== '1') { b.dataset.confirm = '1'; const sp = b.querySelector('span'); if (sp) sp.textContent = 'دڵنیایت؟ دووبارە کرتە بکە'; clearTimeout(tasbihResetTimer); tasbihResetTimer = setTimeout(() => { b.dataset.confirm = ''; if (sp) sp.textContent = 'سفرکردنەوە'; }, 4000); return; }
+            if (b) { b.dataset.confirm = ''; const sp = b.querySelector('span'); if (sp) sp.textContent = 'سفرکردنەوە'; clearTimeout(tasbihResetTimer); }
+            tasbihUndo = [];
             state.tasbih.count = 0;
             state.tasbih.rounds = 0;
             saveTasbihState();

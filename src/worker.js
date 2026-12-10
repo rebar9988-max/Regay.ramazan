@@ -16,6 +16,7 @@ export const CSP = [
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob: https://*.tile.openstreetmap.org https://unpkg.com",
   "connect-src 'self' https://api.aladhan.com https://api.alquran.cloud https://nominatim.openstreetmap.org",
+  "media-src 'self' https://cdn.islamic.network",
   "worker-src 'self'",
   "manifest-src 'self'",
   "base-uri 'self'",
@@ -31,7 +32,7 @@ const SECURITY = {
   "strict-transport-security": "max-age=31536000"
 };
 
-const SW_VERSION = "regay-ramazan-shell-v27";
+const SW_VERSION = "regay-ramazan-shell-v28";
 const SW = `const C=${JSON.stringify(SW_VERSION)},Q="rr-quran-v1",P="rr-prayer-api-v1";
 self.addEventListener("push",e=>{let d={title:"ڕێگای ڕەمەزان",body:"ئاگادارکردنەوەی نوێ"};try{if(e.data)d={...d,...e.data.json()}}catch(_){}const url=d.url||"/";e.waitUntil(self.registration.showNotification(d.title,{body:d.body,icon:d.icon||"/brand-logo.webp",badge:d.badge||"/brand-logo.webp",tag:d.tag||"regay-push",renotify:true,requireInteraction:true,silent:false,vibrate:[400,200,400,200,400],data:{url,kind:d.kind||"",prayer:d.prayer||""}}))});
 self.addEventListener("notificationclick",e=>{e.notification.close();const d=e.notification.data||{},url=d.url||"/";e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(a=>{for(const c of a)if("focus"in c){if(d.kind)c.postMessage({type:"adhan",kind:d.kind,prayer:d.prayer});return c.focus()}return clients.openWindow(url)}))});
