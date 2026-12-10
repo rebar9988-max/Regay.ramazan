@@ -13,6 +13,8 @@ await ctx.grantPermissions(['notifications'], { origin: url });
 const cdp = await ctx.browser()?.newBrowserCDPSession?.().catch(() => null) || await ctx.newCDPSession(await ctx.newPage());
 for (const permission of [{ name: 'notifications' }, { name: 'push', userVisibleOnly: true }]) { try { await cdp.send('Browser.setPermission', { permission, setting: 'granted', origin: url }); } catch (e) { console.log('setPermission', permission.name, e.message); } }
 const browser = { close: () => ctx.close() };
+// Turn the app's own prayer alerts off in this test browser so it doesn't race the test with its own subscription.
+await ctx.addInitScript(() => { try { localStorage.setItem('regay_ramazan_adhan_alerts', '{}'); } catch (e) {} });
 const page = await ctx.newPage(); let ok = false;
 try {
   await page.goto(url, { waitUntil: 'load' });
