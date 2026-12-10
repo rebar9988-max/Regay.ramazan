@@ -77,9 +77,16 @@ def quran(s, a1, a2):
     return key
 
 ITEMS = []
-def item(cat, iid, t_ku, t_ar, n, ar=None, h=None, h2=None, q=None, note=None):
+def item(cat, iid, t_ku, t_ar, n, ar=None, h=None, h2=None, q=None, note=None, kun=None):
     assert ar or q
-    ITEMS.append({k: v for k, v in dict(id=iid, c=cat, tk=t_ku, ta=t_ar, n=n, ar=ar, h=h, h2=h2, q=q, note=note).items() if v is not None})
+    assert h or q or note, iid
+    ITEMS.append({k: v for k, v in dict(id=iid, c=cat, tk=t_ku, ta=t_ar, n=n, ar=ar, h=h, h2=h2, q=q, note=note, kun=kun).items() if v is not None})
+
+def hisn_ar(sec, i, start=None, end=None):
+    t = re.sub(r"،(?=\S)", "، ", hisn_text(sec, i).replace("*", " "))
+    t = re.sub(r"\s+", " ", t).strip()
+    if start: t = cut(t, start, end)
+    return re.sub(r"\s+([،,])", r"\1", t).strip()
 
 def A(hid, s, e):
     return cut(he(hid)[F["hadith_text_ar"]], s, e)
@@ -94,6 +101,7 @@ item("m", "m_bika", "اللهم بك أصبحنا", "اللهم بك أصبحن�
 item("m", "m_sayyid", "سەیدولئیستیغفار", "سيد الاستغفار", 1, ar=A("5503", "اللهم انت ربي", "لا يغفر الذنوب الا انت"), h=use("5503"))
 item("m", "m_fatir", "اللهم فاطر السماوات والأرض", "اللهم فاطر السماوات والأرض", 1, ar=A("3006", "اللهم فاطر", "او اجره الي مسلم"), h=use("3006"))
 item("m", "m_afiya", "داوای عافیەت", "سؤال العافية", 1, ar=A("5485", "اللهم اني اسالك العافيه في الدنيا", "ان اغتال من تحتي"), h=use("5485"))
+item("m", "m_hayy", "يا حي يا قيوم", "يا حي يا قيوم", 1, ar=hisn_ar(SM, 14), note=hisn_note(SM, 20), kun=1)
 item("m", "m_bismillah", "بسم الله الذي لا يضر مع اسمه شيء", "بسم الله الذي لا يضر مع اسمه شيء", 3, ar=A("6093", "بسم الله الذي لا يضر", "وهو السميع العليم"), h=use("6093"))
 
 # ---- Evening ----
@@ -105,6 +113,7 @@ item("e", "e_bika", "بك أمسينا", "بك أمسينا", 1, ar=A("5490", "�
 item("e", "e_sayyid", "سەیدولئیستیغفار", "سيد الاستغفار", 1, ar=A("5503", "اللهم انت ربي", "لا يغفر الذنوب الا انت"), h="5503")
 item("e", "e_fatir", "اللهم فاطر السماوات والأرض", "اللهم فاطر السماوات والأرض", 1, ar=A("3006", "اللهم فاطر", "او اجره الي مسلم"), h="3006")
 item("e", "e_afiya", "داوای عافیەت", "سؤال العافية", 1, ar=A("5485", "اللهم اني اسالك العافيه في الدنيا", "ان اغتال من تحتي"), h="5485")
+item("e", "e_hayy", "يا حي يا قيوم", "يا حي يا قيوم", 1, ar=hisn_ar(SM, 14), note=hisn_note(SM, 20), kun=1)
 item("e", "e_bismillah", "بسم الله الذي لا يضر مع اسمه شيء", "بسم الله الذي لا يضر مع اسمه شيء", 3, ar=A("6093", "بسم الله الذي لا يضر", "وهو السميع العليم"), h="6093")
 
 # ---- After prayer ----
@@ -135,6 +144,10 @@ item("n", "n_fatir", "اللهم فاطر السماوات والأرض", "ال�
 item("n", "n_qini", "اللهم قني عذابك", "اللهم قني عذابك", 1, ar=A(use("6167"), "اللهم قني", "عبادك"), h="6167")
 
 # ---- Waking ----
+item("w", "w_ahyana", "الحمد لله الذي أحيانا", "الحمد لله الذي أحيانا", 1, ar=hisn_ar(SW, 0), note=hisn_note(SW, 2), kun=1)
+item("w", "w_afani", "الحمد لله الذي عافاني في جسدي", "الحمد لله الذي عافاني في جسدي", 1, ar=hisn_ar(SW, 1), note=hisn_note(SW, 3), kun=1)
+item("w", "w_taarra", "زیکری بەخەبەرهاتن لە شەودا", "ذكر من تعارّ من الليل", 1, ar=hisn_ar(SW, 2, "لا اله الا الله وحده", "العلي العظيم"), note=hisn_note(SW, 5), kun=1)
+item("w", "w_taarra_dua", "اللهم اغفر لي", "اللهم اغفر لي", 1, ar=hisn_ar(SW, 2, "اللهم اغفر لي", "اللهم اغفر لي"), note=hisn_note(SW, 5), kun=1)
 item("w", "w_imran", "کۆتایی سوورەتی ئال عیمران", "خواتيم سورة آل عمران", 1, q=quran(3, 190, 200), note=hisn_note(SW, 6))
 item("w", "w_istiftah", "سبحانك اللهم وبحمدك", "سبحانك اللهم وبحمدك", 1, ar=A(use("10905"), "سبحانك اللهم", "ولا اله غيرك"), h="10905")
 item("w", "w_tahlil3", "لا إله إلا الله", "لا إله إلا الله", 3, ar=A("10905", "لا اله الا الله", "لا اله الا الله"), h="10905")
