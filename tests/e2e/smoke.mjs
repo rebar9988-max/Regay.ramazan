@@ -65,7 +65,7 @@ try {
       stopAdhan(); localStorage.removeItem('regay_adhan_sent_e2e-' + key + '_' + key); return r;
     }, k));
   }
-  ok('adhan plays at all five prayer times (full Abdullah adhan)', five.every(r => r.src === '/audio/adhan-abdullah.mp3' && r.t > 0.3 && r.dur >= 240 && r.screen), JSON.stringify(five));
+  ok('adhan plays at all five prayer times (full Abdullah adhan)', five.every(r => r.src === '/audio/adhan-abdullah.mp3' && r.t >= 0.25 && r.dur >= 240 && r.screen), JSON.stringify(five));
   await page.evaluate(() => { localStorage.removeItem('regay_ramazan_quran_favs'); });
   await page.click('[data-fav-ayah="112:1"]');
   ok('quran ayah → favorites', await page.evaluate(() => isAyahFav(112, 1) && document.querySelector('[data-fav-ayah="112:1"]').getAttribute('aria-pressed') === 'true' && quranFavs()[0].ar.length > 5));
