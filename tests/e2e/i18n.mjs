@@ -57,6 +57,20 @@ try {
     return { rowOn, stepOn, next, arc, shown, closed, rows: document.querySelectorAll('#prayer-list-container .rr-prow').length };
   });
   ok('redesign: prayer check ↔ stepper, next-prayer countdown, arc, adhan screen opens/closes', rd.rowOn && rd.stepOn && rd.next && rd.arc && rd.shown && rd.closed && rd.rows === 6, JSON.stringify(rd));
+  // Home illustrated cards: every card performs its real action; illustrations load.
+  const cardRes = [];
+  for (const [i, expect] of [[0, 'reader'], [1, 'tasbih'], [2, 'wird'], [3, 'monthly'], [4, 'reader']]) {
+    await page.evaluate(() => { try { closeQuranReader(); } catch (e) {} try { closeMonthlyModal(); } catch (e) {} switchTab('home'); });
+    await page.waitForTimeout(200);
+    await page.evaluate((i) => [...document.querySelectorAll('#section-home .rr-icard, #section-home .rr-icard-wide')][i].click(), i);
+    await page.waitForTimeout(600);
+    const got = await page.evaluate(() => ({ reader: !document.getElementById('quran-reader')?.classList.contains('hidden'), tab: state.activeTab, tasbih: !document.getElementById('spirit-tasbih')?.classList.contains('hidden'), wird: window.RRWird && RRWird.state().c, monthly: !document.getElementById('monthly-modal')?.classList.contains('hidden') }));
+    const pass = expect === 'reader' ? got.reader : expect === 'tasbih' ? got.tab === 'qibla' : expect === 'wird' ? got.tab === 'adhkar' && got.wird === 'm' : got.monthly;
+    cardRes.push(i + ':' + expect + ':' + (pass ? 'ok' : JSON.stringify(got)));
+  }
+  await page.evaluate(() => { try { closeQuranReader(); } catch (e) {} try { closeMonthlyModal(); } catch (e) {} switchTab('home'); });
+  ok('home cards: all 5 open their real screens', cardRes.every(x => x.endsWith(':ok')), cardRes.join(' | '));
+  if (!local) ok('home cards: 5 illustrations load', await page.evaluate(async () => { const im = [...document.querySelectorAll('#section-home .rr-icard-img, #section-home .rr-icard-wide-img')]; await Promise.all(im.map(x => x.decode().catch(() => {}))); return im.length === 5 && im.every(x => x.complete && x.naturalWidth > 100); }));
   ok('Sorani: html lang/dir', await page.evaluate(() => document.documentElement.lang === 'ckb' && document.documentElement.dir === 'rtl' && getComputedStyle(document.body).direction === 'rtl'));
   // Arabic
   await go(`setLanguage('ar')`);
