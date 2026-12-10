@@ -1,5 +1,16 @@
-Adhan audio used by Regay Ramazan (audio track extracted from the original videos,
-converted to mono MP3 and loudness-normalised; no other changes).
+Adhan audio used by Regay Ramazan.
+
+adhan-abdullah.mp3 — used for all five prayers (Fajr, Dhuhr, Asr, Maghrib, Isha)
+  Recording: "Azan" by Abdullah (composer/lyricist: Abdullah Abdullah), released 2022-05-08
+  Label/distribution: (P) Sham netzwerk, distributed by Rebeat Digital GmbH
+  Permission: the app owner confirmed on 2026-12-10 that the recording is provided for
+              free distribution and use by Muslims and that permission to publish it
+              in this app has been granted.
+  Processing: full adhan kept; trailing silence trimmed, 2 s fade-out, mono MP3 96 kb/s,
+              loudness-normalised (EBU R128, -16 LUFS).
+
+The recordings below are kept for reference (audio track extracted from the original
+videos, converted to mono MP3 and loudness-normalised; no other changes).
 
 adhan-makkah.mp3 — used for Dhuhr, Asr, Maghrib and Isha
   Recording: Adhan, Great Mosque of Mecca (Masjid al-Haram), 21 January 2013

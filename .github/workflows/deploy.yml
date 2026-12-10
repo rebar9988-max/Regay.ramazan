@@ -170,7 +170,7 @@ jobs:
           [ "$key" = "87" ] || { echo "::error::VAPID public key missing"; exit 1; }
           bad=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' --data '{"subscription":{"endpoint":"https://evil.example/x","keys":{}}}' "$LIVE_URL/api/push/subscribe")
           [ "$bad" = "400" ] || { echo "::error::push endpoint allowlist not enforced ($bad)"; exit 1; }
-          for f in adhan-makkah.mp3 adhan-fajr.mp3; do
+          for f in adhan-abdullah.mp3 adhan-makkah.mp3 adhan-fajr.mp3; do
             ct=$(curl -fsSI "$LIVE_URL/audio/$f" | tr -d '\r' | awk -F': ' 'tolower($1)=="content-type"{print $2}')
             case "$ct" in audio/mpeg*) echo "✅ $f $ct";; *) echo "::error::$f not served ($ct)"; exit 1;; esac
           done

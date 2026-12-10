@@ -2223,8 +2223,10 @@ function switchTab(tabName) {
             note.textContent = 'شێواز: ' + m.name + ' • عەسر: ' + (state.asrSchool === '1' ? 'حەنەفی' : 'شافیعی/جومهوور') + ' • سەرچاوە: ' + src + ' • ناوچەی کات: ' + getActiveZone();
         }
 
-        // ---- Adhan audio (licensed recordings in /audio, see /audio/CREDITS.txt) ----
-        const ADHAN_SRC = { regular: '/audio/adhan-makkah.mp3', fajr: '/audio/adhan-fajr.mp3' };
+        // ---- Adhan audio (recordings in /audio, see /audio/CREDITS.txt) ----
+        // The full Abdullah adhan is used for all five obligatory prayers (Fajr, Dhuhr, Asr, Maghrib, Isha).
+        const ADHAN_MAIN = '/audio/adhan-abdullah.mp3';
+        const ADHAN_SRC = { regular: ADHAN_MAIN, fajr: ADHAN_MAIN };
         const ADHAN_VOL_KEY = 'regay_ramazan_adhan_volume';
         let adhanAudio = null, adhanGain = null, adhanCtx = null, adhanPlaying = false;
         function adhanVolume() { const v = parseFloat(localStorage.getItem(ADHAN_VOL_KEY)); return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0.9; }
