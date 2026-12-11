@@ -1,0 +1,8 @@
+# Weekly security updates for the GitHub Actions used by CI/CD (free for public repositories).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
