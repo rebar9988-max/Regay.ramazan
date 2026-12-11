@@ -28,9 +28,19 @@ test("health endpoint reveals no internals", () => {
 test("notification click can only open this site", () => {
   assert.ok((worker.match(/x\.origin===location\.origin/g) || []).length >= 2);
 });
+test("unexpected errors return a generic message", () => { assert.ok(/async function handleFetch/.test(worker) && /error: "Internal error"/.test(worker)); });
 test("security.txt published", () => assert.ok(/Contact: https:\/\/github\.com\/rebar9988-max\/Regay\.ramazan\/security\/advisories\/new/.test(worker)));
 test("page: escapeHTML escapes quotes; third-party script has SRI", () => {
   assert.ok(/'"': '&quot;'/.test(page) && /"'": '&#39;'/.test(page));
   assert.ok(/script\.integrity='sha256-[A-Za-z0-9+/=]{44}'/.test(page) && /link\.integrity='sha256-[A-Za-z0-9+/=]{44}'/.test(page));
   assert.ok(!/\beval\(|new Function\(|document\.write\(/.test(page.replace(/<script id="tw">[\s\S]*?<\/script>/, "")), "no eval/new Function/document.write");
+});
+
+test("no secrets in tracked source files", () => {
+  const files = [];
+  const walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (["node_modules", ".git", "dist", "audio", "img"].includes(e.name)) continue; const p = d + "/" + e.name; e.isDirectory() ? walk(p) : files.push(p); } };
+  walk(new URL("..", import.meta.url).pathname.replace(/\/$/, ""));
+  const rx = /(-----BEGIN [A-Z ]*PRIVATE KEY|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,}|sk-[A-Za-z0-9]{30,}|xox[bp]-[A-Za-z0-9-]{10,}|"d"\s*:\s*"[A-Za-z0-9_-]{40,}")/;
+  const hits = files.filter(f => !/\.(png|webp|avif|mp3|ico)$/.test(f) && rx.test(fs.readFileSync(f, "utf8")));
+  assert.deepEqual(hits, []);
 });

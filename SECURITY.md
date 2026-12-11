@@ -29,3 +29,13 @@ and third-party services (Aladhan, alquran.cloud, OpenStreetMap, Google Fonts, u
   the AI assistant also has a daily quota per address.
 - Push subscriptions are accepted only for known browser push services.
 - CI runs unit tests, CodeQL and live security checks on every change and deployment.
+
+## Rollback and recovery
+
+- **Code:** every deployment is a Cloudflare Worker version. Roll back in the Cloudflare dashboard
+  (Workers → regay-ramazn → Deployments) or with `npx wrangler rollback` to the previous version.
+  Reverting the merge commit on `main` redeploys the previous code through CI.
+- **Data:** D1 keeps point-in-time history (Time Travel). Restore with
+  `npx wrangler d1 time-travel restore <database> --timestamp <ISO time>` after checking with
+  `npx wrangler d1 time-travel info <database>`. Never run destructive migrations on production.
+- Schema changes are additive only (`CREATE TABLE IF NOT EXISTS` / new columns).
