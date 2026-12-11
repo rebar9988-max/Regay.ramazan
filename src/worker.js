@@ -11,7 +11,7 @@ const LOGO = b64(LOGO_WEBP_BASE64), APPLE = b64(APPLE_TOUCH_PNG_BASE64), ICON192
 // every other source is listed exactly. Third-party script hosts are limited to one pinned path
 // (Leaflet 1.9.4, loaded with Subresource Integrity). The Tailwind CDN is allowed only when the page
 // was built without the static stylesheet (local development), never in a normal production build.
-const TAILWIND_CDN = /cdn\.tailwindcss\.com/.test(HTML);
+const TAILWIND_CDN = HTML.includes('<script src="https://cdn.tailwindcss.com"');
 export const CSP = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://unpkg.com/leaflet@1.9.4/dist/" + (TAILWIND_CDN ? " https://cdn.tailwindcss.com" : ""),
