@@ -105,6 +105,11 @@ jobs:
           BASE_URL: ${{ steps.upload.outputs.url }}
           SHOTS_DIR: audit-shots
         run: node tests/e2e/audit.mjs && ENGINE=webkit node tests/e2e/audit.mjs
+      - name: Security checks on preview (headers, CSP, CSRF, rate limit, SRI)
+        if: always() && steps.upload.outputs.url != ''
+        env:
+          BASE_URL: ${{ steps.upload.outputs.url }}
+        run: node tests/e2e/security.mjs
       - name: Upload audit screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -213,6 +218,10 @@ jobs:
         env:
           BASE_URL: ${{ env.LIVE_URL }}
         run: node tests/e2e/qibla.mjs && ENGINE=webkit node tests/e2e/qibla.mjs
+      - name: Live security checks (headers, CSP, CSRF, rate limit, SRI)
+        env:
+          BASE_URL: ${{ env.LIVE_URL }}
+        run: node tests/e2e/security.mjs
       - name: Live audit e2e (15 video-audit items — Chrome Android + Safari iPhone engines)
         env:
           BASE_URL: ${{ env.LIVE_URL }}
