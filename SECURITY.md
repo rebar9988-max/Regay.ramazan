@@ -39,3 +39,13 @@ and third-party services (Aladhan, alquran.cloud, OpenStreetMap, Google Fonts, u
   `npx wrangler d1 time-travel restore <database> --timestamp <ISO time>` after checking with
   `npx wrangler d1 time-travel info <database>`. Never run destructive migrations on production.
 - Schema changes are additive only (`CREATE TABLE IF NOT EXISTS` / new columns).
+
+## Known limitations (open items, tracked)
+
+| Item | Status | Why / next step |
+|---|---|---|
+| CSP `script-src 'unsafe-inline'` | Open (partial) | The app uses inline event handlers (`onclick=…`) throughout. Removing it needs those handlers moved to `addEventListener`, then nonces/hashes. Every other CSP directive is strict and verified on each deploy. |
+| Rate limiting is per Worker isolate | Open (partial) | Bursts from one address are capped; a global limit needs Cloudflare Rate Limiting Rules, which need a custom domain (not available on `workers.dev`). The AI endpoint keeps a durable daily quota in D1. |
+| GitHub: private vulnerability reporting, Dependabot security updates | Not verified | Must be switched on by the owner: Settings → Code security. The CI session has no permission (HTTP 403). |
+| Cloudflare WAF, Rate Limiting Rules, SSL/TLS Full (strict), DNSSEC, Bot Fight Mode | Not verified | Zone-level features: available (free) once a custom domain is attached; `workers.dev` has no zone settings. DDoS protection is always on at Cloudflare's edge. |
+| D1 Time Travel retention | Not verified | Point-in-time restore exists; retention for this account was not checked. |
