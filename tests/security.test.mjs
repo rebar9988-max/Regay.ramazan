@@ -44,3 +44,8 @@ test("no secrets in tracked source files", () => {
   const hits = files.filter(f => !/\.(png|webp|avif|mp3|ico)$/.test(f) && rx.test(fs.readFileSync(f, "utf8")));
   assert.deepEqual(hits, []);
 });
+
+test("production deploy rolls back automatically when a live check fails", () => {
+  const wf = fs.readFileSync(new URL("../.github/workflows/deploy.yml", import.meta.url), "utf8");
+  assert.ok(/id: deploy/.test(wf) && /if: failure\(\) && steps\.deploy\.outcome == 'success'/.test(wf) && /wrangler@\$\{WRANGLER_VERSION\} rollback .*--yes/.test(wf));
+});
