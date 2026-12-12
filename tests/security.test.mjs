@@ -10,6 +10,8 @@ test("CSP: no wildcard script hosts, no framing, no plugins, base-uri none", () 
   assert.ok(!/script-src[^"]*https:\/\/unpkg\.com["\s]/.test(csp), "unpkg must be pinned to one path");
   for (const d of ["frame-ancestors 'none'", "object-src 'none'", "base-uri 'none'", "frame-src 'none'", "upgrade-insecure-requests"]) assert.ok(csp.includes(d), d);
   assert.ok(/TAILWIND_CDN \? " https:\/\/cdn\.tailwindcss\.com" : ""/.test(csp), "Tailwind CDN only in CDN builds");
+  assert.ok(!/script-src[^\n]*unsafe-inline/.test(csp), "no 'unsafe-inline' for scripts");
+  assert.ok(csp.includes("script-src-attr 'none'"), "inline handler attributes refused");
 });
 test("security headers are applied to API, binary, manifest and service worker responses", () => {
   for (const h of ["strict-transport-security", "cross-origin-opener-policy", "cross-origin-resource-policy", "x-permitted-cross-domain-policies"]) assert.ok(worker.includes(`"${h}"`), h);
@@ -48,4 +50,16 @@ test("no secrets in tracked source files", () => {
 test("production deploy rolls back automatically when a live check fails", () => {
   const wf = fs.readFileSync(new URL("../.github/workflows/deploy.yml", import.meta.url), "utf8");
   assert.ok(/id: deploy/.test(wf) && /if: failure\(\) && steps\.deploy\.outcome == 'success'/.test(wf) && /wrangler@\$\{WRANGLER_VERSION\} rollback .*--yes/.test(wf));
+});
+
+test("build output: no inline handlers, every inline script hashed", async () => {
+  const { execFileSync } = await import("node:child_process");
+  execFileSync(process.execPath, [new URL("../scripts/build.mjs", import.meta.url).pathname], { stdio: "pipe" });
+  const html = fs.readFileSync(new URL("../dist/app.html", import.meta.url), "utf8");
+  const { script } = JSON.parse(fs.readFileSync(new URL("../dist/csp-hashes.json", import.meta.url), "utf8"));
+  const noSrc = html.replace(/<script src="[^"]*"[^>]*><\/script>/g, "");
+  assert.ok(!/\son[a-z]+=\\?["']/.test(noSrc), "no on<event>= attributes left");
+  const { createHash } = await import("node:crypto");
+  const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => "'sha256-" + createHash("sha256").update(m[1]).digest("base64") + "'");
+  assert.deepEqual(inline, script);
 });

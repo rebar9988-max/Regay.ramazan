@@ -15,7 +15,7 @@ try {
     ok(`headers on ${p}`, miss.length === 0 && r.headers.get('x-content-type-options') === 'nosniff', { status: r.status, miss });
   }
   const page = await get('/'); const csp = page.headers.get('content-security-policy') || '';
-  ok('CSP: frame-ancestors/object-src/base-uri none, no Tailwind CDN, unpkg pinned', /frame-ancestors 'none'/.test(csp) && /object-src 'none'/.test(csp) && /base-uri 'none'/.test(csp) && !/tailwindcss/.test(csp) && !/unpkg\.com(;|\s|$)/.test(csp) && /unpkg\.com\/leaflet@1\.9\.4\/dist\//.test(csp), csp.slice(0, 200));
+  ok('CSP: no unsafe-inline scripts, no handler attributes, frame-ancestors/object-src/base-uri none, no Tailwind CDN, unpkg pinned', !/script-src[^;]*unsafe-inline/.test(csp) && /script-src-attr 'none'/.test(csp) && /frame-ancestors 'none'/.test(csp) && /object-src 'none'/.test(csp) && /base-uri 'none'/.test(csp) && !/tailwindcss/.test(csp) && !/unpkg\.com(;|\s|$)/.test(csp) && /unpkg\.com\/leaflet@1\.9\.4\/dist\//.test(csp), csp.slice(0, 200));
   ok('HSTS ≥ 1 year with includeSubDomains', /max-age=(\d+)/.test(page.headers.get('strict-transport-security')) && +RegExp.$1 >= 31536000 && /includeSubDomains/i.test(page.headers.get('strict-transport-security')));
   ok('permissions-policy denies camera/microphone/payment', /camera=\(\)/.test(page.headers.get('permissions-policy') || '') && /microphone=\(\)/.test(page.headers.get('permissions-policy') || ''));
   const api = await get('/api/version');

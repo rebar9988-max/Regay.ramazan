@@ -23,8 +23,9 @@ and third-party services (Aladhan, alquran.cloud, OpenStreetMap, Google Fonts, u
 
 - No accounts and no passwords. Personal data stays on the device; the optional cloud backup is
   keyed by a random 122-bit device ID.
-- Strict Content-Security-Policy (no framing, no plugins, pinned third-party script path with
-  Subresource Integrity), HSTS, COOP/CORP and other security headers on every response.
+- Strict Content-Security-Policy: no `'unsafe-inline'` for scripts (inline scripts are SHA-256 pinned
+  at build time, inline event handlers are compiled into one script and refused as attributes),
+  no framing, no plugins, pinned third-party script path with Subresource Integrity, HSTS, COOP/CORP and other security headers on every response.
 - All write endpoints accept only same-site JSON requests, are size-limited and rate-limited;
   the AI assistant also has a daily quota per address.
 - Push subscriptions are accepted only for known browser push services.
@@ -46,7 +47,7 @@ and third-party services (Aladhan, alquran.cloud, OpenStreetMap, Google Fonts, u
 
 | Item | Status | Why / next step |
 |---|---|---|
-| CSP `script-src 'unsafe-inline'` | Open (partial) | The app uses inline event handlers (`onclick=…`) throughout. Removing it needs those handlers moved to `addEventListener`, then nonces/hashes. Every other CSP directive is strict and verified on each deploy. |
+| CSP `style-src 'unsafe-inline'` | Open (low) | Scripts no longer need it (every inline script is hash-pinned, handler attributes are refused with `script-src-attr 'none'`). Styles still use inline `style` attributes; style injection cannot run code. |
 | Rate limiting is per Worker isolate | Open (partial) | Bursts from one address are capped; a global limit needs Cloudflare Rate Limiting Rules, which need a custom domain (not available on `workers.dev`). The AI endpoint keeps a durable daily quota in D1. |
 | GitHub: private vulnerability reporting, Dependabot security updates | Not verified | Must be switched on by the owner: Settings → Code security. The CI session has no permission (HTTP 403). |
 | Cloudflare WAF, Rate Limiting Rules, SSL/TLS Full (strict), DNSSEC, Bot Fight Mode | Not verified | Zone-level features: available (free) once a custom domain is attached; `workers.dev` has no zone settings. DDoS protection is always on at Cloudflare's edge. |

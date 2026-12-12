@@ -1,20 +1,23 @@
 // Cloudflare Worker: regay-ramazn (Regay Ramazan / ڕێگای ڕەمەزان)
 // The page is built from src/app.html by scripts/build.mjs into dist/app.html.
 import HTML from "../dist/app.html";
+import CSP_HASHES from "../dist/csp-hashes.json";
 import { LOGO_WEBP_BASE64, APPLE_TOUCH_PNG_BASE64, ICON_192_PNG_BASE64 } from "./assets.js";
 import { sendPush, vapidPublicKey, b64u, isAllowedEndpoint, cleanSchedule, nextDue, PRAYER_KEYS, pushDiag } from "./push.js";
 
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const LOGO = b64(LOGO_WEBP_BASE64), APPLE = b64(APPLE_TOUCH_PNG_BASE64), ICON192 = b64(ICON_192_PNG_BASE64);
 
-// Content-Security-Policy. Inline handlers are part of the app, so 'unsafe-inline' stays for scripts;
-// every other source is listed exactly. Third-party script hosts are limited to one pinned path
+// Content-Security-Policy without 'unsafe-inline' for scripts: the build compiles every inline event
+// handler into one script and hashes each inline <script> (dist/csp-hashes.json); handler attributes
+// are refused outright (script-src-attr 'none'). Every other source is listed exactly. Third-party script hosts are limited to one pinned path
 // (Leaflet 1.9.4, loaded with Subresource Integrity). The Tailwind CDN is allowed only when the page
 // was built without the static stylesheet (local development), never in a normal production build.
 const TAILWIND_CDN = HTML.includes('<script src="https://cdn.tailwindcss.com"');
 export const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://unpkg.com/leaflet@1.9.4/dist/" + (TAILWIND_CDN ? " https://cdn.tailwindcss.com" : ""),
+  "script-src 'self' " + CSP_HASHES.script.join(" ") + " https://unpkg.com/leaflet@1.9.4/dist/" + (TAILWIND_CDN ? " https://cdn.tailwindcss.com" : ""),
+  "script-src-attr 'none'",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com/leaflet@1.9.4/dist/",
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob: https://*.tile.openstreetmap.org https://*.basemaps.cartocdn.com https://unpkg.com/leaflet@1.9.4/dist/",
