@@ -35,7 +35,7 @@ const BASE_SECURITY = {
   "x-content-type-options": "nosniff",
   "referrer-policy": "strict-origin-when-cross-origin",
   "x-frame-options": "DENY",
-  "strict-transport-security": "max-age=63072000; includeSubDomains",
+  "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
   "cross-origin-opener-policy": "same-origin",
   "cross-origin-resource-policy": "same-origin",
   "x-permitted-cross-domain-policies": "none",
@@ -156,7 +156,16 @@ async function sendDuePushes(env) {
 }
 
 export default { async scheduled(event, env, ctx) { ctx.waitUntil(sendDuePushes(env)); },
- async fetch(request, env) {
+ async fetch(request, env, ctx) {
+  try { return await handleFetch(request, env, ctx); }
+  catch (e) {
+    console.error("unhandled", e && e.name);
+    const api = new URL(request.url).pathname.startsWith("/api/");
+    return api ? Response.json({ error: "Internal error" }, { status: 500, headers: API_HEADERS }) : new Response("Internal error", { status: 500, headers: { ...BASE_SECURITY, "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
+  }
+ }
+};
+async function handleFetch(request, env) {
  const url=new URL(request.url),headers=API_HEADERS,ip=request.headers.get("cf-connecting-ip")||"unknown";
  if(!["GET","HEAD","POST","DELETE","OPTIONS"].includes(request.method))return new Response("Method Not Allowed",{status:405,headers:{...headers,allow:"GET, HEAD, POST, DELETE"}});
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{...headers,allow:"GET, HEAD, POST, DELETE"}});
@@ -199,4 +208,4 @@ export default { async scheduled(event, env, ctx) { ctx.waitUntil(sendDuePushes(
  const pageHeaders = { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", etag, "content-security-policy": CSP, "x-build-sha": env.BUILD_SHA || "unknown", ...SECURITY };
  if (env.BUILD_SHA && request.headers.get("if-none-match") === etag) return new Response(null, { status: 304, headers: pageHeaders });
  return new Response(request.method === "HEAD" ? null : HTML, { headers: pageHeaders });
-}};
+}

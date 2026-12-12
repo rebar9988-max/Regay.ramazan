@@ -2,3 +2,11 @@ node_modules/
 dist/
 .wrangler/
 .cache/
+# Secrets and local credentials must never be committed
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+*.p12
