@@ -32,6 +32,8 @@ and third-party services (Aladhan, alquran.cloud, OpenStreetMap, Google Fonts, u
 
 ## Rollback and recovery
 
+- **Automatic:** if any live check fails after a production deploy, CI runs `wrangler rollback`
+  and the previous stable version serves 100% of traffic again (D1 data is not touched).
 - **Code:** every deployment is a Cloudflare Worker version. Roll back in the Cloudflare dashboard
   (Workers → regay-ramazn → Deployments) or with `npx wrangler rollback` to the previous version.
   Reverting the merge commit on `main` redeploys the previous code through CI.
