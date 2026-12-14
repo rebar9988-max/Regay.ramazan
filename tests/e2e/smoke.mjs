@@ -26,7 +26,9 @@ try {
   ok('erbil times (Aladhan vs engine ≤2 min, Asia/Baghdad)', pt.src === 'aladhan' && pt.zone === 'Asia/Baghdad' && pt.diff <= 2, JSON.stringify(pt));
   ok('zone note shown for remote city', await page.evaluate(() => !document.getElementById('zone-note').classList.contains('hidden')));
   // GPS: no automatic prompt; explicit detect switches to the device location + device zone.
-  ok('no city list in the location sheet (GPS only)', await page.evaluate(() => !document.getElementById('preset-cities') && !document.getElementById('global-city-search')));
+  await page.evaluate(() => openCityModal());
+  ok('location sheet offers manual city fallback', await page.evaluate(() => !document.getElementById('city-modal').classList.contains('hidden') && !!document.getElementById('city-search') && !!document.getElementById('preset-cities') && document.querySelectorAll('#preset-cities .rr-city-chip').length > 0));
+  await page.evaluate(() => closeCityModal());
   ok('GPS denied: app keeps working on the fallback', await page.evaluate(() => state.city !== 'custom' && !!state.times));
   // GPS allowed: the app locates itself at start-up, no tap needed.
   await ctx.grantPermissions(['geolocation']);
@@ -85,7 +87,7 @@ try {
   ok('continue reading bookmark', /ئایەتی 2/.test(await page.textContent('#continue-reading-text')));
   // Drawer + every item, favorites, about, share, theme, tasbih
   await page.click('.rr-drawer-btn');
-  ok('drawer opens with 6 items', await page.evaluate(() => !document.getElementById('rr-drawer').classList.contains('hidden') && document.querySelectorAll('.rr-drawer-item').length === 6));
+  ok('drawer opens with all 11 navigation items', await page.evaluate(() => !document.getElementById('rr-drawer').classList.contains('hidden') && document.querySelectorAll('#rr-drawer .rr-drawer-nav > .rr-drawer-item').length === 11 && ['home','quran','adhkar','tasbih','monthly','qibla','fav','settings','notif','about','share'].every(k => !!document.querySelector('#rr-drawer .rr-drawer-item[data-drawer="' + k + '"]'))));
   await page.click('.rr-drawer-item[data-drawer="settings"]');
   ok('drawer → settings', await page.evaluate(() => state.activeTab === 'settings' && document.getElementById('rr-drawer').classList.contains('hidden')));
   await page.click('.rr-drawer-btn'); await page.click('.rr-drawer-item[data-drawer="notif"]'); await page.waitForTimeout(150);
