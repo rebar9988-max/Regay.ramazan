@@ -4439,7 +4439,24 @@ async function importAppBackup(event){const file=event.target.files&&event.targe
             document.addEventListener('visibilitychange', () => { if (!document.hidden) { updateLiveClockAndDate(); updateCountdown(); checkPrayerAlerts(); } });
             window.addEventListener('online', () => fetchLivePrayerTimesForCity());
             document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!document.getElementById('quran-reader')?.classList.contains('hidden')) closeQuranReader(); else { closeCityModal(); closeMonthlyModal(); closeMoreMenu(); } });
-            if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(err => console.warn('PWA service worker unavailable', err));
+            if ('serviceWorker' in navigator) {
+                // Prompt updates: an open/installed copy must not stay on an old shell.
+                // When a new worker takes control (skipWaiting + clients.claim in /sw.js),
+                // reload once so the new version shows without the user clearing cache.
+                const hadController = !!navigator.serviceWorker.controller;
+                let reloadingForUpdate = false;
+                navigator.serviceWorker.addEventListener('controllerchange', () => {
+                    if (!hadController || reloadingForUpdate) return;
+                    reloadingForUpdate = true;
+                    location.reload();
+                });
+                navigator.serviceWorker.register('/sw.js').then(reg => {
+                    const checkForUpdate = () => { reg.update().catch(() => {}); };
+                    checkForUpdate();
+                    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkForUpdate(); });
+                    setInterval(checkForUpdate, 60 * 60 * 1000);
+                }).catch(err => console.warn('PWA service worker unavailable', err));
+            }
             // GPS location for prayer times: one light fix when permission was already granted (no prompt, no continuous watch).
             autoGpsStartup();
             qiblaSync();
