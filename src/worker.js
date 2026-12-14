@@ -76,7 +76,9 @@ function writeGuard(request, url, headers) {
   return null;
 }
 
-const SW_VERSION = "regay-ramazan-shell-v39";
+// Bump on every release that changes the app shell: a changed /sw.js is what makes
+// installed/open clients install the new worker, drop old caches and reload (see app.html).
+const SW_VERSION = "regay-ramazan-shell-v40";
 const SW = `const C=${JSON.stringify(SW_VERSION)},Q="rr-quran-v1",P="rr-prayer-api-v1";
 self.addEventListener("push",e=>{let d={title:"ڕێگای ڕەمەزان",body:"ئاگادارکردنەوەی نوێ"};try{if(e.data)d={...d,...e.data.json()}}catch(_){}let url="/";try{const x=new URL(d.url||"/",location.origin);if(x.origin===location.origin)url=x.pathname+x.search}catch(_){}e.waitUntil(self.registration.showNotification(d.title,{body:d.body,icon:d.icon||"/brand-logo.webp",badge:d.badge||"/brand-logo.webp",tag:d.tag||"regay-push",renotify:true,requireInteraction:true,silent:false,vibrate:[400,200,400,200,400],data:{url,kind:d.kind||"",prayer:d.prayer||""}}))});
 self.addEventListener("notificationclick",e=>{e.notification.close();const d=e.notification.data||{};let url="/";try{const x=new URL(d.url||"/",location.origin);if(x.origin===location.origin)url=x.pathname+x.search}catch(_){}e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(a=>{for(const c of a)if("focus"in c){if(d.kind)c.postMessage({type:"adhan",kind:d.kind,prayer:d.prayer});return c.focus()}return clients.openWindow(url)}))});
@@ -86,7 +88,8 @@ self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;c
  if(u.origin==="https://api.alquran.cloud"){e.respondWith(caches.open(Q).then(async c=>{const hit=await c.match(r);if(hit)return hit;const res=await fetch(r);if(res.ok)c.put(r,res.clone());return res}));return}
  if(u.origin==="https://api.aladhan.com"){e.respondWith(fetch(r).then(res=>{if(res.ok){const x=res.clone();caches.open(P).then(c=>c.put(r,x))}return res}).catch(()=>caches.open(P).then(c=>c.match(r)).then(x=>x||Response.error())));return}
  if(u.origin!==location.origin||u.pathname.startsWith("/api/")||u.pathname.startsWith("/audio/"))return;
- e.respondWith(fetch(r).then(res=>{if(res.ok){const x=res.clone();caches.open(C).then(c=>c.put(r,x))}return res}).catch(()=>caches.match(r).then(x=>x||caches.match("/"))))});`;
+ const nav=r.mode==="navigate"||u.pathname==="/"||u.pathname.endsWith(".html");
+ e.respondWith(fetch(nav?new Request(r,{cache:"no-cache"}):r).then(res=>{if(res.ok){const x=res.clone();caches.open(C).then(c=>c.put(r,x))}return res}).catch(()=>caches.match(r).then(x=>x||caches.match("/"))))});`;
 
 // RFC 9116: where to report a vulnerability (private GitHub security advisory).
 const SECURITY_TXT = "Contact: https://github.com/rebar9988-max/Regay.ramazan/security/advisories/new\nExpires: 2027-12-31T23:00:00.000Z\nPreferred-Languages: ckb, en, ar\nPolicy: https://github.com/rebar9988-max/Regay.ramazan/security/policy\nCanonical: https://regay-ramazn.rebar9988.workers.dev/.well-known/security.txt\n";
@@ -208,7 +211,7 @@ async function handleFetch(request, env) {
  if (url.pathname.startsWith("/api/")) return Response.json({ error: "Not found" }, { status: 404, headers });
  // Single-page app: every other GET path serves the page. ETag = build SHA, so repeat visits get 304.
  const etag = '"' + (env.BUILD_SHA || "dev") + '"';
- const pageHeaders = { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", etag, "content-security-policy": CSP, "x-build-sha": env.BUILD_SHA || "unknown", ...SECURITY };
+ const pageHeaders = { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache, must-revalidate", etag, "content-security-policy": CSP, "x-build-sha": env.BUILD_SHA || "unknown", ...SECURITY };
  if (env.BUILD_SHA && request.headers.get("if-none-match") === etag) return new Response(null, { status: 304, headers: pageHeaders });
  return new Response(request.method === "HEAD" ? null : HTML, { headers: pageHeaders });
 }
