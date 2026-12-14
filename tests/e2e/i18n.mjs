@@ -48,7 +48,7 @@ try {
     localStorage.removeItem('regay_ramazan_prayer_log'); renderPrayerTracker(); renderPrayerList();
     const chk = document.querySelector('#prayer-list-container .rr-prow-check[role="checkbox"]'); chk.click();
     const rowOn = document.querySelector('#prayer-list-container .rr-prow-check[role="checkbox"]').getAttribute('aria-checked') === 'true';
-    const stepOn = document.querySelector('#prayer-tracker .rr-step').classList.contains('is-done');
+    const stepOn = document.querySelector('#prayer-tracker .rr-stepper-count')?.textContent.trim() === '1/5';
     document.querySelector('#prayer-list-container .rr-prow-check[role="checkbox"]').click();
     const next = !!document.querySelector('#prayer-list-container .rr-prow.is-next .rr-prow-left');
     const arc = !!document.getElementById('rr-arc-dot') && document.getElementById('rr-arc-fg').getAttribute('stroke-dashoffset') !== null;
@@ -99,6 +99,6 @@ try {
 ok('no console errors', !errors.length, errors.join(' | '));
 await browser.close();
 const fail = results.filter(r => !r.pass);
-for (const r of results) console.log((r.pass ? 'PASS ' : 'FAIL ') + r.name + (r.pass ? '' : ' — ' + r.info));
+for (const r of results) { console.log((r.pass ? 'PASS ' : 'FAIL ') + r.name + (r.pass ? '' : ' — ' + r.info)); if (!r.pass && process.env.GITHUB_ACTIONS) console.log('::error title=e2e-fail::' + (r.name + ' — ' + r.info).replace(/%/g,'%25').replace(/\n/g,' ').slice(0,500)); }
 console.log(`${results.length - fail.length}/${results.length} passed`);
 process.exit(fail.length ? 1 : 0);

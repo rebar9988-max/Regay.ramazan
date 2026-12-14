@@ -1843,6 +1843,20 @@ html.rr-light.rr-es body main{padding-bottom:calc(122px + env(safe-area-inset-bo
 @media(min-width:768px){html.rr-light.rr-es body main{padding-bottom:48px!important}html.rr-light.rr-es body .rr-lantern{top:252px}html.rr-light.rr-es body header.sticky{margin-inline:auto;max-width:760px}}
 @media(max-width:390px){html.rr-light.rr-es body .rr-lantern{width:27px;height:66px;top:246px}html.rr-light.rr-es body .rr-cartouche{padding-inline:22px}}
 @media(prefers-reduced-motion:reduce){html.rr-light.rr-es body *{transition:none!important;animation:none!important}}
+/* rr-polish-v5 — toast must never block taps; solid sticky header; single opaque dock; no overlap/clipping */
+#toast-box{top:auto!important;bottom:calc(108px + env(safe-area-inset-bottom))!important;pointer-events:none!important}
+#toast-message{pointer-events:none!important}
+#toast-message button{pointer-events:auto!important}
+html.rr-light.rr-es body header.sticky{z-index:40!important;box-shadow:0 -24px 0 6px #021F19,0 18px 38px -16px rgba(0,0,0,.85),0 0 26px -6px rgba(213,174,101,.35)!important;background:linear-gradient(180deg,#0C5F4A,#032A21)!important;-webkit-backdrop-filter:blur(18px) saturate(150%)!important;backdrop-filter:blur(18px) saturate(150%)!important}
+html.rr-light.rr-es body nav.rr-bottom-nav{z-index:40!important;background:linear-gradient(180deg,#0A5A45,#021F19)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.rr-light.rr-es body .rr-bottom-nav .mobile-nav-btn[data-nav="ai"]{transform:translateY(-6px)}
+html.rr-light.rr-es body main{padding-bottom:calc(134px + env(safe-area-inset-bottom))!important}
+html.rr-light.rr-es body .rr-home-date{flex-wrap:wrap!important;gap:6px 10px!important}
+html.rr-light.rr-es body .rr-cartouche{margin-top:8px!important}
+html.rr-light.rr-es body .rr-cartouche .rr-home-title{line-height:1.35!important;overflow-wrap:break-word}
+html.rr-light.rr-es body #section-home .rr-section-head{margin-top:20px!important;clear:both}
+html.rr-light.rr-es body .rr-icard-img{height:104px!important;width:100%!important;object-fit:cover!important}
+@media(min-width:768px){html.rr-light.rr-es body main{padding-bottom:48px!important}#toast-box{bottom:28px!important}}
 </style>
 </head>
 <body class="islamic-pattern flex flex-col selection:bg-gold-400/30 selection:text-gold-300">
