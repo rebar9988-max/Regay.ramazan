@@ -1742,6 +1742,37 @@ html.rr-light.rr-es body .rr-section-head h2{font-size:19px!important}}
 html.rr-light.rr-es body *{transition:none!important;animation:none!important}}
 /* Toast sits below the header, never over the qibla compass or bottom nav */
 #toast-box{top:calc(76px + env(safe-area-inset-top))!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;z-index:90!important;width:max-content!important;max-width:calc(100vw - 32px)!important}
+/* rr-luxury-header-hero-v3 — calm luxury: fine gold geometry, no cartoon/emoji/gimmicks */
+html.rr-light.rr-es body header.sticky{background:linear-gradient(180deg,rgba(3,38,31,.94),rgba(3,38,31,.86))!important;-webkit-backdrop-filter:blur(20px) saturate(140%)!important;backdrop-filter:blur(20px) saturate(140%)!important;border-bottom:1px solid rgba(213,174,101,.28)!important;box-shadow:0 12px 32px -20px rgba(0,20,16,.8)!important}
+html.rr-light.rr-es body header.sticky img{border-radius:14px!important;box-shadow:0 0 0 1px rgba(213,174,101,.55),0 8px 20px -10px rgba(0,0,0,.7)!important}
+html.rr-light.rr-es body #app-title{font-size:19px!important;font-weight:800!important;letter-spacing:.01em;color:#F7F5EE!important}
+html.rr-light.rr-es body header.sticky p{color:#D5AE65!important;font-size:11px!important;letter-spacing:.14em!important}
+html.rr-light.rr-es body header.sticky button[onclick="openCityModal()"]{background:rgba(247,245,238,.07)!important;border:1px solid rgba(213,174,101,.35)!important;border-radius:999px!important;color:#F7F5EE!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important}
+html.rr-light.rr-es body .rr-home-hero{border-radius:30px!important;padding:26px 22px 22px!important;background:radial-gradient(120% 90% at 50% -10%,#0E6B57 0%,#075646 42%,#04362C 78%,#02241E 100%)!important;border:1px solid rgba(213,174,101,.38)!important;box-shadow:inset 0 0 0 1px rgba(247,245,238,.05),inset 0 1px 0 rgba(247,245,238,.12),0 30px 60px -28px rgba(0,20,16,.85)!important;text-align:center!important}
+html.rr-light.rr-es body .rr-home-hero::before{content:""!important;display:block!important;position:absolute!important;inset:10px!important;border:1px solid rgba(213,174,101,.22)!important;border-radius:22px!important;pointer-events:none!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23D5AE65' stroke-opacity='.10' stroke-width='1'%3E%3Cpath d='M48 6 58 38 90 48 58 58 48 90 38 58 6 48 38 38Z'/%3E%3Ccircle cx='48' cy='48' r='9'/%3E%3C/g%3E%3C/svg%3E")!important;background-size:96px 96px!important;-webkit-mask-image:radial-gradient(90% 80% at 50% 0%,#000 0%,transparent 78%)!important;mask-image:radial-gradient(90% 80% at 50% 0%,#000 0%,transparent 78%)!important}
+html.rr-light.rr-es body .rr-home-hero::after{background:linear-gradient(180deg,rgba(247,245,238,.08),transparent 34%)!important}
+html.rr-light.rr-es body .rr-es-moon,html.rr-light.rr-es body .rr-es-scene,html.rr-light.rr-es body .rr-hero-mosque{display:none!important}
+html.rr-light.rr-es body .rr-es-arch{opacity:.5!important}
+html.rr-light.rr-es body .rr-home-date{justify-content:center!important;gap:14px!important;color:#E7C87E!important;font-size:12.5px!important;font-weight:700!important;letter-spacing:.02em!important}
+html.rr-light.rr-es body .rr-live-clock{background:rgba(2,36,30,.45)!important;border:1px solid rgba(213,174,101,.35)!important;color:#F7F5EE!important;border-radius:999px!important;padding:3px 12px!important;font-variant-numeric:tabular-nums!important}
+html.rr-light.rr-es body .rr-home-title{font-size:clamp(23px,6vw,29px)!important;font-weight:800!important;line-height:1.5!important;color:#F7F5EE!important;margin-top:14px!important;text-shadow:none!important}
+html.rr-light.rr-es body .rr-home-location{justify-content:center!important;gap:8px!important;color:#C9DDD2!important;font-size:12.5px!important;margin-top:6px!important}
+html.rr-light.rr-es body .rr-arc-bg{stroke:rgba(247,245,238,.16)!important;stroke-width:5!important}
+html.rr-light.rr-es body .rr-arc-fg{stroke:#D5AE65!important;stroke-width:5!important;filter:drop-shadow(0 2px 8px rgba(213,174,101,.45))!important}
+html.rr-light.rr-es body .rr-arc-ticks circle{fill:#04362C!important;stroke:#D5AE65!important;stroke-width:1.6!important}
+html.rr-light.rr-es body .rr-arc-dot{fill:#F7F5EE!important;stroke:#D5AE65!important;stroke-width:3!important}
+html.rr-light.rr-es body .rr-next-copy .rr-eyebrow{color:#E7C87E!important;letter-spacing:.16em!important;font-size:11.5px!important}
+html.rr-light.rr-es body .rr-next-copy strong{color:#F7F5EE!important;font-weight:800!important;text-shadow:none!important}
+html.rr-light.rr-es body .rr-countdown{color:#C9DDD2!important}
+html.rr-light.rr-es body .rr-countdown b{color:#F7F5EE!important;font-variant-numeric:tabular-nums!important}
+html.rr-light.rr-es body .rr-prayer-progress{background:rgba(247,245,238,.14)!important;height:4px!important;border-radius:99px!important;overflow:hidden!important}
+html.rr-light.rr-es body .rr-prayer-progress>div{background:linear-gradient(90deg,#12896F,#D5AE65)!important;box-shadow:none!important}
+html.rr-light.rr-es body .rr-prayer-interval{color:#C9DDD2!important;font-size:12px!important}
+html.rr-light.rr-es body .rr-suhoor-iftar{gap:12px!important;margin-top:18px!important}
+html.rr-light.rr-es body .rr-suhoor-iftar>div{background:rgba(2,36,30,.38)!important;border:1px solid rgba(213,174,101,.28)!important;border-radius:18px!important;padding:14px!important;box-shadow:inset 0 1px 0 rgba(247,245,238,.08)!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}
+html.rr-light.rr-es body .rr-suhoor-iftar span{color:#C9DDD2!important;font-size:11.5px!important}
+html.rr-light.rr-es body .rr-suhoor-iftar b{color:#F7F5EE!important;font-size:21px!important;font-weight:800!important;font-variant-numeric:tabular-nums!important}
+@media(max-width:390px){html.rr-light.rr-es body .rr-home-hero{padding:22px 16px 18px!important}}
 </style>
 </head>
 <body class="islamic-pattern flex flex-col selection:bg-gold-400/30 selection:text-gold-300">
