@@ -99,6 +99,6 @@ try {
 ok('no console errors', !errors.length, errors.join(' | '));
 await browser.close();
 const fail = results.filter(r => !r.pass);
-for (const r of results) console.log((r.pass ? 'PASS ' : 'FAIL ') + r.name + (r.pass ? '' : ' — ' + r.info));
+for (const r of results) { console.log((r.pass ? 'PASS ' : 'FAIL ') + r.name + (r.pass ? '' : ' — ' + r.info)); if (!r.pass && process.env.GITHUB_ACTIONS) console.log('::error title=e2e-fail::' + (r.name + ' — ' + r.info).replace(/%/g,'%25').replace(/\n/g,' ').slice(0,500)); }
 console.log(`${results.length - fail.length}/${results.length} passed`);
 process.exit(fail.length ? 1 : 0);

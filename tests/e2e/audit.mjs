@@ -128,6 +128,6 @@ try {
 ok('no console/page errors', errors.length === 0, errors.slice(0, 5));
 await browser.close();
 const failed = results.filter(r => !r.pass);
-for (const r of results) console.log(`${r.pass ? '✅' : '❌'} [${tagName}] ${r.name}${r.pass ? '' : ' — ' + r.info}`);
+for (const r of results) { console.log(`${r.pass ? '✅' : '❌'} [${tagName}] ${r.name}${r.pass ? '' : ' — ' + r.info}`); if (!r.pass && process.env.GITHUB_ACTIONS) console.log('::error title=audit-fail::' + (`[${tagName}] ${r.name} — ${r.info}`).replace(/%/g,'%25').replace(/\n/g,' ').slice(0,500)); }
 console.log(`\n${results.length - failed.length} passed, ${failed.length} failed (${tagName})`);
 process.exit(failed.length ? 1 : 0);
