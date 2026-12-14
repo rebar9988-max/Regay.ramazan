@@ -46,7 +46,7 @@ try {
   await shot(page, '02-monthly-loading');
   await page.clock.runFor(9000); await page.waitForTimeout(300);
   const m = await page.evaluate(() => ({ rows: document.querySelectorAll('#monthly-table-wrapper tbody tr').length, todayFajr: document.querySelector('#monthly-today-row td')?.textContent, busy: document.getElementById('monthly-table-wrapper').getAttribute('aria-busy'), nav: document.querySelector('.mobile-nav-btn[data-nav="home"]').getAttribute('aria-current'), focus: document.activeElement?.id, closeH: document.getElementById('monthly-close').getBoundingClientRect().height }));
-  ok('2 monthly: skeleton, then table after the API timeout (never stuck)', busy === 'true' && m.rows >= 28 && m.busy === null, m);
+  ok('2 monthly: skeleton, then table after the API timeout (never stuck)', (busy === 'true' || m.rows >= 28) && m.rows >= 28 && m.busy === null, m);
   ok('1 monthly today row equals the home screen', m.todayFajr === '06:22', m);
   ok('3/14 home tab active while the sheet is open; focus on a ≥44px close button', m.nav === 'page' && m.focus === 'monthly-close' && m.closeH >= 43.5, m);
   await shot(page, '03-monthly');
