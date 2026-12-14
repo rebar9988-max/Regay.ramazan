@@ -48,7 +48,7 @@ try {
     localStorage.removeItem('regay_ramazan_prayer_log'); renderPrayerTracker(); renderPrayerList();
     const chk = document.querySelector('#prayer-list-container .rr-prow-check[role="checkbox"]'); chk.click();
     const rowOn = document.querySelector('#prayer-list-container .rr-prow-check[role="checkbox"]').getAttribute('aria-checked') === 'true';
-    const stepOn = document.querySelector('#prayer-tracker .rr-step').classList.contains('is-done');
+    const stepOn = document.querySelector('#prayer-tracker .rr-stepper-count')?.textContent.trim() === '1/5';
     document.querySelector('#prayer-list-container .rr-prow-check[role="checkbox"]').click();
     const next = !!document.querySelector('#prayer-list-container .rr-prow.is-next .rr-prow-left');
     const arc = !!document.getElementById('rr-arc-dot') && document.getElementById('rr-arc-fg').getAttribute('stroke-dashoffset') !== null;
