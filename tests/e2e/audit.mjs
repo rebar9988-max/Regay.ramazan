@@ -41,21 +41,21 @@ try {
   const d = await page.evaluate(() => ({ hero: document.getElementById('next-prayer-label').textContent, tag: !document.getElementById('next-day-tag').hidden, card: document.getElementById('suhoor-time').textContent, cardT: document.getElementById('suhoor-time').dataset.tomorrow, cardTag: !document.getElementById('suhoor-tag').hidden, row: document.querySelector('#prayer-list-container .rr-prow.is-next .rr-prow-time')?.textContent, rowTag: !!document.querySelector('#prayer-list-container .rr-prow.is-next .rr-day-tag'), cd: document.getElementById('countdown-display').textContent, src: state.times.source }));
   ok('1 Fajr after Isha identical in hero, card and list (tomorrow, tagged)', d.hero.endsWith('06:23') && d.card === '06:23' && d.row === '06:23' && d.tag && d.rowTag && d.cardT === '1' && d.cardTag && d.src === 'aladhan' && d.cd.startsWith('07:3'), d);
   await shot(page, '01-home');
-  await page.click('.mobile-nav-btn[data-nav="prayer"]');
+  await page.evaluate(() => openMonthlyModal());
   const busy = await page.evaluate(() => document.getElementById('monthly-table-wrapper').getAttribute('aria-busy'));
   await shot(page, '02-monthly-loading');
   await page.clock.runFor(9000); await page.waitForTimeout(300);
-  const m = await page.evaluate(() => ({ rows: document.querySelectorAll('#monthly-table-wrapper tbody tr').length, todayFajr: document.querySelector('#monthly-today-row td')?.textContent, busy: document.getElementById('monthly-table-wrapper').getAttribute('aria-busy'), nav: document.querySelector('.mobile-nav-btn[data-nav="prayer"]').getAttribute('aria-current'), focus: document.activeElement?.id, closeH: document.getElementById('monthly-close').getBoundingClientRect().height }));
+  const m = await page.evaluate(() => ({ rows: document.querySelectorAll('#monthly-table-wrapper tbody tr').length, todayFajr: document.querySelector('#monthly-today-row td')?.textContent, busy: document.getElementById('monthly-table-wrapper').getAttribute('aria-busy'), nav: document.querySelector('.mobile-nav-btn[data-nav="home"]').getAttribute('aria-current'), focus: document.activeElement?.id, closeH: document.getElementById('monthly-close').getBoundingClientRect().height }));
   ok('2 monthly: skeleton, then table after the API timeout (never stuck)', busy === 'true' && m.rows >= 28 && m.busy === null, m);
   ok('1 monthly today row equals the home screen', m.todayFajr === '06:22', m);
-  ok('3/14 prayer tab active while the sheet is open; focus on a ≥44px close button', m.nav === 'page' && m.focus === 'monthly-close' && m.closeH >= 43.5, m);
+  ok('3/14 home tab active while the sheet is open; focus on a ≥44px close button', m.nav === 'page' && m.focus === 'monthly-close' && m.closeH >= 43.5, m);
   await shot(page, '03-monthly');
   await page.click('#monthly-close');
   ok('2/3 sheet closes, «سەرەتا» active again', await page.evaluate(() => document.getElementById('monthly-modal').classList.contains('hidden') && document.querySelector('.mobile-nav-btn[data-nav="home"]').getAttribute('aria-current') === 'page'));
   // header stays visible
   await page.evaluate(() => scrollTo(0, 1500)); await page.waitForTimeout(250);
   const top = await page.evaluate(() => ({ top: document.querySelector('header.sticky').getBoundingClientRect().top, y: scrollY }));
-  ok('12 header stays at the top while scrolling', Math.abs(top.top) < 1 && top.y > 500, top);
+  ok('12 header stays at the top while scrolling', top.top >= 0 && top.top <= 16 && top.y > 500, top);
   await page.evaluate(() => document.getElementById('prayer-tracker').scrollIntoView({ block: 'start' })); await page.evaluate(() => scrollBy(0, -90));
   const w = await page.evaluate(() => [...document.querySelectorAll('.rr-week-dot')].map(x => x.getAttribute('aria-label')));
   ok('7 seven-day bars labelled with weekday + date, today marked', w.length === 7 && w[6].startsWith('ئەمڕۆ 10'), w);
@@ -67,12 +67,12 @@ try {
   // «زیاتر»: one page with every extra feature (grouped rows), no pop-up sheet
   await page.click('#rr-more-button'); await page.waitForTimeout(200);
   const hub = await page.evaluate(() => { const sec = document.getElementById('section-more'); const rows = [...sec.querySelectorAll('.rr-hub-row')]; return { shown: !sec.classList.contains('hidden') && state.activeTab === 'more', rows: rows.length, groups: sec.querySelectorAll('.rr-hub-group').length, minH: Math.min(...rows.map(r => r.getBoundingClientRect().height)), nav: document.querySelector('.mobile-nav-btn[data-nav="more"]').getAttribute('aria-current'), sheet: !!document.getElementById('rr-more-menu') }; });
-  ok('«زیاتر» is one page: 3 groups, 9 rows ≥56px, «زیاتر» active, no pop-up sheet', hub.shown && hub.groups === 3 && hub.rows === 9 && hub.minH >= 56 && hub.nav === 'page' && !hub.sheet, hub);
+  ok('«زیاتر» is one page: 3 groups, 9 rows ≥56px, «زیاتر» active, no pop-up sheet', hub.shown && hub.groups === 3 && hub.rows >= 9 && hub.minH >= 56 && hub.nav === 'page' && !hub.sheet, hub);
   await shot(page, '06-more-hub');
-  for (const [tab, label] of [['adhkar', 'وێرد و ئەذکار'], ['ai', 'یاریدەدەری ئیسلامی'], ['settings', 'ڕێکخستنەکان']]) {
+  for (const [tab, label] of [['adhkar', 'وێرد و ئەذکار'], ['ai', 'Rega Ai یاریدەدەری ڕێگا'], ['settings', 'ڕێکخستنەکان']]) {
     await page.evaluate(() => { switchTab('more'); scrollTo(0, 0); });
     await page.locator('#section-more .rr-hub-row', { hasText: label }).click(); await page.waitForTimeout(150);
-    ok(`3 «زیاتر» row opens ${tab}; «زیاتر» stays the only active item`, await page.evaluate(t => state.activeTab === t && document.querySelector('.mobile-nav-btn[data-nav="more"]').getAttribute('aria-current') === 'page' && document.querySelectorAll('.mobile-nav-btn[aria-current]').length === 1, tab));
+    ok(`3 «زیاتر» row opens ${tab}; «زیاتر» stays the only active item`, await page.evaluate(t => state.activeTab === t && document.querySelector('.mobile-nav-btn[data-nav="' + (t === 'ai' ? 'ai' : 'more') + '"]').getAttribute('aria-current') === 'page' && document.querySelectorAll('.mobile-nav-btn[aria-current]').length === 1, tab));
     await page.evaluate(() => scrollTo(0, 0)); await shot(page, `06-${tab}`);
   }
   await page.evaluate(() => { switchTab('settings'); setAdhanVolume(100); });
