@@ -1392,17 +1392,21 @@ html.rr-light.rr-es .rr-wird .rw-feat-ar,html.rr-light.rr-es .rr-wird [class*="-
  html.rr-light.rr-es body .rr-home-hero .rr-es-moon{width:34px;height:34px}
 }
 html.rr-light.rr-es body *{animation:none!important}
-/* Live location map (Google-Maps-style blue dot) */
-.rr-loc-map{position:relative;margin-top:12px;height:230px;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.14);box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 14px 30px -18px rgba(0,0,0,.8);background:#E8ECEA}
+/* Live location map — rr-loc-map-v42: OSM tiles (no API key) in emerald/gold luxury theme */
+.rr-loc-map{position:relative;margin-top:12px;height:250px;border-radius:20px;overflow:hidden;border:1px solid rgba(231,200,126,.45);box-shadow:0 1px 0 rgba(247,245,238,.18) inset,0 0 0 1px rgba(2,36,30,.6),0 18px 36px -18px rgba(0,0,0,.85),0 0 24px -8px rgba(213,174,101,.35);background:#04362C}
 .rr-loc-map.hidden{display:none!important}
-#loc-map{position:absolute;inset:0;width:100%;height:100%;background:#E8ECEA;direction:ltr}
-#loc-map .leaflet-tile{filter:none!important}
-#loc-map .leaflet-control-attribution{font-size:9px;background:rgba(255,255,255,.8)!important;color:#3c4043!important}
-#loc-map .leaflet-control-attribution a{color:#1A73E8!important}
+#loc-map{position:absolute;inset:0;width:100%;height:100%;background:#04362C;direction:ltr}
+#loc-map .leaflet-tile{filter:invert(.9) hue-rotate(135deg) saturate(.55) brightness(.94) contrast(1.06)!important}
+#loc-map .leaflet-control-attribution{font-size:8px;background:rgba(2,36,30,.78)!important;color:#B4CBC3!important;border-radius:8px 0 0 0;padding:1px 5px}
+#loc-map .leaflet-control-attribution a{color:#E7C87E!important}
 .rr-gdot-wrap{position:relative;pointer-events:none}
-.rr-gdot{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#1A73E8;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.35),0 0 0 6px rgba(26,115,232,.18)}
-.rr-gcone{display:none;position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;background:conic-gradient(from -28deg,rgba(26,115,232,.55),rgba(26,115,232,.18) 28deg,rgba(26,115,232,.55) 56deg,transparent 56deg);-webkit-mask:radial-gradient(circle,#000 0 46%,transparent 47%);mask:radial-gradient(circle,#000 0 46%,transparent 47%);transform-origin:50% 50%}
-.rr-loc-recenter{position:absolute;z-index:500;right:10px;bottom:22px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#fff!important;color:#1A73E8!important;border:0!important;box-shadow:0 2px 8px rgba(0,0,0,.3)!important}
+.rr-gdot{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF3D6,#E7C87E 55%,#B98A3E);border:3px solid #F7F5EE;box-shadow:0 2px 10px rgba(0,0,0,.55),0 0 0 6px rgba(231,200,126,.22),0 0 18px rgba(231,200,126,.65)}
+.rr-gcone{display:none;position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;background:conic-gradient(from -28deg,rgba(231,200,126,.55),rgba(231,200,126,.16) 28deg,rgba(231,200,126,.55) 56deg,transparent 56deg);-webkit-mask:radial-gradient(circle,#000 0 46%,transparent 47%);mask:radial-gradient(circle,#000 0 46%,transparent 47%);transform-origin:50% 50%}
+.rr-loc-recenter{position:absolute;z-index:500;right:10px;bottom:24px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,rgba(18,137,111,.92),rgba(4,54,44,.95))!important;color:#E7C87E!important;border:1px solid rgba(231,200,126,.65)!important;box-shadow:0 4px 14px rgba(0,0,0,.5),0 0 14px -4px rgba(213,174,101,.6)!important;backdrop-filter:blur(8px)}
+.rr-loc-map-fallback{position:absolute;inset:0;z-index:450;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;text-align:center;color:#F7F5EE;background:radial-gradient(circle at 50% 38%,rgba(18,137,111,.5),transparent 65%),linear-gradient(150deg,#0B5A43,#02241E)}
+.rr-loc-map-fallback.show{display:flex}
+.rr-loc-map-fallback b{font-size:13px;color:#E7C87E}
+.rr-loc-map-fallback small{font-size:11px;color:#C9DDD2;line-height:1.7}
 
 /* Hero cleanup: no overlapping layers, compact spacing */
 html.rr-light.rr-es body .rr-home-hero .rr-es-arch{display:none!important}
@@ -2412,6 +2416,7 @@ html.rr-light.rr-es body main{padding-bottom:calc(122px + env(safe-area-inset-bo
                 <div id="location-accuracy-label" class="text-[11px] text-slate-400">GPS چالاک بکە بۆ دۆزینەوەی شوێنی ورد</div>
                 <div id="loc-map-card" class="rr-loc-map hidden" aria-label="نەخشەی شوێنی ئێستات">
                     <div id="loc-map" role="img" aria-label="شوێنی ئێستات لەسەر نەخشە"></div>
+                    <div id="loc-map-fallback" class="rr-loc-map-fallback" role="status"><b>نەخشەکە بارنەکرا</b><small>پەیوەندیی ئینتەرنێتەکەت بپشکنە، یان شارەکەت لە خوارەوە بە دەستی هەڵبژێرە.</small></div>
                     <button type="button" id="loc-recenter" class="rr-loc-recenter" onclick="locRecenter()" aria-label="گەڕانەوە بۆ شوێنی ئێستام"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
                 </div>
             </div>
@@ -3478,9 +3483,14 @@ function switchTab(tabName) {
             let L; try { L = await loadQiblaMapLibrary(); } catch (e) { card.classList.add('hidden'); return; }
             const acc = Math.max(accuracy || 15, 5);
             if (!LOC.map) {
-                LOC.map = L.map('loc-map', { zoomControl: false, attributionControl: true, zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false, inertia: false }).setView([lat, lng], 17);
-                L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { subdomains: 'abcd', maxZoom: 20, attribution: '© OpenStreetMap © CARTO', crossOrigin: true }).addTo(LOC.map);
-                LOC.acc = L.circle([lat, lng], { radius: acc, color: '#1A73E8', weight: 1, opacity: .5, fillColor: '#1A73E8', fillOpacity: .14, interactive: false }).addTo(LOC.map);
+                LOC.map = L.map('loc-map', { zoomControl: false, attributionControl: true, zoomAnimation: true, fadeAnimation: true, markerZoomAnimation: true, inertia: true, scrollWheelZoom: true, touchZoom: true, doubleClickZoom: true }).setView([lat, lng], 16);
+                // OpenStreetMap standard tiles: no API key required, city/place labels included.
+                // (CARTO basemaps now serve an "API KEY REQUIRED" watermark without a key.)
+                const locTiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors', crossOrigin: true }).addTo(LOC.map);
+                let locTileErrors = 0;
+                locTiles.on('tileerror', () => { if (++locTileErrors >= 4) document.getElementById('loc-map-fallback')?.classList.add('show'); });
+                locTiles.on('tileload', () => { locTileErrors = 0; document.getElementById('loc-map-fallback')?.classList.remove('show'); });
+                LOC.acc = L.circle([lat, lng], { radius: acc, color: '#E7C87E', weight: 1.5, opacity: .8, fillColor: '#12896F', fillOpacity: .18, interactive: false }).addTo(LOC.map);
                 LOC.dot = L.marker([lat, lng], { interactive: false, keyboard: false, icon: L.divIcon({ className: 'rr-gdot-wrap', html: '<div class="rr-gcone"></div><div class="rr-gdot"></div>', iconSize: [96, 96], iconAnchor: [48, 48] }) }).addTo(LOC.map);
                 LOC.map.on('dragstart', () => { LOC.follow = false; });
             } else {
