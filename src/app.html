@@ -1857,6 +1857,39 @@ html.rr-light.rr-es body .rr-cartouche .rr-home-title{line-height:1.35!important
 html.rr-light.rr-es body #section-home .rr-section-head{margin-top:20px!important;clear:both}
 html.rr-light.rr-es body .rr-icard-img{height:104px!important;width:100%!important;object-fit:cover!important}
 @media(min-width:768px){html.rr-light.rr-es body main{padding-bottom:48px!important}#toast-box{bottom:28px!important}}
+/* rr-polish-v6 — final visual irregularities: header arc fully visible, zone note
+   seated on its own pill, one-line cartouche title, stronger tomorrow-card scrim,
+   level centre nav item, no content sliver under the floating dock, mobile safeguards */
+html.rr-light.rr-es body header.sticky{margin-top:calc(26px + env(safe-area-inset-top))!important;top:calc(18px + env(safe-area-inset-top))!important}
+html.rr-light.rr-es body header.sticky::before{top:-16px;width:132px;height:20px}
+html.rr-light.rr-es body .rr-cartouche{padding:13px 24px 11px}
+html.rr-light.rr-es body .rr-cart-orn{width:20px;height:20px;right:-11px}
+html.rr-light.rr-es body .rr-cart-orn-l{right:auto;left:-11px}
+html.rr-light.rr-es body .rr-cartouche .rr-home-title{font-size:clamp(18px,4.9vw,24px)!important;line-height:1.4!important;text-wrap:balance;overflow-wrap:normal}
+html.rr-light.rr-es body .rr-home-hero .rr-zone-note{position:relative;z-index:3;width:fit-content;max-width:94%;margin:10px auto 2px!important;padding:5px 14px!important;border-radius:999px!important;border:1px solid rgba(231,200,126,.45)!important;background:rgba(2,31,25,.85)!important;color:#EDE6D2!important;text-align:center;line-height:1.6;box-shadow:0 8px 20px -10px rgba(0,0,0,.8)}
+html.rr-light.rr-es body .rr-suhoor-iftar>div{background:linear-gradient(180deg,rgba(2,31,25,.58),rgba(2,31,25,.9) 72%),url("/img/cards/monthly.webp") center/cover!important}
+html.rr-light.rr-es body .rr-suhoor-iftar>div:first-child{background:linear-gradient(180deg,rgba(2,31,25,.58),rgba(2,31,25,.9) 72%),url("/img/cards/continue.webp") center/cover!important}
+html.rr-light.rr-es body .rr-suhoor-iftar span{text-shadow:0 1px 3px rgba(0,0,0,.95),0 2px 10px rgba(0,0,0,.85)}
+html.rr-light.rr-es body .rr-suhoor-iftar b{text-shadow:0 1px 3px rgba(0,0,0,.95),0 3px 16px rgba(0,0,0,.9)}
+html.rr-light.rr-es body .rr-suhoor-iftar .rr-day-tag{background:rgba(2,31,25,.88)!important;padding:2px 12px}
+html.rr-light.rr-es body nav.rr-bottom-nav{box-shadow:0 28px 0 12px #021F19,0 24px 48px -18px rgba(0,0,0,.95),0 0 30px -8px rgba(213,174,101,.5),inset 0 1px 0 rgba(247,245,238,.3)!important}
+html.rr-light.rr-es body nav.rr-bottom-nav>div{height:76px!important;align-items:stretch!important}
+html.rr-light.rr-es body .rr-bottom-nav .mobile-nav-btn{height:100%!important;min-height:0!important;justify-content:center!important}
+html.rr-light.rr-es body .rr-bottom-nav .mobile-nav-btn[data-nav="ai"]{transform:none!important;padding-inline:1px!important}
+html.rr-light.rr-es body .rr-bottom-nav .mobile-nav-btn[data-nav="ai"] span:last-child{font-size:9.5px!important;line-height:1.25!important}
+html.rr-light.rr-es body .tab-section{min-width:0}
+html.rr-light.rr-es body .tab-section img,html.rr-light.rr-es body .tab-section svg{max-width:100%}
+html.rr-light.rr-es body select,html.rr-light.rr-es body input,html.rr-light.rr-es body textarea{max-width:100%}
+#monthly-table-wrapper{overflow-x:auto}
+html.rr-light.rr-es body .rr-month-table{table-layout:fixed;width:100%}
+html.rr-light.rr-es body .rr-month-table th,html.rr-light.rr-es body .rr-month-table td{padding-inline:2px!important;white-space:nowrap}
+html.rr-light.rr-es body .rr-month-table th:first-child{width:34px}
+@media(max-width:390px){
+html.rr-light.rr-es body .rr-cartouche{padding-inline:18px}
+html.rr-light.rr-es body #header-city-label{max-width:92px!important}
+html.rr-light.rr-es body .rr-month-table{font-size:11px!important}
+html.rr-light.rr-es body .rr-lantern{top:238px}
+}
 </style>
 </head>
 <body class="islamic-pattern flex flex-col selection:bg-gold-400/30 selection:text-gold-300">
